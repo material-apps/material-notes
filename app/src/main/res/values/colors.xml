@@ -5,4 +5,9 @@
     <color name="surface">#FEFBFF</color>
     <color name="text">#1B1B1F</color>
     <color name="text_muted">#47464F</color>
+
+    <!-- Launcher icon: primary background, primaryContainer page, onPrimaryContainer details. -->
+    <color name="ic_launcher_background">#5B3DF5</color>
+    <color name="ic_launcher_page">#E5DEFF</color>
+    <color name="ic_launcher_detail">#170065</color>
 </resources>

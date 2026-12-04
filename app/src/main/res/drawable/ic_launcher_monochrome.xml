@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon layer: single-color note silhouette with two line cutouts. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M38,23H65L78,36V77A8,8 0,0 1,70,85H38A8,8 0,0 1,30,77V31A8,8 0,0 1,38,23ZM40.5,52H67.5A2.5,2.5 0,0 1,67.5,57H40.5A2.5,2.5 0,0 1,40.5,52ZM40.5,63H56.5A2.5,2.5 0,0 1,56.5,68H40.5A2.5,2.5 0,0 1,40.5,63Z" />
+</vector>

@@ -66,7 +66,7 @@ temporarily for the build. Never commit a keystore or its credentials.
 
 UI, offline data layer, and release automation are in place. Planned next steps:
 
-- [ ] Launcher icon, finalized per `DESIGN.md` with adaptive color
+- [x] Launcher icon, finalized per `DESIGN.md` with adaptive color
 - [ ] Latin-subset Roboto Flex and static weight instances
 - [ ] Translate strings into the 15 supported locales
 - [ ] Extend `localeConfig` with each translated locale
