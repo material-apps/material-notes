@@ -8,6 +8,8 @@ import java.io.File
 
 object FolderStore {
 
+    // Storage keeps the historical "Folder" naming and folders.json file so existing
+    // installs migrate without changes. Only the UI label is "Collection".
     private const val FILE_NAME = "folders.json"
 
     fun load(context: Context): List<Folder> {

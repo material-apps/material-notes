@@ -7,6 +7,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,16 +18,19 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -35,6 +40,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,7 +53,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -169,9 +177,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
                     viewModel.updateFilter(NoteFilter.InFolder(id))
                     openNotes()
                 },
-                onManageFolders = {
+                onManageCollections = {
                     closeDrawer()
-                    push("folders")
+                    push("collections:edit")
                 },
                 onSettings = {
                     closeDrawer()
@@ -196,8 +204,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
                     onOpenNote = { note -> push("editor:${note.id}") },
                 )
 
-                route == "folders" -> FoldersScreen(
+                route == "collections" || route == "collections:edit" -> FoldersScreen(
                     viewModel = viewModel,
+                    editMode = route == "collections:edit",
                     onBack = { pop() },
                     onOpenFolder = { id ->
                         viewModel.updateFilter(NoteFilter.InFolder(id))
@@ -210,7 +219,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
                 route == "settings" -> SettingsScreen(
                     viewModel = viewModel,
                     onBack = { pop() },
-                    onFolders = { push("folders") },
+                    onFolders = { push("collections:edit") },
                     onAbout = { push("about") },
                     onShowMessage = { showMessage(it) },
                 )
@@ -263,12 +272,12 @@ private fun NotesDrawer(
     drawerState: androidx.compose.material3.DrawerState,
     onSelectAll: () -> Unit,
     onSelectFolder: (String) -> Unit,
-    onManageFolders: () -> Unit,
+    onManageCollections: () -> Unit,
     onSettings: () -> Unit,
     onAbout: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    var showNewFolder by rememberSaveable { mutableStateOf(false) }
+    var showNewCollection by rememberSaveable { mutableStateOf(false) }
 
     fun close() {
         scope.launch { drawerState.close() }
@@ -282,32 +291,40 @@ private fun NotesDrawer(
         Column(
             modifier = Modifier
                 .fillMaxHeight()
-                .padding(horizontal = 12.dp, vertical = 16.dp),
+                .padding(vertical = 12.dp),
         ) {
-            Column(Modifier.padding(horizontal = 16.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(colorResource(R.color.ic_launcher_background)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = null,
+                        modifier = Modifier.size(40.dp),
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
                 Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
+                    text = stringResource(R.string.drawer_title),
+                    style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
-                    text = stringResource(R.string.drawer_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
             }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 12.dp),
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
 
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = 12.dp),
             ) {
                 NavigationDrawerItem(
                     label = { Text(stringResource(R.string.all_notes)) },
@@ -318,37 +335,30 @@ private fun NotesDrawer(
                     },
                     icon = {
                         Icon(
-                            painter = painterResource(R.drawable.ic_notes),
+                            painter = painterResource(R.drawable.ic_bulb),
                             contentDescription = null,
                         )
                     },
-                    badge = { DrawerBadge(viewModel.notes.size) },
                 )
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
                         .padding(start = 16.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = stringResource(R.string.folders),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    IconButton(onClick = { showNewFolder = true }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_add),
-                            contentDescription = stringResource(R.string.new_folder),
-                        )
-                    }
-                    IconButton(onClick = onManageFolders) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_edit),
-                            contentDescription = stringResource(R.string.manage_folders),
-                        )
+                    TextButton(
+                        onClick = onManageCollections,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(stringResource(R.string.edit))
                     }
                 }
 
@@ -362,29 +372,31 @@ private fun NotesDrawer(
                         },
                         icon = {
                             Icon(
-                                painter = painterResource(R.drawable.ic_folder),
+                                painter = painterResource(R.drawable.ic_label),
                                 contentDescription = null,
                             )
                         },
-                        badge = { DrawerBadge(viewModel.noteCount(folder.id)) },
                     )
                 }
 
-                if (viewModel.folders.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.folders_empty_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    )
-                }
+                NavigationDrawerItem(
+                    label = { Text(stringResource(R.string.create_collection)) },
+                    selected = false,
+                    onClick = { showNewCollection = true },
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_add),
+                            contentDescription = null,
+                        )
+                    },
+                )
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.outlineVariant,
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
 
                 NavigationDrawerItem(
                     label = { Text(stringResource(R.string.settings)) },
@@ -398,52 +410,35 @@ private fun NotesDrawer(
                     },
                 )
                 NavigationDrawerItem(
-                    label = { Text(stringResource(R.string.about)) },
+                    label = { Text(stringResource(R.string.help_feedback)) },
                     selected = false,
                     onClick = onAbout,
                     icon = {
                         Icon(
-                            painter = painterResource(R.drawable.ic_info),
+                            painter = painterResource(R.drawable.ic_help),
                             contentDescription = null,
                         )
                     },
                 )
             }
-
-            Text(
-                text = stringResource(R.string.offline_label),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp).padding(top = 12.dp),
-            )
         }
     }
 
-    if (showNewFolder) {
+    if (showNewCollection) {
         FolderNameDialog(
             title = stringResource(R.string.new_folder),
             confirmLabel = stringResource(R.string.create),
             initialName = "",
             existingNames = viewModel.folders.map { it.name }.toSet(),
-            onDismiss = { showNewFolder = false },
+            onDismiss = { showNewCollection = false },
             onConfirm = { name ->
                 val folder: Folder? = viewModel.createFolder(name)
-                showNewFolder = false
+                showNewCollection = false
                 if (folder != null) {
                     onSelectFolder(folder.id)
                     close()
                 }
             },
-        )
-    }
-}
-
-@Composable
-private fun DrawerBadge(count: Int) {
-    if (count > 0) {
-        Text(
-            text = stringResource(R.string.badge_count, count),
-            style = MaterialTheme.typography.labelSmall,
         )
     }
 }

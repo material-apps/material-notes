@@ -15,7 +15,7 @@ Dynamic Color and a `#5B3DF5` fallback seed. Package:
 - Offline-first: notes live on the device and never require a network
 - Keep-style docked search pill that expands into full-screen search with a capsule
   morph, plus in-pill view and sort controls
-- Notes with folders, search, custom ordering, and sorting by date created or date
+- Notes with collections, search, custom ordering, and sorting by date created or date
   modified, with relative dates
 - Single-column list or two-column staggered grid, remembered across launches
 - Reader and editor modes with bold, italic, strikethrough, headings, bullet and

@@ -43,6 +43,7 @@ fun FoldersScreen(
     onBack: () -> Unit,
     onOpenFolder: (String) -> Unit,
     onShowMessage: (String) -> Unit,
+    editMode: Boolean = false,
 ) {
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Folder?>(null) }
@@ -103,7 +104,13 @@ fun FoldersScreen(
                     items(viewModel.folders, key = { it.id }) { folder ->
                         val count = viewModel.noteCount(folder.id)
                         Card(
-                            onClick = { onOpenFolder(folder.id) },
+                            onClick = {
+                                if (editMode) {
+                                    renaming = folder
+                                } else {
+                                    onOpenFolder(folder.id)
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.extraLarge,
                             colors = CardDefaults.cardColors(
@@ -146,17 +153,19 @@ fun FoldersScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                IconButton(onClick = { renaming = folder }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_edit),
-                                        contentDescription = stringResource(R.string.rename_folder),
-                                    )
-                                }
-                                IconButton(onClick = { deleting = folder }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_delete),
-                                        contentDescription = stringResource(R.string.delete_folder),
-                                    )
+                                if (editMode) {
+                                    IconButton(onClick = { renaming = folder }) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_edit),
+                                            contentDescription = stringResource(R.string.rename_folder),
+                                        )
+                                    }
+                                    IconButton(onClick = { deleting = folder }) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_delete),
+                                            contentDescription = stringResource(R.string.delete_folder),
+                                        )
+                                    }
                                 }
                             }
                         }
