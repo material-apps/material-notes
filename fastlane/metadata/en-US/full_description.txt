@@ -3,8 +3,15 @@ Material Notes is a small, fast, offline notes app.
 Write and keep notes on your device. No account is required. The app requests
 no permissions, shows no ads, and does not track you.
 
-Material 3 Expressive design adapts to your wallpaper with Dynamic Color on
-Android 12 and newer, with a custom palette on older versions. Roboto Flex
-keeps text crisp and readable.
+Features:
+- Material 3 Expressive design with Dynamic Color on Android 12 and newer
+- Offline-first notes stored only on your device
+- Folders, search, sorting, and relative dates
+- Rich text editing with headings, lists, checklists, quotes, bold, italic,
+  and strikethrough
+- Autosave with undo and redo, plus undo for note deletion
+- ZIP or JSON export and import through the system file picker
+- Text size, light/dark theme, and per-app language settings
 
 Your notes stay in the app's private storage. Nothing is uploaded anywhere.
+Release builds are optimized with R8 and target an APK size under 10 MB.

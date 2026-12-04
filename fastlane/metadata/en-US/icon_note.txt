@@ -1,0 +1,10 @@
+App icon: to be finalized per DESIGN.md.
+
+- Final launcher icon must be an adaptive icon using Material 3 Expressive
+  shapes and adaptive color, with the app's #5B3DF5 fallback seed.
+- Organization mark reference: `icons/material-apps.svg` (at the workspace
+  root, or `../icons/material-apps.svg` from the repository root). The
+  organization mark is for Material Apps only and must not ship as the app
+  icon.
+- Store listing icon and in-app launcher icon must match the finalized adaptive
+  icon once DESIGN.md is complete.

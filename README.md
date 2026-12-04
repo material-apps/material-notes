@@ -2,10 +2,25 @@
 
 A small, fast, offline notes app for Android.
 
-Built with Kotlin and Jetpack Compose, using Material 3 Expressive and
-adaptive Dynamic Color with a `#5B3DF5` fallback seed.
+Built with Kotlin and Jetpack Compose using Material 3 Expressive, with adaptive
+Dynamic Color and a `#5B3DF5` fallback seed. Package:
+`com.materialapps.notes`.
 
 ---
+
+## Features
+
+- Material 3 Expressive UI with Dynamic Color on Android 12+ and a brand palette
+  on older versions
+- Offline-first: notes live on the device and never require a network
+- Notes with folders, search, sorting, and relative dates
+- Reader and editor modes with bold, italic, strikethrough, headings, bullet and
+  numbered lists, checklists, and quotes
+- Autosave with undo and redo; deleting a note can be undone
+- Manual ZIP/JSON export and import through the system file picker
+- Text size from 14 to 20sp, system/light/dark theme, and per-app language
+  settings on Android 13+
+- Localization-ready for 15 languages, with English as the v1 source locale
 
 ## Privacy
 
@@ -20,42 +35,42 @@ adaptive Dynamic Color with a `#5B3DF5` fallback seed.
 
 - Stock Material 3 components, vector assets, no extra dependencies
 - Dynamic Color on Android 12+, brand seed palette on older versions
-- Offline-first by design
 - Release builds enable R8 full mode and resource shrinking
+- Target APK size is under 10 MB; CI reports the release APK size
 
-## Build
+## Build and release
 
 Requires JDK 17, Android SDK 37, and Gradle 9.6. Builds run in GitHub Actions
 only; do not build locally.
 
-Release signing is read from the environment and never committed:
+The release workflow (`.github/workflows/release.yml`) runs on `v*` tags or by
+manual dispatch. It sets up JDK 17 and Gradle 9.6, decodes the signing keystore
+from repository secrets, builds `assembleRelease` with R8, warns if the APK
+exceeds 10 MB, and uploads the APK and R8 mapping as artifacts. Secrets are
+never printed.
+
+Signing is read from the environment and never committed:
 
 ```
+ANDROID_KEYSTORE_BASE64
 ANDROID_KEYSTORE_FILE
 ANDROID_KEYSTORE_PASSWORD
 ANDROID_KEY_ALIAS
 ANDROID_KEY_PASSWORD
 ```
 
-## Features
-
-- Notes with folders, search, sorting, and relative dates
-- Reader and editor modes with bold, italic, strikethrough, headings,
-  bullet and numbered lists, checklists, and quotes
-- Autosave with undo and redo; deleting a note can be undone
-- Manual ZIP/JSON export and import through the system file picker
-- Text size from 14 to 20sp, system/light/dark theme, and per-app language
-  settings on Android 13+
+`ANDROID_KEYSTORE_BASE64` is used by CI to create `ANDROID_KEYSTORE_FILE`
+temporarily for the build. Never commit a keystore or its credentials.
 
 ## Status
 
-UI implementation is in place. Planned next steps:
+UI, offline data layer, and release automation are in place. Planned next steps:
 
-- [ ] Latin-subset Roboto Flex and ship static weight instances
-- [ ] Launcher icon
+- [ ] Launcher icon, finalized per `DESIGN.md` with adaptive color
+- [ ] Latin-subset Roboto Flex and static weight instances
 - [ ] Translate strings into the 15 supported locales
 - [ ] Extend `localeConfig` with each translated locale
 
 ## License
 
-GPL-3.0. See [LICENSE](LICENSE).
+GPL-3.0. See [LICENSE](LICENSE). Copyright © 2026 Material Apps.
