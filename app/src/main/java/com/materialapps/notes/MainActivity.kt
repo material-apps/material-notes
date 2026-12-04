@@ -8,7 +8,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,9 +21,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
@@ -52,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -296,8 +294,6 @@ private fun NotesDrawer(
 ) {
     val scope = rememberCoroutineScope()
     var showNewCollection by rememberSaveable { mutableStateOf(false) }
-    // Slimmer than the Material default (360dp): 82% of the window, capped at 300dp.
-    val drawerWidth = minOf(LocalConfiguration.current.screenWidthDp * 0.82f, 300f).dp
 
     fun close() {
         scope.launch { drawerState.close() }
@@ -305,8 +301,12 @@ private fun NotesDrawer(
 
     ModalDrawerSheet(
         modifier = Modifier
-            .width(drawerWidth)
+            // M3 token width: 360dp. Narrower windows clamp this to the available width.
+            .width(360.dp)
             .fillMaxHeight(),
+        // M3 container shape: flush against the screen edge, 16dp on the trailing
+        // (end) corners. start/end keeps the rounding on the correct side in RTL.
+        drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp),
         // Plain untinted sheet: no secondary/primary container tint, just the neutral
         // surface tone so the drawer reads as a flat plate next to the white content.
         drawerContainerColor = MaterialTheme.colorScheme.surface,
@@ -316,22 +316,13 @@ private fun NotesDrawer(
                 .fillMaxHeight()
                 .padding(vertical = 12.dp),
         ) {
-            Row(
+            // Text-only header, no logo box.
+            Text(
+                text = stringResource(R.string.drawer_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 24.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_notes_logo),
-                    contentDescription = null,
-                    modifier = Modifier.size(30.dp),
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = stringResource(R.string.drawer_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
+            )
 
             // Breathing room between the header and the first navigation row.
             Spacer(Modifier.height(14.dp))
@@ -342,12 +333,11 @@ private fun NotesDrawer(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp),
             ) {
-                // Compact rows: 44dp keeps the active indicator pill low without changing
-                // the stock 12dp sheet inset or the 16dp leading icon inset.
+                // Stock 56dp rows: the active indicator is a 56dp-tall pill, exactly
+                // the M3 navigation-drawer token (56 x 336dp inside the 12dp inset).
                 NavigationDrawerItem(
                     label = { Text(stringResource(R.string.all_notes)) },
                     selected = viewModel.filter == NoteFilter.All,
-                    modifier = Modifier.height(44.dp),
                     onClick = {
                         onSelectAll()
                         close()
@@ -385,7 +375,6 @@ private fun NotesDrawer(
                     NavigationDrawerItem(
                         label = { Text(folder.name) },
                         selected = viewModel.filter == NoteFilter.InFolder(folder.id),
-                        modifier = Modifier.height(44.dp),
                         onClick = {
                             onSelectFolder(folder.id)
                             close()
@@ -402,7 +391,6 @@ private fun NotesDrawer(
                 NavigationDrawerItem(
                     label = { Text(stringResource(R.string.create_collection)) },
                     selected = false,
-                    modifier = Modifier.height(44.dp),
                     onClick = { showNewCollection = true },
                     icon = {
                         Icon(
@@ -422,7 +410,6 @@ private fun NotesDrawer(
                 NavigationDrawerItem(
                     label = { Text(stringResource(R.string.settings)) },
                     selected = false,
-                    modifier = Modifier.height(44.dp),
                     onClick = onSettings,
                     icon = {
                         Icon(
@@ -434,7 +421,6 @@ private fun NotesDrawer(
                 NavigationDrawerItem(
                     label = { Text(stringResource(R.string.help_feedback)) },
                     selected = false,
-                    modifier = Modifier.height(44.dp),
                     onClick = onAbout,
                     icon = {
                         Icon(
