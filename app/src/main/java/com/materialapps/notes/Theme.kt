@@ -159,6 +159,17 @@ private fun tone(
 )
 
 /**
+ * Neutral surface tone carrying a 3% trace of the seed hue. Keeps backgrounds close to
+ * grey while letting a green seed read green-grey and a violet seed read violet-grey
+ * instead of inheriting the bundled violet fallback.
+ */
+private fun neutral(hsl: Hsl, lightness: Float): Color = tone(
+    hsl,
+    lightness = lightness,
+    saturation = hsl.saturation * 0.03f,
+)
+
+/**
  * Content color for a light-theme seed. Mid-tone seeds (orange, amber) read better with
  * dark content; darker seeds keep white. 0.25 is where white drops below ~4.5:1.
  */
@@ -239,6 +250,26 @@ private fun seedScheme(seed: Color, dark: Boolean): ColorScheme {
             saturation = hsl.saturation * 0.45f,
             hueShift = 60f,
         ),
+        // Neutral roles are rebuilt from the seed as well, at a 3% trace of its saturation.
+        // Otherwise every seed would keep the violet-grey neutrals of the bundled fallback
+        // scheme (for example #F7F2FA), which reads as a purple ghost under green or orange.
+        background = neutral(hsl, if (dark) 0.06f else 0.99f),
+        onBackground = neutral(hsl, if (dark) 0.90f else 0.11f),
+        surface = neutral(hsl, if (dark) 0.11f else 0.99f),
+        onSurface = neutral(hsl, if (dark) 0.90f else 0.11f),
+        surfaceVariant = neutral(hsl, if (dark) 0.28f else 0.90f),
+        onSurfaceVariant = neutral(hsl, if (dark) 0.78f else 0.28f),
+        surfaceDim = neutral(hsl, if (dark) 0.11f else 0.88f),
+        surfaceBright = neutral(hsl, if (dark) 0.23f else 0.99f),
+        surfaceContainerLowest = neutral(hsl, if (dark) 0.06f else 1.00f),
+        surfaceContainerLow = neutral(hsl, if (dark) 0.11f else 0.96f),
+        surfaceContainer = neutral(hsl, if (dark) 0.13f else 0.94f),
+        surfaceContainerHigh = neutral(hsl, if (dark) 0.17f else 0.92f),
+        surfaceContainerHighest = neutral(hsl, if (dark) 0.21f else 0.90f),
+        outline = neutral(hsl, if (dark) 0.58f else 0.47f),
+        outlineVariant = neutral(hsl, if (dark) 0.28f else 0.79f),
+        inverseSurface = neutral(hsl, if (dark) 0.90f else 0.19f),
+        inverseOnSurface = neutral(hsl, if (dark) 0.19f else 0.94f),
         surfaceTint = primary,
     )
 }

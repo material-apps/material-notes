@@ -268,7 +268,7 @@ private fun CapsuleSearchMorph(
     content: @Composable () -> Unit,
 ) {
     val surface = MaterialTheme.colorScheme.surfaceContainerLow
-    val pillSurface = lightestContainer(forPill = true)
+    val pillSurface = lightestContainer()
     val density = LocalDensity.current
     // The docked pill is 56dp tall, so its stadium corner radius is 28dp.
     val stadiumRadius = with(density) { 28.dp.toPx() }
@@ -547,7 +547,7 @@ private fun SearchPill(
                 color = MaterialTheme.colorScheme.outlineVariant,
                 shape = RoundedCornerShape(50),
             )
-            .background(lightestContainer(forPill = true))
+            .background(lightestContainer())
             .clickable(
                 onClickLabel = searchLabel,
                 role = Role.Button,

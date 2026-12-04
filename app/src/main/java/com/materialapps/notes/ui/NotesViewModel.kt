@@ -292,10 +292,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     fun selectSeedColor(color: Int) {
         SettingsPrefs.setSeedColor(getApplication(), color)
         seedColor = color
-        if (dynamicColor) {
-            SettingsPrefs.setDynamicColor(getApplication(), false)
-            dynamicColor = false
-        }
+        SettingsPrefs.setDynamicColor(getApplication(), false)
+        dynamicColor = false
     }
 
     fun exportData(): ByteArray = Backup.encode(notes, folders)

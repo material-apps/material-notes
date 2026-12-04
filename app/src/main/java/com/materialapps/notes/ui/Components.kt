@@ -212,18 +212,15 @@ fun <T> ChoiceDialog(
  *
  * Screens paint `surfaceContainerLow` behind this layer, so those surfaces have to sit one
  * step lighter. Pure white is not an option: it ignores Dynamic Color, reads harsh at night
- * and breaks with monochrome wallpapers. Each tone is instead a small `primary` tint over
- * `surfaceContainerLowest`: 4% for the pill, 2% for cards. In dark theme
- * `surfaceContainerLowest` is the deepest step, so the same lerp lifts and warms it rather
- * than darkening it.
- *
- * @param forPill true for the docked search pill, false for cards and sheets.
+ * and breaks with monochrome wallpapers. Each tone is instead a uniform 2% `primary` tint
+ * over `surfaceContainerLowest`, so the pill, cards and sheets stay one visual family. In
+ * dark theme `surfaceContainerLowest` is the deepest step, so the same lerp lifts and warms
+ * it rather than darkening it.
  */
 @Composable
-fun lightestContainer(forPill: Boolean = false): Color {
+fun lightestContainer(): Color {
     val base = MaterialTheme.colorScheme.surfaceContainerLowest
-    val tint = if (forPill) 0.04f else 0.02f
-    return lerp(base, MaterialTheme.colorScheme.primary, tint)
+    return lerp(base, MaterialTheme.colorScheme.primary, 0.02f)
 }
 
 @Composable
