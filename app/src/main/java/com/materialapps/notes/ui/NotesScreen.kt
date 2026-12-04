@@ -39,7 +39,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -94,8 +93,8 @@ import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.model.Note
 
 /** Enter duration for the pill-to-search capsule morph. Exit collapses a little faster. */
-private const val SEARCH_MORPH_ENTER_MS = 200
-private const val SEARCH_MORPH_EXIT_MS = 160
+private const val SEARCH_MORPH_ENTER_MS = 280
+private const val SEARCH_MORPH_EXIT_MS = 220
 
 /** Content starts fading in once the capsule is this far through the morph. */
 private const val SEARCH_CONTENT_FADE_START = 0.6f
@@ -122,7 +121,7 @@ fun NotesScreen(
     }
     val countLabel = pluralStringResource(R.plurals.note_count, notes.size, notes.size)
 
-    // Single driver for the morph. The value is only read in the draw phase below, so the 200ms
+    // Single driver for the morph. The value is only read in the draw phase below, so the 280ms
     // expansion never recomposes or re-measures the notes grid.
     val morph = remember { Animatable(0f) }
     LaunchedEffect(searchOpen) {
@@ -629,10 +628,10 @@ private fun SortSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // Calmer than the 28dp Expressive default: 22dp top corners. The square bottom edge and
-        // the M3 Expressive drag handle stay.
+        // Calmer than the 28dp Expressive default: 22dp top corners. No drag handle so the
+        // title sits tight under the rounded top edge.
         shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
-        dragHandle = { BottomSheetDefaults.DragHandle() },
+        dragHandle = null,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
@@ -649,7 +648,7 @@ private fun SortSheet(
                     fontWeight = FontWeight.Medium,
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 12.dp),
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
             )
             HorizontalDivider(
                 thickness = Dp.Hairline,
