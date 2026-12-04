@@ -132,7 +132,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 text = stringResource(R.string.copyright),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp, top = 4.dp, bottom = 16.dp),
+                modifier = Modifier.padding(horizontal = 4.dp).padding(top = 4.dp, bottom = 16.dp),
             )
         }
     }
