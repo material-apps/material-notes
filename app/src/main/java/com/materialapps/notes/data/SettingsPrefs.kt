@@ -17,6 +17,7 @@ object SettingsPrefs {
     private const val KEY_SORT = "sort_order"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_VIEW = "view_mode"
+    private const val KEY_DYNAMIC_COLOR = "dynamic_color"
 
     const val SORT_CUSTOM = "custom"
     const val SORT_MODIFIED = "modified"
@@ -64,6 +65,13 @@ object SettingsPrefs {
                 },
             )
         }
+    }
+
+    fun dynamicColor(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_DYNAMIC_COLOR, true)
+
+    fun setDynamicColor(context: Context, enabled: Boolean) {
+        prefs(context).edit { putBoolean(KEY_DYNAMIC_COLOR, enabled) }
     }
 
     fun resolveDark(context: Context): Boolean = when (themeMode(context)) {

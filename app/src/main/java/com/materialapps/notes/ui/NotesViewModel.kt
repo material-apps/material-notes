@@ -62,6 +62,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     var themeMode by mutableStateOf(SettingsPrefs.themeMode(application))
         private set
 
+    var dynamicColor by mutableStateOf(SettingsPrefs.dynamicColor(application))
+        private set
+
     var newNoteFolderId by mutableStateOf("")
         private set
 
@@ -265,6 +268,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     fun updateThemeMode(mode: ThemeMode) {
         SettingsPrefs.saveThemeMode(getApplication(), mode)
         themeMode = mode
+    }
+
+    fun setDynamicColor(enabled: Boolean) {
+        SettingsPrefs.setDynamicColor(getApplication(), enabled)
+        dynamicColor = enabled
     }
 
     fun exportData(): ByteArray = Backup.encode(notes, folders)

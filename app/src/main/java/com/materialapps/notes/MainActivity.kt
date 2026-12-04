@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
                     ) { dark },
                 )
             }
-            NotesTheme(darkTheme = dark) {
+            NotesTheme(darkTheme = dark, dynamicColor = notesViewModel.dynamicColor) {
                 PreloadNotesFont()
                 NotesApp(notesViewModel)
             }
