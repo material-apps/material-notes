@@ -10,6 +10,7 @@ val releaseKeystore = System.getenv("ANDROID_KEYSTORE_FILE")?.let { file(it) }
 android {
     namespace = "com.materialapps.notes"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.materialapps.notes"
