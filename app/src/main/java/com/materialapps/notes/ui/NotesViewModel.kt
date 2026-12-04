@@ -277,12 +277,12 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         themeMode = mode
     }
 
-    fun setDynamicColor(enabled: Boolean) {
+    fun updateDynamicColor(enabled: Boolean) {
         SettingsPrefs.setDynamicColor(getApplication(), enabled)
         dynamicColor = enabled
     }
 
-    fun setAppLocale(tag: String) {
+    fun updateAppLocale(tag: String) {
         val value = AppLocale.normalize(tag)
         AppLocale.select(getApplication(), value)
         appLocale = value

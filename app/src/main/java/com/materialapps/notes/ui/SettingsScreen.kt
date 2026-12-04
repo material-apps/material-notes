@@ -199,7 +199,7 @@ fun SettingsScreen(
                         title = stringResource(R.string.dynamic_color_title),
                         supporting = stringResource(R.string.dynamic_color_subtitle),
                         checked = viewModel.dynamicColor,
-                        onCheckedChange = { viewModel.setDynamicColor(it) },
+                        onCheckedChange = { viewModel.updateDynamicColor(it) },
                     )
                 }
             }
@@ -323,7 +323,7 @@ fun SettingsScreen(
             selected = viewModel.appLocale,
             onDismiss = { dialog = null },
             onSelect = { tag ->
-                viewModel.setAppLocale(tag)
+                viewModel.updateAppLocale(tag)
                 dialog = null
                 // Android 13+ recreates the activity itself when LocaleManager changes.
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
