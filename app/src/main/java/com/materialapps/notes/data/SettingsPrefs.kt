@@ -19,6 +19,7 @@ object SettingsPrefs {
     private const val KEY_VIEW = "view_mode"
     private const val KEY_DYNAMIC_COLOR = "dynamic_color"
     private const val KEY_SEED_COLOR = "seed_color"
+    private const val KEY_APP_LOCALE = "app_locale"
 
     /** Default brand seed (#5B3DF5), used by the manual palette picker. */
     val DEFAULT_SEED_COLOR = 0xFF5B3DF5.toInt()
@@ -83,6 +84,14 @@ object SettingsPrefs {
 
     fun setSeedColor(context: Context, color: Int) {
         prefs(context).edit { putInt(KEY_SEED_COLOR, color) }
+    }
+
+    fun appLocale(context: Context): String = AppLocale.normalize(
+        prefs(context).getString(KEY_APP_LOCALE, AppLocale.DEFAULT_TAG),
+    )
+
+    fun setAppLocale(context: Context, tag: String) {
+        prefs(context).edit { putString(KEY_APP_LOCALE, AppLocale.normalize(tag)) }
     }
 
     fun resolveDark(context: Context): Boolean = when (themeMode(context)) {

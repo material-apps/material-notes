@@ -22,8 +22,8 @@ Dynamic Color and a `#5B3DF5` fallback seed. Package:
   numbered lists, checklists, and quotes
 - Autosave with undo and redo; deleting a note can be undone
 - Manual ZIP/JSON export and import through the system file picker
-- Text size from 14 to 20sp, system/light/dark theme, seven theme colors, and per-app
-  language settings on Android 13+
+- Text size from 14 to 20sp, system/light/dark theme, seven theme colors, and an in-app
+  language picker with 15 locales (including RTL Arabic) that persists across launches
 - Localization-ready for 15 languages, with English as the v1 source locale
 
 ## Privacy

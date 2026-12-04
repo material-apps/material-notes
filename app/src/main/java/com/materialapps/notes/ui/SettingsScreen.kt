@@ -2,10 +2,8 @@
 
 package com.materialapps.notes.ui
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -84,19 +82,7 @@ fun SettingsScreen(
     val importFailed = stringResource(R.string.import_failed)
     val importDone = stringResource(R.string.import_done)
     val backupFileName = stringResource(R.string.backup_file_name)
-    val canOpenLanguage = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    val openLanguageSettings: (() -> Unit)? = if (canOpenLanguage) {
-        {
-            val intent = Intent(
-                Settings.ACTION_APP_LOCALE_SETTINGS,
-                Uri.fromParts("package", context.packageName, null),
-            )
-            runCatching { context.startActivity(intent) }
-            Unit
-        }
-    } else {
-        null
-    }
+    val activity = LocalActivity.current
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
@@ -222,15 +208,9 @@ fun SettingsScreen(
                 SettingsCard {
                     SettingsRow(
                         title = stringResource(R.string.app_language),
-                        supporting = stringResource(
-                            if (canOpenLanguage) {
-                                R.string.language_hint
-                            } else {
-                                R.string.language_hint_short
-                            },
-                        ),
-                        value = stringResource(R.string.system_language),
-                        onClick = openLanguageSettings,
+                        supporting = stringResource(R.string.language_hint),
+                        value = stringResource(languageNameRes(viewModel.appLocale)),
+                        onClick = { dialog = "language" },
                     )
                 }
             }
@@ -336,6 +316,21 @@ fun SettingsScreen(
                 dialog = null
             },
         )
+
+        "language" -> ChoiceDialog(
+            title = stringResource(R.string.language_title),
+            options = LanguageOptions.map { stringResource(it.nameRes) to it.tag },
+            selected = viewModel.appLocale,
+            onDismiss = { dialog = null },
+            onSelect = { tag ->
+                viewModel.setAppLocale(tag)
+                dialog = null
+                // Android 13+ recreates the activity itself when LocaleManager changes.
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                    activity?.recreate()
+                }
+            },
+        )
     }
 
     pendingImport?.let { data ->
@@ -377,6 +372,31 @@ private fun SectionDivider() {
         color = MaterialTheme.colorScheme.outlineVariant,
     )
 }
+
+private data class LanguageOption(val tag: String, @StringRes val nameRes: Int)
+
+/** The 15 locales from DESIGN.md. Names stay in their own language. */
+private val LanguageOptions = listOf(
+    LanguageOption("en", R.string.language_option_en),
+    LanguageOption("id", R.string.language_option_id),
+    LanguageOption("de", R.string.language_option_de),
+    LanguageOption("es", R.string.language_option_es),
+    LanguageOption("it", R.string.language_option_it),
+    LanguageOption("pt", R.string.language_option_pt),
+    LanguageOption("fr", R.string.language_option_fr),
+    LanguageOption("ja", R.string.language_option_ja),
+    LanguageOption("zh-CN", R.string.language_option_zh_cn),
+    LanguageOption("hi", R.string.language_option_hi),
+    LanguageOption("ar", R.string.language_option_ar),
+    LanguageOption("tr", R.string.language_option_tr),
+    LanguageOption("nl", R.string.language_option_nl),
+    LanguageOption("zh-TW", R.string.language_option_zh_tw),
+    LanguageOption("ko", R.string.language_option_ko),
+)
+
+private fun languageNameRes(tag: String): Int =
+    LanguageOptions.firstOrNull { it.tag == tag }?.nameRes
+        ?: R.string.language_option_en
 
 private data class SeedColorOption(val color: Color, @StringRes val nameRes: Int)
 

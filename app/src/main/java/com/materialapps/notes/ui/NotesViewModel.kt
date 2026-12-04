@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.materialapps.notes.data.AppLocale
 import com.materialapps.notes.data.Backup
 import com.materialapps.notes.data.FolderStore
 import com.materialapps.notes.data.NoteStore
@@ -66,6 +67,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     var seedColor by mutableStateOf(SettingsPrefs.seedColor(application))
+        private set
+
+    var appLocale by mutableStateOf(AppLocale.currentTag(application))
         private set
 
     var newNoteFolderId by mutableStateOf("")
@@ -276,6 +280,12 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     fun setDynamicColor(enabled: Boolean) {
         SettingsPrefs.setDynamicColor(getApplication(), enabled)
         dynamicColor = enabled
+    }
+
+    fun setAppLocale(tag: String) {
+        val value = AppLocale.normalize(tag)
+        AppLocale.select(getApplication(), value)
+        appLocale = value
     }
 
     /** Selecting a manual palette always opts out of Material You wallpaper colors. */

@@ -1,5 +1,6 @@
 package com.materialapps.notes
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -56,6 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.materialapps.notes.data.AppLocale
 import com.materialapps.notes.data.ThemeMode
 import com.materialapps.notes.model.Folder
 import com.materialapps.notes.ui.AboutScreen
@@ -72,6 +74,12 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val notesViewModel: NotesViewModel by viewModels()
+
+    override fun attachBaseContext(newBase: Context) {
+        // Android 12L and older: apply the stored in-app language before the activity
+        // inflates. Android 13+ applies the platform LocaleManager choice instead.
+        super.attachBaseContext(AppLocale.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
