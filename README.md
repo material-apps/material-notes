@@ -37,14 +37,24 @@ ANDROID_KEY_ALIAS
 ANDROID_KEY_PASSWORD
 ```
 
+## Features
+
+- Notes with folders, search, sorting, and relative dates
+- Reader and editor modes with bold, italic, strikethrough, headings,
+  bullet and numbered lists, checklists, and quotes
+- Autosave with undo and redo; deleting a note can be undone
+- Manual ZIP/JSON export and import through the system file picker
+- Text size from 14 to 20sp, system/light/dark theme, and per-app language
+  settings on Android 13+
+
 ## Status
 
-Scaffold. Planned next steps:
+UI implementation is in place. Planned next steps:
 
 - [ ] Latin-subset Roboto Flex and ship static weight instances
 - [ ] Launcher icon
 - [ ] Translate strings into the 15 supported locales
-- [ ] Note storage, editor, and search
+- [ ] Extend `localeConfig` with each translated locale
 
 ## License
 

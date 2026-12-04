@@ -2,65 +2,447 @@ package com.materialapps.notes
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
+import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.materialapps.notes.data.ThemeMode
+import com.materialapps.notes.model.Folder
+import com.materialapps.notes.ui.AboutScreen
+import com.materialapps.notes.ui.EditorScreen
+import com.materialapps.notes.ui.FolderNameDialog
+import com.materialapps.notes.ui.FoldersScreen
+import com.materialapps.notes.ui.NoteFilter
+import com.materialapps.notes.ui.NotesScreen
+import com.materialapps.notes.ui.NotesViewModel
+import com.materialapps.notes.ui.SettingsScreen
+import com.materialapps.notes.ui.StorageError
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+
+    private val notesViewModel: NotesViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
         setContent {
-            NotesTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    NotesPlaceholder()
-                }
+            val dark = when (notesViewModel.themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            SideEffect {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT,
+                    ) { dark },
+                )
+            }
+            NotesTheme(darkTheme = dark) {
+                NotesApp(notesViewModel)
             }
         }
     }
 }
 
 @Composable
-private fun NotesPlaceholder() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+private fun NotesApp(viewModel: NotesViewModel) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    var routeKey by rememberSaveable { mutableStateOf("notes") }
+    val route = routeKey.substringAfterLast('|')
+    val canPop = routeKey.contains('|')
+
+    fun showMessage(message: String) {
+        scope.launch { snackbar.showSnackbar(message) }
+    }
+
+    fun showAction(message: String, actionLabel: String, action: () -> Unit) {
+        scope.launch {
+            val result = snackbar.showSnackbar(
+                message = message,
+                actionLabel = actionLabel,
+                duration = SnackbarDuration.Long,
+            )
+            if (result == SnackbarResult.ActionPerformed) action()
+        }
+    }
+
+    fun push(next: String) {
+        routeKey = if (routeKey.isEmpty()) next else "$routeKey|$next"
+    }
+
+    fun pop() {
+        if (canPop) routeKey = routeKey.substringBeforeLast('|')
+    }
+
+    fun closeDrawer() {
+        scope.launch { drawerState.close() }
+    }
+
+    fun openNotes() {
+        viewModel.updateSearchQuery("")
+        routeKey = "notes"
+    }
+
+    LaunchedEffect(viewModel.storageError) {
+        val error = viewModel.storageError ?: return@LaunchedEffect
+        viewModel.clearStorageError()
+        val message = when (error) {
+            StorageError.LOAD -> R.string.storage_load_error
+            StorageError.SAVE -> R.string.storage_save_error
+        }
+        snackbar.showSnackbar(context.getString(message))
+    }
+
+    BackHandler(enabled = drawerState.isOpen || canPop) {
+        if (drawerState.isOpen) {
+            closeDrawer()
+        } else {
+            pop()
+        }
+    }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = route == "notes",
+        drawerContent = {
+            NotesDrawer(
+                viewModel = viewModel,
+                drawerState = drawerState,
+                onSelectAll = {
+                    viewModel.updateFilter(NoteFilter.All)
+                    openNotes()
+                },
+                onSelectFolder = { id ->
+                    viewModel.updateFilter(NoteFilter.InFolder(id))
+                    openNotes()
+                },
+                onManageFolders = {
+                    closeDrawer()
+                    push("folders")
+                },
+                onSettings = {
+                    closeDrawer()
+                    push("settings")
+                },
+                onAbout = {
+                    closeDrawer()
+                    push("about")
+                },
+            )
+        },
     ) {
-        Text(
-            text = stringResource(R.string.empty_title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center,
+        Box(Modifier.fillMaxSize()) {
+            when {
+                route == "notes" -> NotesScreen(
+                    viewModel = viewModel,
+                    onMenu = { scope.launch { drawerState.open() } },
+                    onNewNote = {
+                        viewModel.prepareNewNote()
+                        push("editor:new")
+                    },
+                    onOpenNote = { note -> push("editor:${note.id}") },
+                )
+
+                route == "folders" -> FoldersScreen(
+                    viewModel = viewModel,
+                    onBack = { pop() },
+                    onOpenFolder = { id ->
+                        viewModel.updateFilter(NoteFilter.InFolder(id))
+                        viewModel.updateSearchQuery("")
+                        routeKey = "notes"
+                    },
+                    onShowMessage = { showMessage(it) },
+                )
+
+                route == "settings" -> SettingsScreen(
+                    viewModel = viewModel,
+                    onBack = { pop() },
+                    onFolders = { push("folders") },
+                    onAbout = { push("about") },
+                    onShowMessage = { showMessage(it) },
+                )
+
+                route == "about" -> AboutScreen(onBack = { pop() })
+
+                route.startsWith("editor:") -> EditorScreen(
+                    viewModel = viewModel,
+                    noteId = route.removePrefix("editor:").takeUnless { it == "new" },
+                    onClose = { pop() },
+                    onShowAction = { message, label, action ->
+                        showAction(message, label, action)
+                    },
+                )
+
+                else -> NotesScreen(
+                    viewModel = viewModel,
+                    onMenu = { scope.launch { drawerState.open() } },
+                    onNewNote = {
+                        viewModel.prepareNewNote()
+                        push("editor:new")
+                    },
+                    onOpenNote = { note -> push("editor:${note.id}") },
+                )
+            }
+
+            SnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        bottom = when {
+                            route == "notes" -> 88.dp
+                            route.startsWith("editor:") -> 96.dp
+                            else -> 16.dp
+                        },
+                    ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun NotesDrawer(
+    viewModel: NotesViewModel,
+    drawerState: androidx.compose.material3.DrawerState,
+    onSelectAll: () -> Unit,
+    onSelectFolder: (String) -> Unit,
+    onManageFolders: () -> Unit,
+    onSettings: () -> Unit,
+    onAbout: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var showNewFolder by rememberSaveable { mutableStateOf(false) }
+
+    fun close() {
+        scope.launch { drawerState.close() }
+    }
+
+    ModalDrawerSheet(
+        modifier = Modifier
+            .widthIn(min = 280.dp, max = 360.dp)
+            .fillMaxHeight(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(horizontal = 12.dp, vertical = 16.dp),
+        ) {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.drawer_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 12.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 4.dp),
+            ) {
+                NavigationDrawerItem(
+                    label = { Text(stringResource(R.string.all_notes)) },
+                    selected = viewModel.filter == NoteFilter.All,
+                    onClick = {
+                        onSelectAll()
+                        close()
+                    },
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_notes),
+                            contentDescription = null,
+                        )
+                    },
+                    badge = { DrawerBadge(viewModel.notes.size) },
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .padding(start = 16.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.folders),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = { showNewFolder = true }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_add),
+                            contentDescription = stringResource(R.string.new_folder),
+                        )
+                    }
+                    IconButton(onClick = onManageFolders) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_edit),
+                            contentDescription = stringResource(R.string.manage_folders),
+                        )
+                    }
+                }
+
+                viewModel.folders.forEach { folder ->
+                    NavigationDrawerItem(
+                        label = { Text(folder.name) },
+                        selected = viewModel.filter == NoteFilter.InFolder(folder.id),
+                        onClick = {
+                            onSelectFolder(folder.id)
+                            close()
+                        },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_folder),
+                                contentDescription = null,
+                            )
+                        },
+                        badge = { DrawerBadge(viewModel.noteCount(folder.id)) },
+                    )
+                }
+
+                if (viewModel.folders.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.folders_empty_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    )
+                }
+
+                Spacer(Modifier.height(12.dp))
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
+                Spacer(Modifier.height(12.dp))
+
+                NavigationDrawerItem(
+                    label = { Text(stringResource(R.string.settings)) },
+                    selected = false,
+                    onClick = onSettings,
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_settings),
+                            contentDescription = null,
+                        )
+                    },
+                )
+                NavigationDrawerItem(
+                    label = { Text(stringResource(R.string.about)) },
+                    selected = false,
+                    onClick = onAbout,
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_info),
+                            contentDescription = null,
+                        )
+                    },
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.offline_label),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, top = 12.dp),
+            )
+        }
+    }
+
+    if (showNewFolder) {
+        FolderNameDialog(
+            title = stringResource(R.string.new_folder),
+            confirmLabel = stringResource(R.string.create),
+            initialName = "",
+            existingNames = viewModel.folders.map { it.name }.toSet(),
+            onDismiss = { showNewFolder = false },
+            onConfirm = { name ->
+                val folder: Folder? = viewModel.createFolder(name)
+                showNewFolder = false
+                if (folder != null) {
+                    onSelectFolder(folder.id)
+                    close()
+                }
+            },
         )
-        Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun DrawerBadge(count: Int) {
+    if (count > 0) {
         Text(
-            text = stringResource(R.string.welcome_message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+            text = stringResource(R.string.badge_count, count),
+            style = MaterialTheme.typography.labelSmall,
         )
     }
 }

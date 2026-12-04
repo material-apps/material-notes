@@ -1,11 +1,160 @@
 <resources>
     <string name="app_name">Notes</string>
-    <string name="welcome_message">Your notes stay on this device.</string>
-    <string name="empty_title">No notes yet</string>
-    <string name="empty_hint">Tap + to write one.</string>
-    <string name="new_note">New note</string>
-    <string name="untitled">Untitled</string>
-    <string name="search">Search</string>
+    <string name="notes_title">Notes</string>
+    <string name="all_notes">All notes</string>
+    <string name="folders">Folders</string>
     <string name="settings">Settings</string>
     <string name="about">About</string>
+    <string name="drawer_subtitle">Offline, private notes</string>
+    <string name="offline_label">No permissions · offline</string>
+    <string name="badge_count">%1$d</string>
+
+    <string name="new_note">New note</string>
+    <string name="open_menu">Open menu</string>
+    <string name="search_notes">Search notes</string>
+    <string name="clear_search">Clear search</string>
+    <string name="close_search">Close search</string>
+
+    <string name="untitled">Untitled</string>
+    <string name="no_notes_title">No notes yet</string>
+    <string name="no_notes_hint">Tap New note to start writing.</string>
+    <string name="no_search_results_title">No matches</string>
+    <string name="no_search_results_hint">Try a different search.</string>
+    <string name="no_folder_notes_title">No notes in this folder</string>
+    <string name="no_folder_notes_hint">Notes you add here show up in this folder.</string>
+    <string name="no_additional_text">No additional text</string>
+    <string name="just_now">Just now</string>
+    <string name="edited_label">Edited %1$s</string>
+    <string name="created_label">Created %1$s</string>
+    <string name="in_folder">In %1$s</string>
+
+    <string name="editor_title">Note</string>
+    <string name="back">Back</string>
+    <string name="edit_note">Edit note</string>
+    <string name="save">Save</string>
+    <string name="delete_note">Delete note</string>
+    <string name="move_to_folder">Move to folder</string>
+    <string name="not_in_folder">Not in a folder</string>
+    <string name="folder_label">Folder: %1$s</string>
+    <string name="title_hint">Title</string>
+    <string name="body_hint">Start writing…</string>
+    <string name="empty_note">This note is empty.</string>
+    <string name="draft">Draft</string>
+    <string name="unsaved">Unsaved</string>
+    <string name="saved">Saved</string>
+    <string name="editor_meta">%1$s · %2$s</string>
+    <string name="remove_from_folder">Remove from folder</string>
+    <string name="move_to_folder_empty">No folders yet. Create one from Folders.</string>
+
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="bold">Bold</string>
+    <string name="italic">Italic</string>
+    <string name="strikethrough">Strikethrough</string>
+    <string name="heading_1">Heading 1</string>
+    <string name="heading_2">Heading 2</string>
+    <string name="bullet_list">Bullet list</string>
+    <string name="numbered_list">Numbered list</string>
+    <string name="checklist">Checklist</string>
+    <string name="quote">Quote</string>
+    <string name="hide_keyboard">Hide keyboard</string>
+    <string name="format_bold_symbol" translatable="false">B</string>
+    <string name="format_italic_symbol" translatable="false">I</string>
+    <string name="format_strike_symbol" translatable="false">S</string>
+    <string name="format_h1_symbol" translatable="false">H1</string>
+    <string name="format_h2_symbol" translatable="false">H2</string>
+    <string name="format_bullet_symbol" translatable="false">•</string>
+    <string name="format_number_symbol" translatable="false">1.</string>
+    <string name="format_quote_symbol" translatable="false">❝</string>
+    <string name="note_deleted">Note deleted</string>
+    <string name="undo_action">Undo</string>
+
+    <string name="new_folder">New folder</string>
+    <string name="rename_folder">Rename folder</string>
+    <string name="delete_folder">Delete folder</string>
+    <string name="folder_name">Folder name</string>
+    <string name="folder_name_required">Enter a folder name.</string>
+    <string name="folder_name_duplicate">A folder with this name already exists.</string>
+    <string name="create">Create</string>
+    <string name="rename">Rename</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="folder_delete_title">Delete folder?</string>
+    <string name="folder_delete_message">Notes in this folder are kept and moved to All notes.</string>
+    <string name="folder_created">Folder created</string>
+    <string name="folder_renamed">Folder renamed</string>
+    <string name="folder_deleted">Folder deleted</string>
+    <string name="folders_empty_title">No folders yet</string>
+    <string name="folders_empty_hint">Create a folder to organize your notes.</string>
+    <string name="manage_folders">Manage folders</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="editor_section">Editor</string>
+    <string name="text_size">Text size</string>
+    <string name="text_size_small">Small</string>
+    <string name="text_size_default">Default</string>
+    <string name="text_size_large">Large</string>
+    <string name="text_size_extra_large">Extra large</string>
+    <string name="text_size_option">%1$s · %2$d sp</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="sort_notes">Sort notes</string>
+    <string name="sort_modified">Last modified</string>
+    <string name="sort_created">Date created</string>
+    <string name="appearance_section">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language_section">Language</string>
+    <string name="app_language">App language</string>
+    <string name="system_language">System language</string>
+    <string name="language_hint">On Android 13 and later, you can choose a language just for this app in system settings.</string>
+    <string name="language_hint_short">Follows your system language.</string>
+    <string name="data_section">Data</string>
+    <string name="export_backup">Export backup</string>
+    <string name="export_backup_hint">Save a ZIP archive of all notes and folders.</string>
+    <string name="import_backup">Import backup</string>
+    <string name="import_backup_hint">Restore from a Material Notes ZIP or JSON backup.</string>
+    <string name="backup_file_name">material-notes-backup.zip</string>
+    <string name="export_done">Backup exported.</string>
+    <string name="export_failed">Could not export the backup.</string>
+    <string name="import_failed">Could not read that backup.</string>
+    <string name="import_confirm_title">Replace all notes?</string>
+    <string name="import_confirm_message">Importing replaces every note and folder on this device with the contents of the backup.</string>
+    <string name="import_done">Backup imported.</string>
+    <string name="replace">Replace</string>
+    <string name="about_data_hint">Your notes stay on this device. Backups go only where you save them.</string>
+
+    <string name="about_title">About</string>
+    <string name="about_tagline">A small, private place for your notes.</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="license_section">License</string>
+    <string name="license_name">GNU General Public License v3.0</string>
+    <string name="license_summary">This app is free software. You may use, study, share, and modify it under the terms of the GPL-3.0.</string>
+    <string name="privacy_section">Privacy</string>
+    <string name="privacy_no_permissions">No permissions, including no internet access.</string>
+    <string name="privacy_local">Notes and settings stay in this app’s private storage.</string>
+    <string name="privacy_no_tracking">No accounts, ads, analytics, or tracking.</string>
+    <string name="privacy_backup">Backups are created only when you export them.</string>
+    <string name="copyright">© 2026 Material Apps</string>
+
+    <string name="storage_load_error">Could not load your notes.</string>
+    <string name="storage_save_error">Could not save your notes.</string>
+
+    <plurals name="note_count">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <plurals name="search_result_count">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <plurals name="word_count">
+        <item quantity="one">%d word</item>
+        <item quantity="other">%d words</item>
+    </plurals>
+    <plurals name="folder_note_count">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
 </resources>

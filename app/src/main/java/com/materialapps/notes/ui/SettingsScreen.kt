@@ -1,0 +1,386 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
+package com.materialapps.notes.ui
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.materialapps.notes.R
+import com.materialapps.notes.data.Backup
+import com.materialapps.notes.data.SettingsPrefs
+import com.materialapps.notes.data.ThemeMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun SettingsScreen(
+    viewModel: NotesViewModel,
+    onBack: () -> Unit,
+    onFolders: () -> Unit,
+    onAbout: () -> Unit,
+    onShowMessage: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var dialog by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingImport by remember { mutableStateOf<Backup.BackupData?>(null) }
+
+    val exportDone = stringResource(R.string.export_done)
+    val exportFailed = stringResource(R.string.export_failed)
+    val importFailed = stringResource(R.string.import_failed)
+    val importDone = stringResource(R.string.import_done)
+    val backupFileName = stringResource(R.string.backup_file_name)
+    val canOpenLanguage = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    val openLanguageSettings: (() -> Unit)? = if (canOpenLanguage) {
+        {
+            val intent = Intent(
+                Settings.ACTION_APP_LOCALE_SETTINGS,
+                Uri.fromParts("package", context.packageName, null),
+            )
+            runCatching { context.startActivity(intent) }
+            Unit
+        }
+    } else {
+        null
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val data = viewModel.exportData()
+                val ok = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri)?.use { stream ->
+                            stream.write(data)
+                        } ?: error("No output stream")
+                    }.isSuccess
+                }
+                onShowMessage(if (ok) exportDone else exportFailed)
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val data = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                            Backup.decode(stream.readBytes())
+                        }
+                    }.getOrNull()
+                }
+                if (data == null) {
+                    onShowMessage(importFailed)
+                } else {
+                    pendingImport = data
+                }
+            }
+        }
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = stringResource(R.string.back),
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            SettingsSection(title = stringResource(R.string.editor_section)) {
+                SettingsCard {
+                    SettingsRow(
+                        title = stringResource(R.string.text_size),
+                        value = stringResource(R.string.sp_value, viewModel.textSizeSp),
+                        onClick = { dialog = "text_size" },
+                    )
+                    SectionDivider()
+                    SettingsRow(
+                        title = stringResource(R.string.sort_notes),
+                        value = if (viewModel.sortOrder == SettingsPrefs.SORT_CREATED) {
+                            stringResource(R.string.sort_created)
+                        } else {
+                            stringResource(R.string.sort_modified)
+                        },
+                        onClick = { dialog = "sort" },
+                    )
+                    SectionDivider()
+                    SettingsRow(
+                        title = stringResource(R.string.folders),
+                        value = stringResource(R.string.manage_folders),
+                        onClick = onFolders,
+                    )
+                }
+            }
+
+            SettingsSection(title = stringResource(R.string.appearance_section)) {
+                SettingsCard {
+                    SettingsRow(
+                        title = stringResource(R.string.theme),
+                        value = when (viewModel.themeMode) {
+                            ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+                            ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+                            ThemeMode.DARK -> stringResource(R.string.theme_dark)
+                        },
+                        onClick = { dialog = "theme" },
+                    )
+                }
+            }
+
+            SettingsSection(title = stringResource(R.string.language_section)) {
+                SettingsCard {
+                    SettingsRow(
+                        title = stringResource(R.string.app_language),
+                        supporting = stringResource(
+                            if (canOpenLanguage) {
+                                R.string.language_hint
+                            } else {
+                                R.string.language_hint_short
+                            },
+                        ),
+                        value = stringResource(R.string.system_language),
+                        onClick = openLanguageSettings,
+                    )
+                }
+            }
+
+            SettingsSection(title = stringResource(R.string.data_section)) {
+                SettingsCard {
+                    SettingsRow(
+                        title = stringResource(R.string.export_backup),
+                        supporting = stringResource(R.string.export_backup_hint),
+                        onClick = { exportLauncher.launch(backupFileName) },
+                    )
+                    SectionDivider()
+                    SettingsRow(
+                        title = stringResource(R.string.import_backup),
+                        supporting = stringResource(R.string.import_backup_hint),
+                        onClick = {
+                            importLauncher.launch(
+                                arrayOf(
+                                    "application/zip",
+                                    "application/json",
+                                    "text/plain",
+                                    "application/octet-stream",
+                                ),
+                            )
+                        },
+                    )
+                    SectionDivider()
+                    SettingsRow(
+                        title = stringResource(R.string.about),
+                        onClick = onAbout,
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.about_data_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+    }
+
+    when (dialog) {
+        "text_size" -> ChoiceDialog(
+            title = stringResource(R.string.text_size),
+            options = listOf(
+                stringResource(
+                    R.string.text_size_option,
+                    stringResource(R.string.text_size_small),
+                    14,
+                ) to 14,
+                stringResource(
+                    R.string.text_size_option,
+                    stringResource(R.string.text_size_default),
+                    16,
+                ) to 16,
+                stringResource(
+                    R.string.text_size_option,
+                    stringResource(R.string.text_size_large),
+                    18,
+                ) to 18,
+                stringResource(
+                    R.string.text_size_option,
+                    stringResource(R.string.text_size_extra_large),
+                    20,
+                ) to 20,
+            ),
+            selected = viewModel.textSizeSp,
+            onDismiss = { dialog = null },
+            onSelect = {
+                viewModel.setTextSize(it)
+                dialog = null
+            },
+        )
+
+        "sort" -> ChoiceDialog(
+            title = stringResource(R.string.sort_notes),
+            options = listOf(
+                stringResource(R.string.sort_modified) to SettingsPrefs.SORT_MODIFIED,
+                stringResource(R.string.sort_created) to SettingsPrefs.SORT_CREATED,
+            ),
+            selected = viewModel.sortOrder,
+            onDismiss = { dialog = null },
+            onSelect = {
+                viewModel.updateSortOrder(it)
+                dialog = null
+            },
+        )
+
+        "theme" -> ChoiceDialog(
+            title = stringResource(R.string.theme),
+            options = listOf(
+                stringResource(R.string.theme_system) to ThemeMode.SYSTEM,
+                stringResource(R.string.theme_light) to ThemeMode.LIGHT,
+                stringResource(R.string.theme_dark) to ThemeMode.DARK,
+            ),
+            selected = viewModel.themeMode,
+            onDismiss = { dialog = null },
+            onSelect = {
+                viewModel.updateThemeMode(it)
+                dialog = null
+            },
+        )
+    }
+
+    pendingImport?.let { data ->
+        ConfirmDialog(
+            title = stringResource(R.string.import_confirm_title),
+            message = stringResource(R.string.import_confirm_message),
+            confirmLabel = stringResource(R.string.replace),
+            onDismiss = { pendingImport = null },
+            onConfirm = {
+                viewModel.replaceAll(data)
+                pendingImport = null
+                onShowMessage(importDone)
+            },
+        )
+    }
+}
+
+@Composable
+private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(content = content)
+    }
+}
+
+@Composable
+private fun SectionDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 20.dp),
+        color = MaterialTheme.colorScheme.outlineVariant,
+    )
+}
+
+@Composable
+private fun SettingsRow(
+    title: String,
+    supporting: String? = null,
+    value: String? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    val clickModifier = onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(clickModifier)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (supporting != null) {
+                Text(
+                    text = supporting,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
+        if (value != null) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 12.dp),
+            )
+        }
+    }
+}
