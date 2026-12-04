@@ -114,7 +114,7 @@ fun FoldersScreen(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.extraLarge,
                             colors = CardDefaults.cardColors(
-                                containerColor = lightestContainer(),
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                             ),
                         ) {
                             Row(

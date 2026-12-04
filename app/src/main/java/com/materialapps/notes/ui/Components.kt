@@ -26,8 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -204,23 +202,6 @@ fun <T> ChoiceDialog(
             }
         },
     )
-}
-
-/**
- * Soft off-white surface for the docked search pill, note cards, settings cards and the
- * sort sheet.
- *
- * Screens paint `surfaceContainerLow` behind this layer, so those surfaces have to sit one
- * step lighter. Pure white is not an option: it ignores Dynamic Color, reads harsh at night
- * and breaks with monochrome wallpapers. Each tone is instead a uniform 2% `primary` tint
- * over `surfaceContainerLowest`, so the pill, cards and sheets stay one visual family. In
- * dark theme `surfaceContainerLowest` is the deepest step, so the same lerp lifts and warms
- * it rather than darkening it.
- */
-@Composable
-fun lightestContainer(): Color {
-    val base = MaterialTheme.colorScheme.surfaceContainerLowest
-    return lerp(base, MaterialTheme.colorScheme.primary, 0.02f)
 }
 
 @Composable

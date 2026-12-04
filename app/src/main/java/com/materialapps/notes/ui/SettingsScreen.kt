@@ -358,7 +358,7 @@ private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
                 shape = MaterialTheme.shapes.extraLarge,
             ),
         shape = MaterialTheme.shapes.extraLarge,
-        color = lightestContainer(),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         Column(content = content)
     }

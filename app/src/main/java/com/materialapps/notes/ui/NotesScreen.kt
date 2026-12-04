@@ -268,7 +268,7 @@ private fun CapsuleSearchMorph(
     content: @Composable () -> Unit,
 ) {
     val surface = MaterialTheme.colorScheme.surfaceContainerLow
-    val pillSurface = lightestContainer()
+    val pillSurface = MaterialTheme.colorScheme.surfaceContainerLowest
     val density = LocalDensity.current
     // The docked pill is 56dp tall, so its stadium corner radius is 28dp.
     val stadiumRadius = with(density) { 28.dp.toPx() }
@@ -547,7 +547,7 @@ private fun SearchPill(
                 color = MaterialTheme.colorScheme.outlineVariant,
                 shape = RoundedCornerShape(50),
             )
-            .background(lightestContainer())
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .clickable(
                 onClickLabel = searchLabel,
                 role = Role.Button,
@@ -638,7 +638,7 @@ private fun SortSheet(
         // title gets its own 12dp top padding instead of sitting tight under the edge.
         shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
         dragHandle = null,
-        containerColor = lightestContainer(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         Column(
             modifier = Modifier
@@ -806,7 +806,7 @@ private fun NoteCard(
             ),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = lightestContainer(),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         ),
     ) {
         Column(Modifier.padding(20.dp)) {
