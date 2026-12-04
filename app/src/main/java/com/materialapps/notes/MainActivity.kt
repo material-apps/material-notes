@@ -272,8 +272,8 @@ private fun NotesDrawer(
 ) {
     val scope = rememberCoroutineScope()
     var showNewCollection by rememberSaveable { mutableStateOf(false) }
-    // Slimmer than the Material default (360dp): 78% of the window, capped at 280dp.
-    val drawerWidth = minOf(LocalConfiguration.current.screenWidthDp * 0.78f, 280f).dp
+    // Slimmer than the Material default (360dp): 82% of the window, capped at 300dp.
+    val drawerWidth = minOf(LocalConfiguration.current.screenWidthDp * 0.82f, 300f).dp
 
     fun close() {
         scope.launch { drawerState.close() }

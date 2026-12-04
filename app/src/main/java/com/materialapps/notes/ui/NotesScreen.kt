@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -267,7 +268,7 @@ private fun CapsuleSearchMorph(
     content: @Composable () -> Unit,
 ) {
     val surface = MaterialTheme.colorScheme.surfaceContainerLow
-    val pillSurface = MaterialTheme.colorScheme.surfaceContainerHigh
+    val pillSurface = searchPillColor()
     val density = LocalDensity.current
     // The docked pill is 56dp tall, so its stadium corner radius is 28dp.
     val stadiumRadius = with(density) { 28.dp.toPx() }
@@ -541,7 +542,7 @@ private fun SearchPill(
             .height(56.dp)
             .onGloballyPositioned { onBounds(it.boundsInRoot()) }
             .clip(RoundedCornerShape(50))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .background(searchPillColor())
             .clickable(
                 onClickLabel = searchLabel,
                 role = Role.Button,
@@ -585,6 +586,25 @@ private fun SearchPill(
             )
         }
     }
+}
+
+/**
+ * Tonal-spot tone for the docked search pill and the morph origin. The M3 container ramp flips
+ * direction with the theme (lighter as the index falls in light, lighter as it rises in dark), so
+ * the brighter end is picked from the scheme itself. A few percent of primary keeps that near-white
+ * tinted by the seed instead of a hardcoded white, and lifts the dark pill just above the
+ * surfaceContainerLow background. The pill therefore always reads lighter than the screen behind
+ * it in both themes, under Dynamic Color or the fallback palette.
+ */
+@Composable
+private fun searchPillColor(): Color {
+    val scheme = MaterialTheme.colorScheme
+    val base = if (scheme.surfaceContainerLow.luminance() > 0.5f) {
+        scheme.surfaceContainerLowest
+    } else {
+        scheme.surfaceContainerHighest
+    }
+    return lerp(base, scheme.primary, 0.04f)
 }
 
 /**
@@ -657,7 +677,7 @@ private fun SortSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp),
+                    .padding(top = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 SortSheetRow(
