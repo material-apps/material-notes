@@ -565,6 +565,9 @@ private fun SortSheetRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    // Leading column: 16dp inner padding, 24dp check, 16dp gap. Unselected rows use the
+    // same 56dp leading offset so both text columns start at the same X.
+    val leadingPadding = if (selected) 16.dp else 56.dp
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -583,9 +586,7 @@ private fun SortSheetRow(
                 onClick = onClick,
                 role = Role.RadioButton,
             )
-            // Selected rows show a leading check at the pill edge; unselected rows pad the
-            // text to the same 48dp column.
-            .padding(start = if (selected) 0.dp else 32.dp),
+            .padding(start = leadingPadding, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {
@@ -595,7 +596,7 @@ private fun SortSheetRow(
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(24.dp),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(16.dp))
         }
         Text(
             text = label,
