@@ -320,6 +320,9 @@ private fun NotesDrawer(
                 )
             }
 
+            // Breathing room between the header and the first navigation row.
+            Spacer(Modifier.height(14.dp))
+
             Column(
                 modifier = Modifier
                     .weight(1f)
