@@ -1,0 +1,10 @@
+Material Notes is a small, fast, offline notes app.
+
+Write and keep notes on your device. No account is required. The app requests
+no permissions, shows no ads, and does not track you.
+
+Material 3 Expressive design adapts to your wallpaper with Dynamic Color on
+Android 12 and newer, with a custom palette on older versions. Roboto Flex
+keeps text crisp and readable.
+
+Your notes stay in the app's private storage. Nothing is uploaded anywhere.
