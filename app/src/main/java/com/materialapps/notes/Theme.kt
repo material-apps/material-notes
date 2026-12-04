@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
+import kotlin.math.abs
 
 /** Brand seed (#5B3DF5): the default manual palette and pre-Android 12 fallback. */
 private val Seed = Color(0xFF5B3DF5)
@@ -112,10 +113,38 @@ private val DarkColors = darkColorScheme(
  */
 private data class Hsl(val hue: Float, val saturation: Float, val lightness: Float)
 
+/**
+ * RGB -> HSL conversion matching the platform colorToHSL without relying on
+ * platform desugaring (that API is not available below API 26).
+ */
 private fun Color.toHsl(): Hsl {
-    val out = FloatArray(3)
-    android.graphics.Color.colorToHSL(toArgb(), out)
-    return Hsl(out[0], out[1], out[2])
+    val argb = toArgb()
+    val r = ((argb shr 16) and 0xFF) / 255f
+    val g = ((argb shr 8) and 0xFF) / 255f
+    val b = (argb and 0xFF) / 255f
+
+    val max = maxOf(r, g, b)
+    val min = minOf(r, g, b)
+    val delta = max - min
+    val lightness = (max + min) / 2f
+
+    if (delta == 0f) {
+        return Hsl(0f, 0f, lightness.coerceIn(0f, 1f))
+    }
+
+    val hue = when (max) {
+        r -> ((g - b) / delta) % 6f
+        g -> ((b - r) / delta) + 2f
+        else -> ((r - g) / delta) + 4f
+    } * 60f
+
+    val saturation = delta / (1f - abs(2f * lightness - 1f))
+
+    return Hsl(
+        hue = (if (hue < 0f) hue + 360f else hue).coerceIn(0f, 360f),
+        saturation = saturation.coerceIn(0f, 1f),
+        lightness = lightness.coerceIn(0f, 1f),
+    )
 }
 
 private fun tone(
