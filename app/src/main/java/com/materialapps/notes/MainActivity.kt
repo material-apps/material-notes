@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -133,6 +135,12 @@ private fun NotesApp(viewModel: NotesViewModel) {
         scope.launch { drawerState.close() }
     }
 
+    fun toggleDrawer() {
+        scope.launch {
+            if (drawerState.isOpen) drawerState.close() else drawerState.open()
+        }
+    }
+
     fun openNotes() {
         viewModel.updateSearchQuery("")
         routeKey = "notes"
@@ -158,7 +166,10 @@ private fun NotesApp(viewModel: NotesViewModel) {
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = route == "notes",
+        // No edge swipe: the menu button is the only way in, so notes and the editor cannot
+        // be opened by accident. Scrim taps and Back still close. Open/close keep the stock
+        // M3 motion from MotionScheme.expressive() (short spatial in, fast effects out).
+        gesturesEnabled = false,
         drawerContent = {
             NotesDrawer(
                 viewModel = viewModel,
@@ -190,7 +201,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
             when {
                 route == "notes" -> NotesScreen(
                     viewModel = viewModel,
-                    onMenu = { scope.launch { drawerState.open() } },
+                    onMenu = { toggleDrawer() },
                     onNewNote = {
                         viewModel.prepareNewNote()
                         push("editor:new")
@@ -231,7 +242,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
 
                 else -> NotesScreen(
                     viewModel = viewModel,
-                    onMenu = { scope.launch { drawerState.open() } },
+                    onMenu = { toggleDrawer() },
                     onNewNote = {
                         viewModel.prepareNewNote()
                         push("editor:new")
@@ -289,12 +300,22 @@ private fun NotesDrawer(
                 .fillMaxHeight()
                 .padding(vertical = 12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.drawer_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface,
+            Row(
                 modifier = Modifier.padding(start = 24.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_notes_logo),
+                    contentDescription = null,
+                    modifier = Modifier.size(30.dp),
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = stringResource(R.string.drawer_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
 
             Column(
                 modifier = Modifier
@@ -302,9 +323,12 @@ private fun NotesDrawer(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp),
             ) {
+                // Compact rows: 44dp keeps the active indicator pill low without changing
+                // the stock 12dp sheet inset or the 16dp leading icon inset.
                 NavigationDrawerItem(
                     label = { Text(stringResource(R.string.all_notes)) },
                     selected = viewModel.filter == NoteFilter.All,
+                    modifier = Modifier.height(44.dp),
                     onClick = {
                         onSelectAll()
                         close()
@@ -342,6 +366,7 @@ private fun NotesDrawer(
                     NavigationDrawerItem(
                         label = { Text(folder.name) },
                         selected = viewModel.filter == NoteFilter.InFolder(folder.id),
+                        modifier = Modifier.height(44.dp),
                         onClick = {
                             onSelectFolder(folder.id)
                             close()
@@ -358,6 +383,7 @@ private fun NotesDrawer(
                 NavigationDrawerItem(
                     label = { Text(stringResource(R.string.create_collection)) },
                     selected = false,
+                    modifier = Modifier.height(44.dp),
                     onClick = { showNewCollection = true },
                     icon = {
                         Icon(
@@ -377,6 +403,7 @@ private fun NotesDrawer(
                 NavigationDrawerItem(
                     label = { Text(stringResource(R.string.settings)) },
                     selected = false,
+                    modifier = Modifier.height(44.dp),
                     onClick = onSettings,
                     icon = {
                         Icon(
@@ -388,6 +415,7 @@ private fun NotesDrawer(
                 NavigationDrawerItem(
                     label = { Text(stringResource(R.string.help_feedback)) },
                     selected = false,
+                    modifier = Modifier.height(44.dp),
                     onClick = onAbout,
                     icon = {
                         Icon(

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  TODO(values-zh-rCN): translate Material Notes into Simplified Chinese.
+  Empty on purpose: until real translations land, Android falls back to
+  values/strings.xml (English). Move keys here as they are translated; do not paste
+  English back in as if it were a translation.
+-->
+<resources />

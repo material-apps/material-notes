@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- English is the source locale. Add the other supported locales here
-         as their translations land. -->
+    <!-- English is the source of truth. The other 14 locales are structural skeletons:
+         values-*/strings.xml stay empty until real translations land, so Android falls
+         back to English instead of showing machine-translated text. -->
     <locale android:name="en" />
+    <locale android:name="id" />
+    <locale android:name="de" />
+    <locale android:name="es" />
+    <locale android:name="it" />
+    <locale android:name="pt" />
+    <locale android:name="fr" />
+    <locale android:name="ja" />
+    <locale android:name="zh-CN" />
+    <locale android:name="hi" />
+    <locale android:name="ar" />
+    <locale android:name="tr" />
+    <locale android:name="nl" />
+    <locale android:name="zh-TW" />
+    <locale android:name="ko" />
 </locale-config>

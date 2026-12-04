@@ -72,8 +72,9 @@ UI, offline data layer, and release automation are in place. Planned next steps:
 
 - [x] Launcher icon, finalized per `DESIGN.md` with adaptive color
 - [ ] Latin-subset Roboto Flex and static weight instances
-- [ ] Translate strings into the 15 supported locales
-- [ ] Extend `localeConfig` with each translated locale
+- [x] `localeConfig` lists all 15 supported locales; `values-*` skeletons fall back to
+  English until real translations land
+- [ ] Translate strings into the 14 non-English supported locales
 
 ## License
 
