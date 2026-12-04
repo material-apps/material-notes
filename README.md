@@ -10,8 +10,8 @@ Dynamic Color and a `#5B3DF5` fallback seed. Package:
 
 ## Features
 
-- Material 3 Expressive UI with Dynamic Color on Android 12+ and a brand palette
-  on older versions
+- Material 3 Expressive UI with Dynamic Color on Android 12+ and a selectable
+  seed palette that applies when Material You is off
 - Offline-first: notes live on the device and never require a network
 - Keep-style docked search pill that expands into full-screen search with a capsule
   morph, plus in-pill view and sort controls
@@ -22,8 +22,8 @@ Dynamic Color and a `#5B3DF5` fallback seed. Package:
   numbered lists, checklists, and quotes
 - Autosave with undo and redo; deleting a note can be undone
 - Manual ZIP/JSON export and import through the system file picker
-- Text size from 14 to 20sp, system/light/dark theme, and per-app language
-  settings on Android 13+
+- Text size from 14 to 20sp, system/light/dark theme, seven theme colors, and per-app
+  language settings on Android 13+
 - Localization-ready for 15 languages, with English as the v1 source locale
 
 ## Privacy
@@ -38,7 +38,7 @@ Dynamic Color and a `#5B3DF5` fallback seed. Package:
 ## Light and fast
 
 - Stock Material 3 components, vector assets, no extra dependencies
-- Dynamic Color on Android 12+, brand seed palette on older versions
+- Dynamic Color on Android 12+, dependency-free seed palette on older versions
 - Release builds enable R8 full mode and resource shrinking
 - Target APK size is under 10 MB; CI reports the release APK size
 

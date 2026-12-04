@@ -18,6 +18,10 @@ object SettingsPrefs {
     private const val KEY_THEME = "theme_mode"
     private const val KEY_VIEW = "view_mode"
     private const val KEY_DYNAMIC_COLOR = "dynamic_color"
+    private const val KEY_SEED_COLOR = "seed_color"
+
+    /** Default brand seed (#5B3DF5), used by the manual palette picker. */
+    val DEFAULT_SEED_COLOR = 0xFF5B3DF5.toInt()
 
     const val SORT_CUSTOM = "custom"
     const val SORT_MODIFIED = "modified"
@@ -72,6 +76,13 @@ object SettingsPrefs {
 
     fun setDynamicColor(context: Context, enabled: Boolean) {
         prefs(context).edit { putBoolean(KEY_DYNAMIC_COLOR, enabled) }
+    }
+
+    fun seedColor(context: Context): Int =
+        prefs(context).getInt(KEY_SEED_COLOR, DEFAULT_SEED_COLOR)
+
+    fun setSeedColor(context: Context, color: Int) {
+        prefs(context).edit { putInt(KEY_SEED_COLOR, color) }
     }
 
     fun resolveDark(context: Context): Boolean = when (themeMode(context)) {

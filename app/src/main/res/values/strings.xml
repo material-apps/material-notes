@@ -112,6 +112,16 @@
     <string name="theme_dark">Dark</string>
     <string name="dynamic_color_title">Material You</string>
     <string name="dynamic_color_subtitle">Use adaptive colors from your wallpaper (Android 12+).</string>
+    <string name="theme_color_title">Theme color</string>
+    <string name="theme_color_subtitle">Used when Material You is off.</string>
+    <string name="theme_color_option">%1$s theme color</string>
+    <string name="color_violet">Violet</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_green">Green</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_neutral">Neutral</string>
     <string name="language_section">Language</string>
     <string name="app_language">App language</string>
     <string name="system_language">System language</string>

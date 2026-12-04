@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -23,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
 
-/** Brand fallback seed, used when Dynamic Color is unavailable. */
+/** Brand seed (#5B3DF5): the default manual palette and pre-Android 12 fallback. */
 private val Seed = Color(0xFF5B3DF5)
 
 private val LightColors = lightColorScheme(
@@ -106,6 +108,113 @@ private val DarkColors = darkColorScheme(
 )
 
 /**
+ * Small HSL helper used by [seedScheme]. HSL is a dependency-free stand-in for HCT.
+ */
+private data class Hsl(val hue: Float, val saturation: Float, val lightness: Float)
+
+private fun Color.toHsl(): Hsl {
+    val out = FloatArray(3)
+    android.graphics.Color.colorToHSL(toArgb(), out)
+    return Hsl(out[0], out[1], out[2])
+}
+
+private fun tone(
+    hsl: Hsl,
+    lightness: Float,
+    saturation: Float = hsl.saturation,
+    hueShift: Float = 0f,
+): Color = Color.hsl(
+    hue = (hsl.hue + hueShift + 360f) % 360f,
+    saturation = saturation.coerceIn(0f, 1f),
+    lightness = lightness.coerceIn(0f, 1f),
+)
+
+/**
+ * Content color for a light-theme seed. Mid-tone seeds (orange, amber) read better with
+ * dark content; darker seeds keep white. 0.25 is where white drops below ~4.5:1.
+ */
+private fun onSeed(seed: Color): Color =
+    if (seed.luminance() > 0.25f) Color(0xFF1B1B1F) else Color.White
+
+/**
+ * Builds an approximated Material 3 scheme from a user-selected seed.
+ *
+ * No new dependency is allowed, so Material Color Utilities' HCT tonal palettes are not
+ * available. Accent roles (primary/secondary/tertiary) are instead rebuilt from the seed
+ * in HSL, while neutral and error roles are inherited from the bundled fallback schemes.
+ * This is an approximation rather than a full tonal-palette implementation: hues and
+ * containers follow the seed, but exact M3 contrast/tone steps are not guaranteed.
+ *
+ * Material You wallpaper colors take precedence whenever they are enabled; this is only
+ * used when Dynamic Color is off (or unavailable below Android 12).
+ */
+private fun seedScheme(seed: Color, dark: Boolean): ColorScheme {
+    val hsl = seed.toHsl()
+    val primary = if (dark) tone(hsl, lightness = 0.80f) else seed
+    val primaryContainer = if (dark) {
+        tone(hsl, lightness = 0.40f)
+    } else {
+        tone(hsl, lightness = 0.92f, saturation = hsl.saturation * 0.9f)
+    }
+
+    return (if (dark) DarkColors else LightColors).copy(
+        primary = primary,
+        onPrimary = if (dark) tone(hsl, lightness = 0.20f) else onSeed(seed),
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = if (dark) {
+            tone(hsl, lightness = 0.90f)
+        } else {
+            tone(hsl, lightness = 0.16f)
+        },
+        inversePrimary = if (dark) seed else tone(hsl, lightness = 0.80f),
+        secondary = tone(
+            hsl,
+            lightness = if (dark) 0.80f else 0.42f,
+            saturation = hsl.saturation * 0.30f,
+        ),
+        onSecondary = if (dark) {
+            tone(hsl, lightness = 0.20f, saturation = hsl.saturation * 0.30f)
+        } else {
+            Color.White
+        },
+        secondaryContainer = tone(
+            hsl,
+            lightness = if (dark) 0.30f else 0.92f,
+            saturation = hsl.saturation * 0.25f,
+        ),
+        onSecondaryContainer = tone(
+            hsl,
+            lightness = if (dark) 0.90f else 0.16f,
+            saturation = hsl.saturation * 0.30f,
+        ),
+        tertiary = tone(
+            hsl,
+            lightness = if (dark) 0.80f else 0.38f,
+            saturation = hsl.saturation * 0.35f,
+            hueShift = 60f,
+        ),
+        onTertiary = if (dark) {
+            tone(hsl, lightness = 0.20f, saturation = hsl.saturation * 0.35f, hueShift = 60f)
+        } else {
+            Color.White
+        },
+        tertiaryContainer = tone(
+            hsl,
+            lightness = if (dark) 0.30f else 0.90f,
+            saturation = hsl.saturation * 0.45f,
+            hueShift = 60f,
+        ),
+        onTertiaryContainer = tone(
+            hsl,
+            lightness = if (dark) 0.90f else 0.16f,
+            saturation = hsl.saturation * 0.45f,
+            hueShift = 60f,
+        ),
+        surfaceTint = primary,
+    )
+}
+
+/**
  * Roboto Flex is packaged as a single variable font for now. Android's font
  * fallback chain supplies glyphs the font does not cover (CJK, Arabic, ...).
  *
@@ -170,6 +279,7 @@ private val NotesTypography = Typography(
 fun NotesTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
+    seedColor: Color = Seed,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -177,8 +287,8 @@ fun NotesTheme(
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 
-        darkTheme -> DarkColors
-        else -> LightColors
+        // Dynamic Color unavailable (or disabled): the manual seed drives the scheme.
+        else -> seedScheme(seedColor, darkTheme)
     }
 
     MaterialExpressiveTheme(

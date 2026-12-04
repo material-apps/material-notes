@@ -65,6 +65,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     var dynamicColor by mutableStateOf(SettingsPrefs.dynamicColor(application))
         private set
 
+    var seedColor by mutableStateOf(SettingsPrefs.seedColor(application))
+        private set
+
     var newNoteFolderId by mutableStateOf("")
         private set
 
@@ -273,6 +276,16 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     fun setDynamicColor(enabled: Boolean) {
         SettingsPrefs.setDynamicColor(getApplication(), enabled)
         dynamicColor = enabled
+    }
+
+    /** Selecting a manual palette always opts out of Material You wallpaper colors. */
+    fun selectSeedColor(color: Int) {
+        SettingsPrefs.setSeedColor(getApplication(), color)
+        seedColor = color
+        if (dynamicColor) {
+            SettingsPrefs.setDynamicColor(getApplication(), false)
+            dynamicColor = false
+        }
     }
 
     fun exportData(): ByteArray = Backup.encode(notes, folders)

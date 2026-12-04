@@ -8,18 +8,25 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -40,10 +47,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.materialapps.notes.R
@@ -188,6 +200,13 @@ fun SettingsScreen(
                             ThemeMode.DARK -> stringResource(R.string.theme_dark)
                         },
                         onClick = { dialog = "theme" },
+                    )
+                    SectionDivider()
+                    ThemeColorRow(
+                        title = stringResource(R.string.theme_color_title),
+                        supporting = stringResource(R.string.theme_color_subtitle),
+                        selected = Color(viewModel.seedColor),
+                        onSelect = { viewModel.selectSeedColor(it.toArgb()) },
                     )
                     SectionDivider()
                     SettingsSwitchRow(
@@ -357,6 +376,88 @@ private fun SectionDivider() {
         modifier = Modifier.padding(horizontal = 20.dp),
         color = MaterialTheme.colorScheme.outlineVariant,
     )
+}
+
+private data class SeedColorOption(val color: Color, @StringRes val nameRes: Int)
+
+/** Manual palette seeds. The first entry is the brand default (#5B3DF5). */
+private val SeedColorOptions = listOf(
+    SeedColorOption(Color(SettingsPrefs.DEFAULT_SEED_COLOR), R.string.color_violet),
+    SeedColorOption(Color(0xFF1A6EE8), R.string.color_blue),
+    SeedColorOption(Color(0xFF00796B), R.string.color_teal),
+    SeedColorOption(Color(0xFF2E7D32), R.string.color_green),
+    SeedColorOption(Color(0xFFE8710A), R.string.color_orange),
+    SeedColorOption(Color(0xFFC2185B), R.string.color_pink),
+    SeedColorOption(Color(0xFF6F6B72), R.string.color_neutral),
+)
+
+@Composable
+private fun ThemeColorRow(
+    title: String,
+    supporting: String,
+    selected: Color,
+    onSelect: (Color) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = supporting,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp),
+        )
+        FlowRow(
+            modifier = Modifier.padding(top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            SeedColorOptions.forEach { option ->
+                val isSelected = option.color == selected
+                val label = stringResource(
+                    R.string.theme_color_option,
+                    stringResource(option.nameRes),
+                )
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .selectable(
+                            selected = isSelected,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(option.color) },
+                        )
+                        .semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .then(
+                                if (isSelected) {
+                                    Modifier.border(
+                                        width = 2.dp,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        shape = CircleShape,
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .padding(4.dp)
+                            .background(option.color, CircleShape),
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
