@@ -628,8 +628,8 @@ private fun SortSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // Calmer than the 28dp Expressive default: 22dp top corners. No drag handle so the
-        // title sits tight under the rounded top edge.
+        // Calmer than the 28dp Expressive default: 22dp top corners. No drag handle, so the
+        // title gets its own 12dp top padding instead of sitting tight under the edge.
         shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
         dragHandle = null,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -648,28 +648,34 @@ private fun SortSheet(
                     fontWeight = FontWeight.Medium,
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
             )
             HorizontalDivider(
                 thickness = Dp.Hairline,
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
-            Spacer(Modifier.height(4.dp))
-            SortSheetRow(
-                label = stringResource(R.string.sort_custom_default),
-                selected = selected == SettingsPrefs.SORT_CUSTOM,
-                onClick = { onSelect(SettingsPrefs.SORT_CUSTOM) },
-            )
-            SortSheetRow(
-                label = stringResource(R.string.sort_created),
-                selected = selected == SettingsPrefs.SORT_CREATED,
-                onClick = { onSelect(SettingsPrefs.SORT_CREATED) },
-            )
-            SortSheetRow(
-                label = stringResource(R.string.sort_modified),
-                selected = selected == SettingsPrefs.SORT_MODIFIED,
-                onClick = { onSelect(SettingsPrefs.SORT_MODIFIED) },
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                SortSheetRow(
+                    label = stringResource(R.string.sort_custom_default),
+                    selected = selected == SettingsPrefs.SORT_CUSTOM,
+                    onClick = { onSelect(SettingsPrefs.SORT_CUSTOM) },
+                )
+                SortSheetRow(
+                    label = stringResource(R.string.sort_created),
+                    selected = selected == SettingsPrefs.SORT_CREATED,
+                    onClick = { onSelect(SettingsPrefs.SORT_CREATED) },
+                )
+                SortSheetRow(
+                    label = stringResource(R.string.sort_modified),
+                    selected = selected == SettingsPrefs.SORT_MODIFIED,
+                    onClick = { onSelect(SettingsPrefs.SORT_MODIFIED) },
+                )
+            }
         }
     }
 }
@@ -687,7 +693,7 @@ private fun SortSheetRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .height(56.dp)
+            .height(48.dp)
             .clip(RoundedCornerShape(50))
             .background(
                 if (selected) {
