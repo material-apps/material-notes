@@ -54,6 +54,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     var sortOrder by mutableStateOf(SettingsPrefs.sortOrder(application))
         private set
 
+    var viewMode by mutableStateOf(SettingsPrefs.viewMode(application))
+        private set
+
     var themeMode by mutableStateOf(SettingsPrefs.themeMode(application))
         private set
 
@@ -103,10 +106,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                         it.body.contains(query, ignoreCase = true)
                 }
             }
-            return if (sortOrder == SettingsPrefs.SORT_CREATED) {
-                searched.sortedByDescending { it.createdAt }
-            } else {
-                searched.sortedByDescending { it.updatedAt }
+            return when (sortOrder) {
+                SettingsPrefs.SORT_CREATED -> searched.sortedByDescending { it.createdAt }
+                SettingsPrefs.SORT_TITLE ->
+                    searched.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
+                else -> searched.sortedByDescending { it.updatedAt }
             }
         }
 
@@ -231,13 +235,23 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateSortOrder(order: String) {
-        val value = if (order == SettingsPrefs.SORT_CREATED) {
-            SettingsPrefs.SORT_CREATED
-        } else {
-            SettingsPrefs.SORT_MODIFIED
+        val value = when (order) {
+            SettingsPrefs.SORT_CREATED -> SettingsPrefs.SORT_CREATED
+            SettingsPrefs.SORT_TITLE -> SettingsPrefs.SORT_TITLE
+            else -> SettingsPrefs.SORT_MODIFIED
         }
         SettingsPrefs.setSortOrder(getApplication(), value)
         sortOrder = value
+    }
+
+    fun toggleViewMode() {
+        val value = if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
+            SettingsPrefs.VIEW_SINGLE
+        } else {
+            SettingsPrefs.VIEW_STAGGERED
+        }
+        SettingsPrefs.setViewMode(getApplication(), value)
+        viewMode = value
     }
 
     fun updateThemeMode(mode: ThemeMode) {

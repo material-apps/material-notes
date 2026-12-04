@@ -14,6 +14,8 @@
     <string name="search_notes">Search notes</string>
     <string name="clear_search">Clear search</string>
     <string name="close_search">Close search</string>
+    <string name="view_show_single_column">Show one column</string>
+    <string name="view_show_two_columns">Show two columns</string>
 
     <string name="untitled">Untitled</string>
     <string name="no_notes_title">No notes yet</string>
@@ -98,8 +100,9 @@
     <string name="text_size_option">%1$s · %2$d sp</string>
     <string name="sp_value">%1$d sp</string>
     <string name="sort_notes">Sort notes</string>
-    <string name="sort_modified">Last modified</string>
+    <string name="sort_updated">Last updated</string>
     <string name="sort_created">Date created</string>
+    <string name="sort_title">Title</string>
     <string name="appearance_section">Appearance</string>
     <string name="theme">Theme</string>
     <string name="theme_system">System</string>

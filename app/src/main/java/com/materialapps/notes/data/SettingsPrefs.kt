@@ -16,9 +16,14 @@ object SettingsPrefs {
     private const val KEY_TEXT_SIZE = "text_size"
     private const val KEY_SORT = "sort_order"
     private const val KEY_THEME = "theme_mode"
+    private const val KEY_VIEW = "view_mode"
 
     const val SORT_MODIFIED = "modified"
     const val SORT_CREATED = "created"
+    const val SORT_TITLE = "title"
+
+    const val VIEW_SINGLE = "single"
+    const val VIEW_STAGGERED = "staggered"
 
     fun textSizeSp(context: Context): Int =
         prefs(context).getInt(KEY_TEXT_SIZE, 16).coerceIn(14, 20)
@@ -32,6 +37,13 @@ object SettingsPrefs {
 
     fun setSortOrder(context: Context, order: String) {
         prefs(context).edit { putString(KEY_SORT, normalizeSort(order)) }
+    }
+
+    fun viewMode(context: Context): String =
+        normalizeView(prefs(context).getString(KEY_VIEW, VIEW_SINGLE))
+
+    fun setViewMode(context: Context, mode: String) {
+        prefs(context).edit { putString(KEY_VIEW, normalizeView(mode)) }
     }
 
     fun themeMode(context: Context): ThemeMode =
@@ -62,8 +74,14 @@ object SettingsPrefs {
                 Configuration.UI_MODE_NIGHT_YES
     }
 
-    private fun normalizeSort(order: String?): String =
-        if (order == SORT_CREATED) SORT_CREATED else SORT_MODIFIED
+    private fun normalizeSort(order: String?): String = when (order) {
+        SORT_CREATED -> SORT_CREATED
+        SORT_TITLE -> SORT_TITLE
+        else -> SORT_MODIFIED
+    }
+
+    private fun normalizeView(mode: String?): String =
+        if (mode == VIEW_STAGGERED) VIEW_STAGGERED else VIEW_SINGLE
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE)

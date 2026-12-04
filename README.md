@@ -13,7 +13,10 @@ Dynamic Color and a `#5B3DF5` fallback seed. Package:
 - Material 3 Expressive UI with Dynamic Color on Android 12+ and a brand palette
   on older versions
 - Offline-first: notes live on the device and never require a network
-- Notes with folders, search, sorting, and relative dates
+- Keep-style docked search pill with in-pill view and sort controls
+- Notes with folders, search, sorting by created, updated, or title, and relative
+  dates
+- Single-column list or two-column staggered grid, remembered across launches
 - Reader and editor modes with bold, italic, strikethrough, headings, bullet and
   numbered lists, checklists, and quotes
 - Autosave with undo and redo; deleting a note can be undone

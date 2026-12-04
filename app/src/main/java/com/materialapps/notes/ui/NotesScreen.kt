@@ -5,16 +5,34 @@
 
 package com.materialapps.notes.ui
 
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -23,25 +41,32 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.materialapps.notes.R
@@ -60,6 +85,7 @@ fun NotesScreen(
     val scope = rememberCoroutineScope()
     val searchState = rememberSearchBarState()
     val searchField = rememberTextFieldState(initialText = viewModel.searchQuery)
+    var showSortSheet by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(searchField) {
         snapshotFlow { searchField.text.toString() }
@@ -75,11 +101,6 @@ fun NotesScreen(
     }
 
     val notes = viewModel.visibleNotes
-    val title = when (val current = viewModel.filter) {
-        NoteFilter.All -> stringResource(R.string.notes_title)
-        is NoteFilter.InFolder ->
-            viewModel.folderName(current.id) ?: stringResource(R.string.all_notes)
-    }
     val countLabel = if (viewModel.searchQuery.isNotBlank()) {
         pluralStringResource(R.plurals.search_result_count, notes.size, notes.size)
     } else {
@@ -143,39 +164,16 @@ fun NotesScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         topBar = {
-            Column {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = title,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onMenu) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_menu),
-                                contentDescription = stringResource(R.string.open_menu),
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background,
-                    ),
-                )
-                SearchBar(
-                    state = searchState,
-                    inputField = searchInput,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 8.dp),
-                    colors = searchColors,
-                )
-            }
+            NotesTopBar(
+                query = viewModel.searchQuery,
+                viewMode = viewModel.viewMode,
+                onMenu = onMenu,
+                onSearch = { scope.launch { searchState.animateToExpanded() } },
+                onToggleView = viewModel::toggleViewMode,
+                onSort = { showSortSheet = true },
+            )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -209,6 +207,7 @@ fun NotesScreen(
                     NotesList(
                         notes = notes,
                         viewModel = viewModel,
+                        viewMode = viewModel.viewMode,
                         onOpenNote = onOpenNote,
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(
@@ -243,6 +242,17 @@ fun NotesScreen(
                 )
             }
         }
+    }
+
+    if (showSortSheet) {
+        SortSheet(
+            selected = viewModel.sortOrder,
+            onSelect = {
+                viewModel.updateSortOrder(it)
+                showSortSheet = false
+            },
+            onDismiss = { showSortSheet = false },
+        )
     }
 
     ExpandedFullScreenSearchBar(
@@ -313,24 +323,270 @@ fun NotesScreen(
 }
 
 @Composable
+private fun NotesTopBar(
+    query: String,
+    viewMode: String,
+    onMenu: () -> Unit,
+    onSearch: () -> Unit,
+    onToggleView: () -> Unit,
+    onSort: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PressIconButton(
+            onClick = onMenu,
+            icon = R.drawable.ic_menu,
+            contentDescription = stringResource(R.string.open_menu),
+        )
+        Spacer(Modifier.width(8.dp))
+        SearchPill(
+            query = query,
+            viewMode = viewMode,
+            onSearch = onSearch,
+            onToggleView = onToggleView,
+            onSort = onSort,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/**
+ * Keep-style docked search pill. Tapping it opens the full-screen search surface;
+ * the view and sort controls stay inside the pill without triggering the search.
+ */
+@Composable
+private fun SearchPill(
+    query: String,
+    viewMode: String,
+    onSearch: () -> Unit,
+    onToggleView: () -> Unit,
+    onSort: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.98f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessHigh,
+        ),
+        label = "searchPillPress",
+    )
+    val staggered = viewMode == SettingsPrefs.VIEW_STAGGERED
+
+    Surface(
+        onClick = onSearch,
+        modifier = modifier
+            .height(56.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        interactionSource = interaction,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = 16.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_search),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
+            Text(
+                text = query.ifBlank { stringResource(R.string.search_notes) },
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp),
+            )
+            PressIconButton(
+                onClick = onToggleView,
+                icon = if (staggered) R.drawable.ic_view_list else R.drawable.ic_view_grid,
+                contentDescription = stringResource(
+                    if (staggered) {
+                        R.string.view_show_single_column
+                    } else {
+                        R.string.view_show_two_columns
+                    },
+                ),
+            )
+            PressIconButton(
+                onClick = onSort,
+                icon = R.drawable.ic_sort,
+                contentDescription = stringResource(R.string.sort_notes),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PressIconButton(
+    onClick: () -> Unit,
+    @DrawableRes icon: Int,
+    contentDescription: String,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.88f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessHigh,
+        ),
+        label = "iconPress",
+    )
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(48.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+        interactionSource = interaction,
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp),
+        )
+    }
+}
+
+@Composable
+private fun SortSheet(
+    selected: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(bottom = 12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.sort_notes),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 8.dp),
+            )
+            SortSheetRow(
+                label = stringResource(R.string.sort_created),
+                selected = selected == SettingsPrefs.SORT_CREATED,
+                onClick = { onSelect(SettingsPrefs.SORT_CREATED) },
+            )
+            SortSheetRow(
+                label = stringResource(R.string.sort_updated),
+                selected = selected == SettingsPrefs.SORT_MODIFIED,
+                onClick = { onSelect(SettingsPrefs.SORT_MODIFIED) },
+            )
+            SortSheetRow(
+                label = stringResource(R.string.sort_title),
+                selected = selected == SettingsPrefs.SORT_TITLE,
+                onClick = { onSelect(SettingsPrefs.SORT_TITLE) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SortSheetRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .selectable(
+                selected = selected,
+                onClick = onClick,
+                role = Role.RadioButton,
+            )
+            .padding(horizontal = 24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            modifier = Modifier.weight(1f),
+        )
+        if (selected) {
+            Icon(
+                painter = painterResource(R.drawable.ic_check),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
+}
+
+@Composable
 private fun NotesList(
     notes: List<Note>,
     viewModel: NotesViewModel,
+    viewMode: String,
     onOpenNote: (Note) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues,
 ) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items(notes, key = { it.id }) { note ->
-            NoteCard(
-                note = note,
-                viewModel = viewModel,
-                onClick = { onOpenNote(note) },
-            )
+    if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Fixed(2),
+            modifier = modifier.fillMaxSize(),
+            contentPadding = contentPadding,
+            verticalItemSpacing = 12.dp,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            staggeredItems(notes, key = { it.id }) { note ->
+                NoteCard(
+                    note = note,
+                    viewModel = viewModel,
+                    onClick = { onOpenNote(note) },
+                )
+            }
+        }
+    } else {
+        LazyColumn(
+            modifier = modifier.fillMaxSize(),
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(notes, key = { it.id }) { note ->
+                NoteCard(
+                    note = note,
+                    viewModel = viewModel,
+                    onClick = { onOpenNote(note) },
+                )
+            }
         }
     }
 }
