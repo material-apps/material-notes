@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    NOTE: This artwork intentionally duplicates the paths in ic_notes_logo.xml.
+    A VectorDrawable cannot reference another vector and apply a scale, so the
+    logo is copied here to apply the 0.72 safe-zone scale required for adaptive
+    icons. Keep both copies in sync when the logo changes.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
