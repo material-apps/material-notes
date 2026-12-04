@@ -26,6 +26,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -202,6 +205,26 @@ fun <T> ChoiceDialog(
             }
         },
     )
+}
+
+/**
+ * Tonal-spot tone for content that should read lighter than the screen: note cards, the settings
+ * groups and the docked search pill. The M3 container ramp flips direction with the theme (lighter
+ * as the index falls in light, lighter as it rises in dark), so the brighter end is picked from the
+ * scheme itself. A few percent of primary keeps that surface tinted by the seed instead of a
+ * hardcoded white or grey, and lifts the dark variant just above the surfaceContainerLow
+ * background. The result therefore always sits lighter than the screen behind it in both themes,
+ * under Dynamic Color or the fallback palette.
+ */
+@Composable
+fun lightestContainer(): Color {
+    val scheme = MaterialTheme.colorScheme
+    val base = if (scheme.surfaceContainerLow.luminance() > 0.5f) {
+        scheme.surfaceContainerLowest
+    } else {
+        scheme.surfaceContainerHighest
+    }
+    return lerp(base, scheme.primary, 0.04f)
 }
 
 @Composable
