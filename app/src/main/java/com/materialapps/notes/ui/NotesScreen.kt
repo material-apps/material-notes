@@ -1,6 +1,7 @@
 @file:OptIn(
     androidx.compose.foundation.ExperimentalFoundationApi::class,
     androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.materialapps.notes.ui
@@ -8,9 +9,6 @@ package com.materialapps.notes.ui
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,6 +57,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -92,10 +91,9 @@ import androidx.compose.ui.unit.sp
 import com.materialapps.notes.R
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.model.Note
-
-/** Enter duration for the pill-to-search capsule morph. Exit collapses a little faster. */
-private const val SEARCH_MORPH_ENTER_MS = 280
-private const val SEARCH_MORPH_EXIT_MS = 220
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /** Content starts fading in once the capsule is this far through the morph. */
 private const val SEARCH_CONTENT_FADE_START = 0.6f
@@ -122,21 +120,47 @@ fun NotesScreen(
     }
     val countLabel = pluralStringResource(R.plurals.note_count, notes.size, notes.size)
 
-    // Single driver for the morph. The value is only read in the draw phase below, so the 280ms
-    // expansion never recomposes or re-measures the notes grid.
+    // Single spatial driver for the morph. The value is only read in the draw phase below, so the
+    // expansion never recomposes or re-measures the notes grid. A separate effects driver fades
+    // the content in once the capsule is mostly open.
     val morph = remember { Animatable(0f) }
+    val fade = remember { Animatable(0f) }
+    val motionScheme = MaterialTheme.motionScheme
+    val spatialSpec = motionScheme.defaultSpatialSpec<Float>()
+    val effectsSpec = motionScheme.fastEffectsSpec<Float>()
     LaunchedEffect(searchOpen) {
         if (searchOpen) {
             searchPresent = true
-            morph.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(SEARCH_MORPH_ENTER_MS, easing = LinearOutSlowInEasing),
-            )
+            coroutineScope {
+                launch {
+                    // Hold the content invisible until the capsule is mostly open, then fade with
+                    // the fast effects spring. Cancelled with this effect if search closes early.
+                    snapshotFlow { morph.value }
+                        .first { it >= SEARCH_CONTENT_FADE_START }
+                    fade.animateTo(
+                        targetValue = 1f,
+                        animationSpec = effectsSpec,
+                    )
+                }
+                morph.animateTo(
+                    targetValue = 1f,
+                    animationSpec = spatialSpec,
+                )
+            }
         } else if (searchPresent) {
-            morph.animateTo(
-                targetValue = 0f,
-                animationSpec = tween(SEARCH_MORPH_EXIT_MS, easing = FastOutLinearInEasing),
-            )
+            coroutineScope {
+                launch {
+                    fade.animateTo(
+                        targetValue = 0f,
+                        animationSpec = effectsSpec,
+                    )
+                }
+                // Reversing mid-flight retargets the spatial spring from its current value.
+                morph.animateTo(
+                    targetValue = 0f,
+                    animationSpec = spatialSpec,
+                )
+            }
             searchPresent = false
         }
     }
@@ -222,10 +246,12 @@ fun NotesScreen(
         }
 
         // Capsule expand: the search surface grows out of the docked pill and fades its content
-        // in at 60%. Only the draw phase runs per frame; no spring, no overshoot.
+        // in once mostly open. Only draw/layer state is read per frame, so the notes grid is
+        // neither recomposed nor re-measured while the spatial spring runs.
         if (searchOpen || searchPresent) {
             CapsuleSearchMorph(
                 progress = { morph.value },
+                fade = { fade.value },
                 origin = pillBounds,
             ) {
                 SearchOverlay(
@@ -256,14 +282,17 @@ fun NotesScreen(
 /**
  * Expands the search surface out of the docked pill. The clip rect and corner radius are computed
  * in the draw phase from the measured pill bounds: the surface goes from a 50% stadium through a
- * 20dp expressive rect to the full screen, and the content fades in over the last 40% of the run.
+ * 20dp expressive rect to the full screen, and the content fades in once mostly open.
  *
- * Because only draw state is read per frame, the morph never re-measures or recomposes the notes
- * grid underneath. [origin] is null only before the pill has been laid out; then it opens flat.
+ * Both drivers are theme motion tokens: the bounds and radius use the default spatial spring, the
+ * content alpha uses the fast effects spring. Only draw/layer state is read per frame, so the morph
+ * never re-measures or recomposes the notes grid underneath. [origin] is null only before the pill
+ * has been laid out; then it opens flat.
  */
 @Composable
 private fun CapsuleSearchMorph(
     progress: () -> Float,
+    fade: () -> Float,
     origin: Rect?,
     content: @Composable () -> Unit,
 ) {
@@ -279,6 +308,8 @@ private fun CapsuleSearchMorph(
         modifier = Modifier
             .fillMaxSize()
             .drawWithContent {
+                // The spatial spec is a spring, so it may overshoot; clamping keeps the clip on
+                // screen and the radius from inverting past the open state.
                 val fraction = progress().coerceIn(0f, 1f)
                 val from = origin
                 val left = if (from == null) 0f else from.left * (1f - fraction)
@@ -318,8 +349,7 @@ private fun CapsuleSearchMorph(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val fadeStart = SEARCH_CONTENT_FADE_START
-                    alpha = ((progress() - fadeStart) / (1f - fadeStart)).coerceIn(0f, 1f)
+                    alpha = fade().coerceIn(0f, 1f)
                 },
         ) {
             content()
