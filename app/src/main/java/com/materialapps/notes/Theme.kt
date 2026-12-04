@@ -12,11 +12,16 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
 
 /** Brand fallback seed, used when Dynamic Color is unavailable. */
 private val Seed = Color(0xFF5B3DF5)
@@ -109,6 +114,33 @@ val NotesFontFamily = FontFamily(
     Font(R.font.roboto_flex, weight = FontWeight.SemiBold),
     Font(R.font.roboto_flex, weight = FontWeight.Bold),
 )
+
+/**
+ * Warm up Roboto Flex in every weight the UI uses once the first frame is on screen, so
+ * opening search never pays for a first-time font parse. The measured text is discarded.
+ */
+@Composable
+fun PreloadNotesFont() {
+    val measurer = rememberTextMeasurer()
+    LaunchedEffect(measurer) {
+        withFrameNanos { }
+        listOf(
+            FontWeight.Normal,
+            FontWeight.Medium,
+            FontWeight.SemiBold,
+            FontWeight.Bold,
+        ).forEach { weight ->
+            measurer.measure(
+                text = "Aa",
+                style = TextStyle(
+                    fontFamily = NotesFontFamily,
+                    fontWeight = weight,
+                    fontSize = 16.sp,
+                ),
+            )
+        }
+    }
+}
 
 private val BaseTypography = Typography()
 

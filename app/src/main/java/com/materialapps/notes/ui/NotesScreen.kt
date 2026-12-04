@@ -5,15 +5,19 @@
 
 package com.materialapps.notes.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +27,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,58 +40,50 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SearchBar
-import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.SearchBarState
-import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.materialapps.notes.R
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.model.Note
-import kotlinx.coroutines.launch
-
-/**
- * Shared-element-like search transition: the pill morphs into the full-screen field and back.
- * Springs settle in roughly 220 ms without overshoot, matching Keep's short expressive motion.
- */
-private val SearchExpandSpec: AnimationSpec<Float> =
-    spring(dampingRatio = 0.85f, stiffness = 700f)
-private val SearchCollapseSpec: AnimationSpec<Float> =
-    spring(dampingRatio = 0.85f, stiffness = 700f)
 
 @Composable
 fun NotesScreen(
@@ -97,169 +93,116 @@ fun NotesScreen(
     onOpenNote: (Note) -> Unit,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
-    val scope = rememberCoroutineScope()
-    val searchState = rememberSearchBarState(
-        animationSpecForExpand = SearchExpandSpec,
-        animationSpecForCollapse = SearchCollapseSpec,
-    )
-    val searchField = rememberTextFieldState(initialText = viewModel.searchQuery)
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(searchField) {
-        snapshotFlow { searchField.text.toString() }
-            .collect { viewModel.updateSearchQuery(it) }
+    // Cache the list so opening the search overlay reuses the same instance. Without this
+    // the sorted list would be rebuilt while the overlay animates, recomposing the grid.
+    val notes by remember(viewModel) {
+        derivedStateOf { viewModel.visibleNotes }
     }
-    LaunchedEffect(searchState.targetValue) {
-        if (searchState.targetValue == SearchBarValue.Collapsed) {
-            if (viewModel.searchQuery.isNotEmpty()) viewModel.updateSearchQuery("")
-            if (searchField.text.isNotEmpty()) {
-                searchField.edit { replace(0, length, "") }
+    val countLabel = pluralStringResource(R.plurals.note_count, notes.size, notes.size)
+
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            topBar = {
+                NotesTopBar(
+                    viewMode = viewModel.viewMode,
+                    onMenu = onMenu,
+                    onSearch = { searchOpen = true },
+                    onToggleView = viewModel::toggleViewMode,
+                    onSort = { showSortSheet = true },
+                )
+            },
+            floatingActionButton = {
+                ExtendedFloatingActionButton(
+                    text = { Text(stringResource(R.string.new_note)) },
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_add),
+                            contentDescription = null,
+                        )
+                    },
+                    onClick = onNewNote,
+                    shape = MaterialTheme.shapes.extraLarge,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            },
+        ) { padding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+            ) {
+                if (notes.isNotEmpty()) {
+                    Column(Modifier.fillMaxSize()) {
+                        Text(
+                            text = countLabel,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 4.dp),
+                        )
+                        NotesList(
+                            notes = notes,
+                            viewModel = viewModel,
+                            viewMode = viewModel.viewMode,
+                            onOpenNote = onOpenNote,
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                top = 4.dp,
+                                end = 16.dp,
+                                bottom = 104.dp,
+                            ),
+                        )
+                    }
+                } else if (viewModel.loaded) {
+                    EmptyState(
+                        title = stringResource(
+                            if (viewModel.filter is NoteFilter.InFolder) {
+                                R.string.no_folder_notes_title
+                            } else {
+                                R.string.no_notes_title
+                            },
+                        ),
+                        hint = stringResource(
+                            if (viewModel.filter is NoteFilter.InFolder) {
+                                R.string.no_folder_notes_hint
+                            } else {
+                                R.string.no_notes_hint
+                            },
+                        ),
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                }
             }
         }
-    }
 
-    val notes = viewModel.visibleNotes
-    val countLabel = if (viewModel.searchQuery.isNotBlank()) {
-        pluralStringResource(R.plurals.search_result_count, notes.size, notes.size)
-    } else {
-        pluralStringResource(R.plurals.note_count, notes.size, notes.size)
-    }
-    val searchColors = SearchBarDefaults.colors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    )
-    val searchInput: @Composable () -> Unit = {
-        SearchBarDefaults.InputField(
-            textFieldState = searchField,
-            searchBarState = searchState,
-            onSearch = {
-                keyboard?.hide()
-                scope.launch { searchState.animateToCollapsed() }
-            },
-            placeholder = { Text(stringResource(R.string.search_notes)) },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(R.drawable.ic_search),
-                    contentDescription = null,
-                )
-            },
-            colors = searchColors.inputFieldColors,
-            trailingIcon = when {
-                searchField.text.isNotEmpty() -> {
-                    {
-                        IconButton(
-                            onClick = {
-                                searchField.edit { replace(0, length, "") }
-                                viewModel.updateSearchQuery("")
-                            },
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_close),
-                                contentDescription = stringResource(R.string.clear_search),
-                            )
-                        }
-                    }
-                }
-
-                searchState.currentValue == SearchBarValue.Expanded -> {
-                    {
-                        IconButton(
-                            onClick = {
-                                keyboard?.hide()
-                                scope.launch { searchState.animateToCollapsed() }
-                            },
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_close),
-                                contentDescription = stringResource(R.string.close_search),
-                            )
-                        }
-                    }
-                }
-
-                else -> null
-            },
-        )
-    }
-
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        topBar = {
-            NotesTopBar(
-                searchState = searchState,
-                query = viewModel.searchQuery,
-                viewMode = viewModel.viewMode,
-                onMenu = onMenu,
-                onSearch = { scope.launch { searchState.animateToExpanded() } },
-                onToggleView = viewModel::toggleViewMode,
-                onSort = { showSortSheet = true },
-            )
-        },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                text = { Text(stringResource(R.string.new_note)) },
-                icon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_add),
-                        contentDescription = null,
-                    )
-                },
-                onClick = onNewNote,
-                shape = MaterialTheme.shapes.extraLarge,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        },
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+        // One composited layer: a short fade plus a small scale. No bounds morph, no spring.
+        AnimatedVisibility(
+            visible = searchOpen,
+            enter = fadeIn(tween(160, easing = LinearOutSlowInEasing)) +
+                scaleIn(
+                    initialScale = 0.97f,
+                    animationSpec = tween(160, easing = LinearOutSlowInEasing),
+                ),
+            exit = fadeOut(tween(150, easing = FastOutLinearInEasing)) +
+                scaleOut(
+                    targetScale = 0.97f,
+                    animationSpec = tween(150, easing = FastOutLinearInEasing),
+                ),
         ) {
-            if (notes.isNotEmpty()) {
-                Column(Modifier.fillMaxSize()) {
-                    Text(
-                        text = countLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 4.dp),
-                    )
-                    NotesList(
-                        notes = notes,
-                        viewModel = viewModel,
-                        viewMode = viewModel.viewMode,
-                        onOpenNote = onOpenNote,
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(
-                            start = 16.dp,
-                            top = 4.dp,
-                            end = 16.dp,
-                            bottom = 104.dp,
-                        ),
-                    )
-                }
-            } else if (viewModel.loaded) {
-                EmptyState(
-                    title = when {
-                        viewModel.searchQuery.isNotBlank() ->
-                            stringResource(R.string.no_search_results_title)
-
-                        viewModel.filter is NoteFilter.InFolder ->
-                            stringResource(R.string.no_folder_notes_title)
-
-                        else -> stringResource(R.string.no_notes_title)
-                    },
-                    hint = when {
-                        viewModel.searchQuery.isNotBlank() ->
-                            stringResource(R.string.no_search_results_hint)
-
-                        viewModel.filter is NoteFilter.InFolder ->
-                            stringResource(R.string.no_folder_notes_hint)
-
-                        else -> stringResource(R.string.no_notes_hint)
-                    },
-                    modifier = Modifier.align(Alignment.Center),
-                )
-            }
+            SearchOverlay(
+                notes = notes,
+                viewModel = viewModel,
+                onDismiss = {
+                    keyboard?.hide()
+                    searchOpen = false
+                },
+                onOpenNote = onOpenNote,
+            )
         }
     }
 
@@ -273,13 +216,108 @@ fun NotesScreen(
             onDismiss = { showSortSheet = false },
         )
     }
+}
 
-    ExpandedFullScreenSearchBar(
-        state = searchState,
-        inputField = searchInput,
-        colors = searchColors,
+/**
+ * Full-screen search. The query lives here so typing only recomposes this overlay; the notes
+ * grid underneath keeps its cached list and is not recomposed until search closes.
+ */
+@Composable
+private fun SearchOverlay(
+    notes: List<Note>,
+    viewModel: NotesViewModel,
+    onDismiss: () -> Unit,
+    onOpenNote: (Note) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusRequester = remember { FocusRequester() }
+    val results = remember(notes, query) {
+        if (query.isBlank()) {
+            notes
+        } else {
+            val needle = query.trim()
+            notes.filter {
+                it.title.contains(needle, ignoreCase = true) ||
+                    it.body.contains(needle, ignoreCase = true)
+            }
+        }
+    }
+    val countLabel = if (query.isBlank()) {
+        pluralStringResource(R.plurals.note_count, results.size, results.size)
+    } else {
+        pluralStringResource(R.plurals.search_result_count, results.size, results.size)
+    }
+
+    BackHandler(onBack = onDismiss)
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+        keyboard?.show()
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding(),
     ) {
-        if (notes.isEmpty()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(start = 4.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_back),
+                    contentDescription = stringResource(R.string.close_search),
+                )
+            }
+            BasicTextField(
+                value = query,
+                onValueChange = { query = it },
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focusRequester)
+                    .padding(horizontal = 12.dp),
+                decorationBox = { innerTextField ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.search_notes),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        innerTextField()
+                    }
+                },
+            )
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { query = "" }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = stringResource(R.string.clear_search),
+                    )
+                }
+            }
+        }
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant,
+            thickness = Dp.Hairline,
+        )
+
+        if (results.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -288,14 +326,14 @@ fun NotesScreen(
             ) {
                 EmptyState(
                     title = stringResource(
-                        if (viewModel.searchQuery.isBlank()) {
+                        if (query.isBlank()) {
                             R.string.no_notes_title
                         } else {
                             R.string.no_search_results_title
                         },
                     ),
                     hint = stringResource(
-                        if (viewModel.searchQuery.isBlank()) {
+                        if (query.isBlank()) {
                             R.string.no_notes_hint
                         } else {
                             R.string.no_search_results_hint
@@ -324,15 +362,14 @@ fun NotesScreen(
                         modifier = Modifier.padding(start = 4.dp, top = 4.dp),
                     )
                 }
-                items(notes, key = { it.id }) { note ->
+                items(results, key = { it.id }) { note ->
                     NoteCard(
                         note = note,
                         viewModel = viewModel,
                         onClick = {
                             keyboard?.hide()
+                            onDismiss()
                             onOpenNote(note)
-                            searchField.edit { replace(0, length, "") }
-                            viewModel.updateSearchQuery("")
                         },
                     )
                 }
@@ -343,8 +380,6 @@ fun NotesScreen(
 
 @Composable
 private fun NotesTopBar(
-    searchState: SearchBarState,
-    query: String,
     viewMode: String,
     onMenu: () -> Unit,
     onSearch: () -> Unit,
@@ -358,15 +393,15 @@ private fun NotesTopBar(
             .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PressIconButton(
-            onClick = onMenu,
-            icon = R.drawable.ic_menu,
-            contentDescription = stringResource(R.string.open_menu),
-        )
+        IconButton(onClick = onMenu) {
+            Icon(
+                painter = painterResource(R.drawable.ic_menu),
+                contentDescription = stringResource(R.string.open_menu),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Spacer(Modifier.width(8.dp))
         SearchPill(
-            state = searchState,
-            query = query,
             viewMode = viewMode,
             onSearch = onSearch,
             onToggleView = onToggleView,
@@ -377,94 +412,68 @@ private fun NotesTopBar(
 }
 
 /**
- * Keep-style docked search pill. It is a collapsed [SearchBar] so the platform can grow the
- * full-screen search field directly out of the pill's bounds, giving a shared-element transition.
- * The view and sort controls stay inside the pill without triggering the search.
+ * Keep-style docked search pill. Tapping the surface opens the overlay with a short fade and
+ * scale; there is no press-scale animation, only the bounded ripple.
  */
 @Composable
 private fun SearchPill(
-    state: SearchBarState,
-    query: String,
     viewMode: String,
     onSearch: () -> Unit,
     onToggleView: () -> Unit,
     onSort: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.98f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessHigh,
-        ),
-        label = "searchPillPress",
-    )
     val staggered = viewMode == SettingsPrefs.VIEW_STAGGERED
     val searchLabel = stringResource(R.string.search_notes)
 
-    SearchBar(
-        state = state,
-        inputField = {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        interactionSource = interaction,
-                        onClickLabel = searchLabel,
-                        role = Role.Button,
-                        onClick = onSearch,
-                    )
-                    .padding(start = 16.dp, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_search),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp),
-                )
-                Text(
-                    text = query.ifBlank { searchLabel },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 12.dp),
-                )
-                PressFreeIconButton(
-                    onClick = onToggleView,
-                    icon = if (staggered) R.drawable.ic_view_list else R.drawable.ic_view_grid,
-                    contentDescription = stringResource(
-                        if (staggered) {
-                            R.string.view_show_single_column
-                        } else {
-                            R.string.view_show_two_columns
-                        },
-                    ),
-                )
-                PressIconButton(
-                    onClick = onSort,
-                    icon = R.drawable.ic_sort,
-                    contentDescription = stringResource(R.string.sort_notes),
-                )
-            }
-        },
+    Row(
         modifier = modifier
             .height(56.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
-        shape = RoundedCornerShape(50),
-        colors = SearchBarDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
-        shadowElevation = 0.dp,
-    )
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(
+                onClickLabel = searchLabel,
+                role = Role.Button,
+                onClick = onSearch,
+            )
+            .padding(start = 16.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_search),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp),
+        )
+        Text(
+            text = searchLabel,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 12.dp),
+        )
+        PressFreeIconButton(
+            onClick = onToggleView,
+            icon = if (staggered) R.drawable.ic_view_list else R.drawable.ic_view_grid,
+            contentDescription = stringResource(
+                if (staggered) {
+                    R.string.view_show_single_column
+                } else {
+                    R.string.view_show_two_columns
+                },
+            ),
+        )
+        IconButton(onClick = onSort) {
+            Icon(
+                painter = painterResource(R.drawable.ic_sort),
+                contentDescription = stringResource(R.string.sort_notes),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 /**
@@ -499,41 +508,6 @@ private fun PressFreeIconButton(
 }
 
 @Composable
-private fun PressIconButton(
-    onClick: () -> Unit,
-    @DrawableRes icon: Int,
-    contentDescription: String,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.88f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessHigh,
-        ),
-        label = "iconPress",
-    )
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .size(48.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
-        interactionSource = interaction,
-    ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = contentDescription,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(24.dp),
-        )
-    }
-}
-
-@Composable
 private fun SortSheet(
     selected: String,
     onSelect: (String) -> Unit,
@@ -553,10 +527,19 @@ private fun SortSheet(
         ) {
             Text(
                 text = stringResource(R.string.sort_by),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 20.sp,
+                    lineHeight = 28.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 28.dp, top = 8.dp, end = 28.dp, bottom = 8.dp),
+                modifier = Modifier.padding(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 12.dp),
             )
+            HorizontalDivider(
+                thickness = Dp.Hairline,
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+            Spacer(Modifier.height(4.dp))
             SortSheetRow(
                 label = stringResource(R.string.sort_custom_default),
                 selected = selected == SettingsPrefs.SORT_CUSTOM,
@@ -585,8 +568,8 @@ private fun SortSheetRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp)
+            .height(56.dp)
             .clip(RoundedCornerShape(50))
             .background(
                 if (selected) {
@@ -600,9 +583,20 @@ private fun SortSheetRow(
                 onClick = onClick,
                 role = Role.RadioButton,
             )
-            .padding(horizontal = 16.dp),
+            // Selected rows show a leading check at the pill edge; unselected rows pad the
+            // text to the same 48dp column.
+            .padding(start = if (selected) 0.dp else 32.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (selected) {
+            Icon(
+                painter = painterResource(R.drawable.ic_check),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(24.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+        }
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
@@ -611,17 +605,9 @@ private fun SortSheetRow(
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
-            maxLines = 2,
-            modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
-        if (selected) {
-            Icon(
-                painter = painterResource(R.drawable.ic_check),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(24.dp),
-            )
-        }
     }
 }
 

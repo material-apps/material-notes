@@ -1,6 +1,7 @@
 package com.materialapps.notes.ui
 
 import android.app.Application
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -31,6 +32,7 @@ enum class StorageError {
     SAVE,
 }
 
+@Stable
 class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     var notes by mutableStateOf<List<Note>>(emptyList())
