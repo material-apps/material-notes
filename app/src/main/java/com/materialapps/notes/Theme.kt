@@ -82,8 +82,8 @@ private val DarkColors = darkColorScheme(
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
-    // Window plate only; the app body uses surfaceContainerLow. The deepest step keeps
-    // status/navigation insets from reading as pure black without lifting the screen itself.
+    // Window plate only; app content uses surfaceContainerLowest behind surfaceContainerHighest
+    // cards. The deepest step keeps status/navigation insets from reading as pure black.
     background = Color(0xFF0F0D13),
     onBackground = Color(0xFFE5E1E9),
     surface = Color(0xFF1B1B1F),

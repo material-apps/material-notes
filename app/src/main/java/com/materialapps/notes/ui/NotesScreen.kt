@@ -142,7 +142,7 @@ fun NotesScreen(
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             topBar = {
                 NotesTopBar(
                     viewMode = viewModel.viewMode,
@@ -266,7 +266,7 @@ private fun CapsuleSearchMorph(
     origin: Rect?,
     content: @Composable () -> Unit,
 ) {
-    val surface = MaterialTheme.colorScheme.surfaceContainerLow
+    val surface = MaterialTheme.colorScheme.surfaceContainerLowest
     val pillSurface = lightestContainer()
     val density = LocalDensity.current
     // The docked pill is 56dp tall, so its stadium corner radius is 28dp.
@@ -632,7 +632,7 @@ private fun SortSheet(
         // title gets its own 12dp top padding instead of sitting tight under the edge.
         shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
         dragHandle = null,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = lightestContainer(),
     ) {
         Column(
             modifier = Modifier

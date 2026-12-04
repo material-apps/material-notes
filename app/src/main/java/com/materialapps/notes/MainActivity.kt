@@ -166,10 +166,10 @@ private fun NotesApp(viewModel: NotesViewModel) {
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        // No edge swipe: the menu button is the only way in, so notes and the editor cannot
-        // be opened by accident. Scrim taps and Back still close. Open/close keep the stock
-        // M3 motion from MotionScheme.expressive() (short spatial in, fast effects out).
-        gesturesEnabled = false,
+        // Swipe-to-close only: the gesture layer is live while the drawer is open, so a
+        // drag can dismiss it, but a closed drawer has no edge-swipe target. The menu
+        // button remains the only way in. Scrim taps and Back still close.
+        gesturesEnabled = drawerState.isOpen,
         drawerContent = {
             NotesDrawer(
                 viewModel = viewModel,

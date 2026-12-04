@@ -87,7 +87,7 @@ fun AboutScreen(onBack: () -> Unit) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = lightestContainer(),
             ) {
                 Column(Modifier.padding(20.dp)) {
                     Text(
@@ -113,7 +113,7 @@ fun AboutScreen(onBack: () -> Unit) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = lightestContainer(),
             ) {
                 Column(Modifier.padding(20.dp)) {
                     Text(

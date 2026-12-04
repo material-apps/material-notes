@@ -208,13 +208,10 @@ fun <T> ChoiceDialog(
 /**
  * Plain M3 surface for note cards, settings groups and the docked search pill.
  *
- * No seed tint and no luminance sniffing: every theme uses the stock "filled card" token.
- * In light it separates cards from the surfaceContainerLow screen; in dark it is clearly
- * lighter than the screen without washing out onSurface text.
- *
- * If a tint is wanted later, do not tint the cards: they must stay calm next to the white
- * search surface. Tint only the docked pill, e.g.
- * `lerp(surfaceContainerHighest, primary, 0.04f)`, so search still reads as a distinct layer.
+ * No tint: every theme uses the stock filled-card token. Screens paint
+ * `surfaceContainerLowest` behind this layer, so the content surface always sits one
+ * clear step lighter than the background: light theme is white behind grey cards, dark
+ * theme is the deepest base behind lighter cards.
  */
 @Composable
 fun lightestContainer(): Color = MaterialTheme.colorScheme.surfaceContainerHighest
