@@ -795,7 +795,7 @@ private fun NoteBodyField(
 ) {
     val textColor = MaterialTheme.colorScheme.onBackground
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val containerColor = MaterialTheme.colorScheme.background
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
     val primary = MaterialTheme.colorScheme.primary
     val input = remember { listContinuationTransformation() }
     val output = remember { checkboxOutputTransformation() }

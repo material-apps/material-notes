@@ -214,7 +214,7 @@ fun <T> ChoiceDialog(
  * theme is the deepest base behind lighter cards.
  */
 @Composable
-fun lightestContainer(): Color = MaterialTheme.colorScheme.surfaceContainerHighest
+fun lightestContainer(): Color = MaterialTheme.colorScheme.surfaceContainerLow
 
 @Composable
 fun SettingsSection(

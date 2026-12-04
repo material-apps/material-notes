@@ -294,6 +294,9 @@ private fun NotesDrawer(
         modifier = Modifier
             .width(drawerWidth)
             .fillMaxHeight(),
+        // Plain untinted sheet: no secondary/primary container tint, just the neutral
+        // surface tone so the drawer reads as a flat plate next to the white content.
+        drawerContainerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
             modifier = Modifier
