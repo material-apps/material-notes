@@ -7,14 +7,10 @@ package com.materialapps.notes.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -43,6 +39,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -65,11 +62,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -85,6 +93,13 @@ import com.materialapps.notes.R
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.model.Note
 
+/** Enter duration for the pill-to-search capsule morph. Exit collapses a little faster. */
+private const val SEARCH_MORPH_ENTER_MS = 200
+private const val SEARCH_MORPH_EXIT_MS = 160
+
+/** Content starts fading in once the capsule is this far through the morph. */
+private const val SEARCH_CONTENT_FADE_START = 0.6f
+
 @Composable
 fun NotesScreen(
     viewModel: NotesViewModel,
@@ -95,6 +110,10 @@ fun NotesScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
+    // Kept composed while the capsule collapses so the exit morph has content to fade.
+    var searchPresent by remember { mutableStateOf(false) }
+    // Docked pill bounds in root coordinates, measured once per layout and used as morph origin.
+    var pillBounds by remember { mutableStateOf<Rect?>(null) }
 
     // Cache the list so opening the search overlay reuses the same instance. Without this
     // the sorted list would be rebuilt while the overlay animates, recomposing the grid.
@@ -102,6 +121,25 @@ fun NotesScreen(
         derivedStateOf { viewModel.visibleNotes }
     }
     val countLabel = pluralStringResource(R.plurals.note_count, notes.size, notes.size)
+
+    // Single driver for the morph. The value is only read in the draw phase below, so the 200ms
+    // expansion never recomposes or re-measures the notes grid.
+    val morph = remember { Animatable(0f) }
+    LaunchedEffect(searchOpen) {
+        if (searchOpen) {
+            searchPresent = true
+            morph.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(SEARCH_MORPH_ENTER_MS, easing = LinearOutSlowInEasing),
+            )
+        } else if (searchPresent) {
+            morph.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(SEARCH_MORPH_EXIT_MS, easing = FastOutLinearInEasing),
+            )
+            searchPresent = false
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
@@ -113,6 +151,9 @@ fun NotesScreen(
                     onSearch = { searchOpen = true },
                     onToggleView = viewModel::toggleViewMode,
                     onSort = { showSortSheet = true },
+                    onPillBounds = { bounds ->
+                        if (bounds != pillBounds) pillBounds = bounds
+                    },
                 )
             },
             floatingActionButton = {
@@ -180,29 +221,23 @@ fun NotesScreen(
             }
         }
 
-        // One composited layer: a short fade plus a small scale. No bounds morph, no spring.
-        AnimatedVisibility(
-            visible = searchOpen,
-            enter = fadeIn(tween(160, easing = LinearOutSlowInEasing)) +
-                scaleIn(
-                    initialScale = 0.97f,
-                    animationSpec = tween(160, easing = LinearOutSlowInEasing),
-                ),
-            exit = fadeOut(tween(150, easing = FastOutLinearInEasing)) +
-                scaleOut(
-                    targetScale = 0.97f,
-                    animationSpec = tween(150, easing = FastOutLinearInEasing),
-                ),
-        ) {
-            SearchOverlay(
-                notes = notes,
-                viewModel = viewModel,
-                onDismiss = {
-                    keyboard?.hide()
-                    searchOpen = false
-                },
-                onOpenNote = onOpenNote,
-            )
+        // Capsule expand: the search surface grows out of the docked pill and fades its content
+        // in at 60%. Only the draw phase runs per frame; no spring, no overshoot.
+        if (searchOpen || searchPresent) {
+            CapsuleSearchMorph(
+                progress = { morph.value },
+                origin = pillBounds,
+            ) {
+                SearchOverlay(
+                    notes = notes,
+                    viewModel = viewModel,
+                    onDismiss = {
+                        keyboard?.hide()
+                        searchOpen = false
+                    },
+                    onOpenNote = onOpenNote,
+                )
+            }
         }
     }
 
@@ -219,8 +254,82 @@ fun NotesScreen(
 }
 
 /**
- * Full-screen search. The query lives here so typing only recomposes this overlay; the notes
- * grid underneath keeps its cached list and is not recomposed until search closes.
+ * Expands the search surface out of the docked pill. The clip rect and corner radius are computed
+ * in the draw phase from the measured pill bounds: the surface goes from a 50% stadium through a
+ * 20dp expressive rect to the full screen, and the content fades in over the last 40% of the run.
+ *
+ * Because only draw state is read per frame, the morph never re-measures or recomposes the notes
+ * grid underneath. [origin] is null only before the pill has been laid out; then it opens flat.
+ */
+@Composable
+private fun CapsuleSearchMorph(
+    progress: () -> Float,
+    origin: Rect?,
+    content: @Composable () -> Unit,
+) {
+    val surface = MaterialTheme.colorScheme.surfaceContainerLow
+    val pillSurface = MaterialTheme.colorScheme.surfaceContainerHigh
+    val density = LocalDensity.current
+    // The docked pill is 56dp tall, so its stadium corner radius is 28dp.
+    val stadiumRadius = with(density) { 28.dp.toPx() }
+    // Calm Expressive rect halfway through the expansion.
+    val calmRadius = with(density) { 20.dp.toPx() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .drawWithContent {
+                val fraction = progress().coerceIn(0f, 1f)
+                val from = origin
+                val left = if (from == null) 0f else from.left * (1f - fraction)
+                val top = if (from == null) 0f else from.top * (1f - fraction)
+                val right = if (from == null) {
+                    size.width
+                } else {
+                    from.right + (size.width - from.right) * fraction
+                }
+                val bottom = if (from == null) {
+                    size.height
+                } else {
+                    from.bottom + (size.height - from.bottom) * fraction
+                }
+                val radius = when {
+                    from == null -> 0f
+                    fraction < 0.5f ->
+                        stadiumRadius + (calmRadius - stadiumRadius) * (fraction * 2f)
+                    else -> calmRadius * (1f - (fraction - 0.5f) * 2f)
+                }
+                val clip = Path().apply {
+                    addRoundRect(
+                        RoundRect(
+                            rect = Rect(left, top, right, bottom),
+                            cornerRadius = CornerRadius(radius),
+                        ),
+                    )
+                }
+                clipPath(clip) {
+                    // Start at the pill tone so the capsule does not flash a new colour.
+                    drawRect(lerp(pillSurface, surface, fraction))
+                    this@drawWithContent.drawContent()
+                }
+            },
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val fadeStart = SEARCH_CONTENT_FADE_START
+                    alpha = ((progress() - fadeStart) / (1f - fadeStart)).coerceIn(0f, 1f)
+                },
+        ) {
+            content()
+        }
+    }
+}
+
+/**
+ * Full-screen search content. The query lives here so typing only recomposes this overlay; the
+ * notes grid underneath keeps its cached list and is not recomposed until search closes.
  */
 @Composable
 private fun SearchOverlay(
@@ -258,7 +367,6 @@ private fun SearchOverlay(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding(),
@@ -385,6 +493,7 @@ private fun NotesTopBar(
     onSearch: () -> Unit,
     onToggleView: () -> Unit,
     onSort: () -> Unit,
+    onPillBounds: (Rect) -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -406,14 +515,15 @@ private fun NotesTopBar(
             onSearch = onSearch,
             onToggleView = onToggleView,
             onSort = onSort,
+            onBounds = onPillBounds,
             modifier = Modifier.weight(1f),
         )
     }
 }
 
 /**
- * Keep-style docked search pill. Tapping the surface opens the overlay with a short fade and
- * scale; there is no press-scale animation, only the bounded ripple.
+ * Keep-style docked search pill. Tapping the surface starts the capsule-expand morph from this
+ * pill's measured bounds; the button itself keeps only the bounded ripple.
  */
 @Composable
 private fun SearchPill(
@@ -421,6 +531,7 @@ private fun SearchPill(
     onSearch: () -> Unit,
     onToggleView: () -> Unit,
     onSort: () -> Unit,
+    onBounds: (Rect) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val staggered = viewMode == SettingsPrefs.VIEW_STAGGERED
@@ -429,6 +540,7 @@ private fun SearchPill(
     Row(
         modifier = modifier
             .height(56.dp)
+            .onGloballyPositioned { onBounds(it.boundsInRoot()) }
             .clip(RoundedCornerShape(50))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(
@@ -517,6 +629,10 @@ private fun SortSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        // Calmer than the 28dp Expressive default: 22dp top corners. The square bottom edge and
+        // the M3 Expressive drag handle stay.
+        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+        dragHandle = { BottomSheetDefaults.DragHandle() },
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
