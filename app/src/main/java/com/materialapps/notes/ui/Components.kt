@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -206,15 +207,24 @@ fun <T> ChoiceDialog(
 }
 
 /**
- * Plain M3 surface for note cards, settings groups and the docked search pill.
+ * Soft off-white surface for the docked search pill, note cards, settings cards and the
+ * sort sheet.
  *
- * No tint: every theme uses the stock filled-card token. Screens paint
- * `surfaceContainerLowest` behind this layer, so the content surface always sits one
- * clear step lighter than the background: light theme is white behind grey cards, dark
- * theme is the deepest base behind lighter cards.
+ * Screens paint `surfaceContainerLow` behind this layer, so those surfaces have to sit one
+ * step lighter. Pure white is not an option: it ignores Dynamic Color, reads harsh at night
+ * and breaks with monochrome wallpapers. Each tone is instead a small `primary` tint over
+ * `surfaceContainerLowest`: 4% for the pill, 2% for cards. In dark theme
+ * `surfaceContainerLowest` is the deepest step, so the same lerp lifts and warms it rather
+ * than darkening it.
+ *
+ * @param forPill true for the docked search pill, false for cards and sheets.
  */
 @Composable
-fun lightestContainer(): Color = MaterialTheme.colorScheme.surfaceContainerLow
+fun lightestContainer(forPill: Boolean = false): Color {
+    val base = MaterialTheme.colorScheme.surfaceContainerLowest
+    val tint = if (forPill) 0.04f else 0.02f
+    return lerp(base, MaterialTheme.colorScheme.primary, tint)
+}
 
 @Composable
 fun SettingsSection(

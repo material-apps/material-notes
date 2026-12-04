@@ -82,8 +82,9 @@ private val DarkColors = darkColorScheme(
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
-    // Window plate only; app content uses surfaceContainerLowest behind surfaceContainerLow
-    // cards. The deepest step keeps status/navigation insets from reading as pure black.
+    // Window plate only. Screens paint surfaceContainerLow; surfaceContainerLowest is the
+    // base the tinted card/pill surface is derived from. The deepest step keeps the
+    // status/navigation insets from reading as pure black.
     background = Color(0xFF0F0D13),
     onBackground = Color(0xFFE5E1E9),
     surface = Color(0xFF1B1B1F),

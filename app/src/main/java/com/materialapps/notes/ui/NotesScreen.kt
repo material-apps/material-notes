@@ -12,6 +12,7 @@ import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -142,7 +143,7 @@ fun NotesScreen(
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             topBar = {
                 NotesTopBar(
                     viewMode = viewModel.viewMode,
@@ -266,8 +267,8 @@ private fun CapsuleSearchMorph(
     origin: Rect?,
     content: @Composable () -> Unit,
 ) {
-    val surface = MaterialTheme.colorScheme.surfaceContainerLowest
-    val pillSurface = lightestContainer()
+    val surface = MaterialTheme.colorScheme.surfaceContainerLow
+    val pillSurface = lightestContainer(forPill = true)
     val density = LocalDensity.current
     // The docked pill is 56dp tall, so its stadium corner radius is 28dp.
     val stadiumRadius = with(density) { 28.dp.toPx() }
@@ -541,7 +542,12 @@ private fun SearchPill(
             .height(56.dp)
             .onGloballyPositioned { onBounds(it.boundsInRoot()) }
             .clip(RoundedCornerShape(50))
-            .background(lightestContainer())
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+                shape = RoundedCornerShape(50),
+            )
+            .background(lightestContainer(forPill = true))
             .clickable(
                 onClickLabel = searchLabel,
                 role = Role.Button,
@@ -791,7 +797,13 @@ private fun NoteCard(
 
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+                shape = MaterialTheme.shapes.extraLarge,
+            ),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = lightestContainer(),

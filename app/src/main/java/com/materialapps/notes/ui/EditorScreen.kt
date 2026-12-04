@@ -320,7 +320,7 @@ fun EditorScreen(
         modifier = Modifier
             .fillMaxSize()
             .imePadding(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         topBar = {
             TopAppBar(
                 navigationIcon = {
@@ -364,7 +364,7 @@ fun EditorScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 ),
             )
         },
@@ -795,7 +795,7 @@ private fun NoteBodyField(
 ) {
     val textColor = MaterialTheme.colorScheme.onBackground
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     val primary = MaterialTheme.colorScheme.primary
     val input = remember { listContinuationTransformation() }
     val output = remember { checkboxOutputTransformation() }
