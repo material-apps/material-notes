@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -497,6 +496,7 @@ fun EditorScreen(
     if (showFolderPicker) {
         AlertDialog(
             onDismissRequest = { showFolderPicker = false },
+            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(stringResource(R.string.move_to_folder)) },
             text = {
                 Column(
@@ -561,7 +561,9 @@ private fun EditorToolbar(
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(28.dp),
+        // Concentric optical radius: 28dp outer minus the 4dp row inset = the 24dp
+        // radius of the 48dp circular format buttons inside.
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Row(

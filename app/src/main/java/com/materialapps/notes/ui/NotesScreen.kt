@@ -34,7 +34,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -67,6 +66,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
@@ -90,7 +90,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.materialapps.notes.R
 import com.materialapps.notes.data.SettingsPrefs
+import com.materialapps.notes.full
 import com.materialapps.notes.model.Note
+import com.materialapps.notes.sheetTop
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -298,11 +300,11 @@ private fun CapsuleSearchMorph(
 ) {
     val surface = MaterialTheme.colorScheme.surfaceContainerLow
     val pillSurface = MaterialTheme.colorScheme.surfaceContainerLowest
+    val shapes = MaterialTheme.shapes
     val density = LocalDensity.current
-    // The docked pill is 56dp tall, so its stadium corner radius is 28dp.
-    val stadiumRadius = with(density) { 28.dp.toPx() }
-    // Calm Expressive rect halfway through the expansion.
-    val calmRadius = with(density) { 20.dp.toPx() }
+    // Calm Expressive rect halfway through the expansion: the 20dp large-increased token.
+    // Fixed dp corners ignore the reference size, so any Size resolves the px radius.
+    val calmRadius = shapes.largeIncreased.topStart.toPx(Size.Zero, density)
 
     Box(
         modifier = Modifier
@@ -312,6 +314,9 @@ private fun CapsuleSearchMorph(
                 // screen and the radius from inverting past the open state.
                 val fraction = progress().coerceIn(0f, 1f)
                 val from = origin
+                // The docked pill is a Full (stadium) shape, so its radius is half its height
+                // (28dp at the 56dp pill) rather than a separate hardcoded dimension.
+                val stadiumRadius = (from?.height ?: 0f) / 2f
                 val left = if (from == null) 0f else from.left * (1f - fraction)
                 val top = if (from == null) 0f else from.top * (1f - fraction)
                 val right = if (from == null) {
@@ -571,11 +576,11 @@ private fun SearchPill(
         modifier = modifier
             .height(56.dp)
             .onGloballyPositioned { onBounds(it.boundsInRoot()) }
-            .clip(RoundedCornerShape(50))
+            .clip(MaterialTheme.shapes.full)
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(50),
+                shape = MaterialTheme.shapes.full,
             )
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .clickable(
@@ -664,9 +669,10 @@ private fun SortSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // Calmer than the 28dp Expressive default: 22dp top corners. No drag handle, so the
-        // title gets its own 12dp top padding instead of sitting tight under the edge.
-        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+        // M3 extra-large top corners (28dp); the bottom stays flush with the window.
+        // No drag handle, so the title gets its own 12dp top padding instead of sitting
+        // tight under the edge.
+        shape = MaterialTheme.shapes.sheetTop,
         dragHandle = null,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
@@ -730,7 +736,7 @@ private fun SortSheetRow(
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .height(48.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(MaterialTheme.shapes.full)
             .background(
                 if (selected) {
                     MaterialTheme.colorScheme.secondaryContainer

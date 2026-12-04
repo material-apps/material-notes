@@ -2,10 +2,14 @@ package com.materialapps.notes
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -22,6 +26,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.materialkolor.dynamiccolor.DynamicColor
 import com.materialkolor.dynamiccolor.MaterialDynamicColors
@@ -157,6 +162,38 @@ private val NotesTypography = Typography(
     labelSmall = BaseTypography.labelSmall.copy(fontFamily = NotesFontFamily),
 )
 
+/**
+ * App shape scale. All steps follow the M3 Expressive tokens: 4/8/12/16dp for the
+ * baseline slots, 20dp large-increased, 28dp extra-large (cards, dialogs), 32dp
+ * extra-large-increased, and 48dp extra-extra-large. Components read these through
+ * [MaterialTheme.shapes], so cards and dialogs stay on the 28dp extra-large step.
+ */
+private val NotesShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    largeIncreased = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
+    extraLargeIncreased = RoundedCornerShape(32.dp),
+    extraExtraLarge = RoundedCornerShape(48.dp),
+)
+
+/**
+ * M3 Full token. Compose Material3 1.5's [Shapes] exposes the baseline and increased
+ * steps but not Full, which is [CircleShape]. Keeping it next to the other scale steps
+ * avoids raw 50% radii at call sites (search pill, selected sort row).
+ */
+val Shapes.full: CornerBasedShape
+    get() = CircleShape
+
+/**
+ * Bottom-sheet top corners use the 28dp extra-large step only; the bottom edge stays
+ * flush with the window. Top-start/top-end keeps the token RTL-safe.
+ */
+val Shapes.sheetTop: CornerBasedShape
+    get() = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NotesTheme(
@@ -177,6 +214,7 @@ fun NotesTheme(
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         motionScheme = MotionScheme.expressive(),
+        shapes = NotesShapes,
         typography = NotesTypography,
         content = content,
     )
