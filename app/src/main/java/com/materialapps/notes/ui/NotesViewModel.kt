@@ -108,9 +108,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             }
             return when (sortOrder) {
                 SettingsPrefs.SORT_CREATED -> searched.sortedByDescending { it.createdAt }
-                SettingsPrefs.SORT_TITLE ->
-                    searched.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
-                else -> searched.sortedByDescending { it.updatedAt }
+                SettingsPrefs.SORT_MODIFIED -> searched.sortedByDescending { it.updatedAt }
+                // Custom keeps the stored (insertion) order without re-sorting.
+                else -> searched
             }
         }
 
@@ -147,7 +147,13 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     fun saveNote(note: Note) {
         viewModelScope.launch {
             mutex.withLock {
-                val next = notes.filterNot { it.id == note.id } + note
+                // Keep the note's position so custom (insertion) order stays stable on edit.
+                val existingIndex = notes.indexOfFirst { it.id == note.id }
+                val next = if (existingIndex >= 0) {
+                    notes.toMutableList().also { it[existingIndex] = note }
+                } else {
+                    notes + note
+                }
                 notes = next
                 val saved = withContext(Dispatchers.IO) {
                     runCatching { NoteStore.save(getApplication(), next) }.isSuccess
@@ -237,8 +243,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     fun updateSortOrder(order: String) {
         val value = when (order) {
             SettingsPrefs.SORT_CREATED -> SettingsPrefs.SORT_CREATED
-            SettingsPrefs.SORT_TITLE -> SettingsPrefs.SORT_TITLE
-            else -> SettingsPrefs.SORT_MODIFIED
+            SettingsPrefs.SORT_MODIFIED -> SettingsPrefs.SORT_MODIFIED
+            else -> SettingsPrefs.SORT_CUSTOM
         }
         SettingsPrefs.setSortOrder(getApplication(), value)
         sortOrder = value

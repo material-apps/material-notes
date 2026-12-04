@@ -18,9 +18,9 @@ object SettingsPrefs {
     private const val KEY_THEME = "theme_mode"
     private const val KEY_VIEW = "view_mode"
 
+    const val SORT_CUSTOM = "custom"
     const val SORT_MODIFIED = "modified"
     const val SORT_CREATED = "created"
-    const val SORT_TITLE = "title"
 
     const val VIEW_SINGLE = "single"
     const val VIEW_STAGGERED = "staggered"
@@ -33,7 +33,7 @@ object SettingsPrefs {
     }
 
     fun sortOrder(context: Context): String =
-        normalizeSort(prefs(context).getString(KEY_SORT, SORT_MODIFIED))
+        normalizeSort(prefs(context).getString(KEY_SORT, SORT_CUSTOM))
 
     fun setSortOrder(context: Context, order: String) {
         prefs(context).edit { putString(KEY_SORT, normalizeSort(order)) }
@@ -76,8 +76,8 @@ object SettingsPrefs {
 
     private fun normalizeSort(order: String?): String = when (order) {
         SORT_CREATED -> SORT_CREATED
-        SORT_TITLE -> SORT_TITLE
-        else -> SORT_MODIFIED
+        SORT_MODIFIED -> SORT_MODIFIED
+        else -> SORT_CUSTOM
     }
 
     private fun normalizeView(mode: String?): String =

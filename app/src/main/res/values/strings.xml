@@ -100,9 +100,10 @@
     <string name="text_size_option">%1$s · %2$d sp</string>
     <string name="sp_value">%1$d sp</string>
     <string name="sort_notes">Sort notes</string>
-    <string name="sort_updated">Last updated</string>
+    <string name="sort_by">Sort by</string>
+    <string name="sort_custom_default">Custom (default)</string>
     <string name="sort_created">Date created</string>
-    <string name="sort_title">Title</string>
+    <string name="sort_modified">Date modified</string>
     <string name="appearance_section">Appearance</string>
     <string name="theme">Theme</string>
     <string name="theme_system">System</string>

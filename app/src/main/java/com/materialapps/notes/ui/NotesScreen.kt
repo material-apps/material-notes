@@ -6,9 +6,12 @@
 package com.materialapps.notes.ui
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -43,9 +46,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.SearchBarValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSearchBarState
@@ -60,6 +64,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -74,6 +80,15 @@ import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.model.Note
 import kotlinx.coroutines.launch
 
+/**
+ * Shared-element-like search transition: the pill morphs into the full-screen field and back.
+ * Springs settle in roughly 220 ms without overshoot, matching Keep's short expressive motion.
+ */
+private val SearchExpandSpec: AnimationSpec<Float> =
+    spring(dampingRatio = 0.85f, stiffness = 700f)
+private val SearchCollapseSpec: AnimationSpec<Float> =
+    spring(dampingRatio = 0.85f, stiffness = 700f)
+
 @Composable
 fun NotesScreen(
     viewModel: NotesViewModel,
@@ -83,7 +98,10 @@ fun NotesScreen(
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
-    val searchState = rememberSearchBarState()
+    val searchState = rememberSearchBarState(
+        animationSpecForExpand = SearchExpandSpec,
+        animationSpecForCollapse = SearchCollapseSpec,
+    )
     val searchField = rememberTextFieldState(initialText = viewModel.searchQuery)
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
 
@@ -167,6 +185,7 @@ fun NotesScreen(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         topBar = {
             NotesTopBar(
+                searchState = searchState,
                 query = viewModel.searchQuery,
                 viewMode = viewModel.viewMode,
                 onMenu = onMenu,
@@ -324,6 +343,7 @@ fun NotesScreen(
 
 @Composable
 private fun NotesTopBar(
+    searchState: SearchBarState,
     query: String,
     viewMode: String,
     onMenu: () -> Unit,
@@ -345,6 +365,7 @@ private fun NotesTopBar(
         )
         Spacer(Modifier.width(8.dp))
         SearchPill(
+            state = searchState,
             query = query,
             viewMode = viewMode,
             onSearch = onSearch,
@@ -356,11 +377,13 @@ private fun NotesTopBar(
 }
 
 /**
- * Keep-style docked search pill. Tapping it opens the full-screen search surface;
- * the view and sort controls stay inside the pill without triggering the search.
+ * Keep-style docked search pill. It is a collapsed [SearchBar] so the platform can grow the
+ * full-screen search field directly out of the pill's bounds, giving a shared-element transition.
+ * The view and sort controls stay inside the pill without triggering the search.
  */
 @Composable
 private fun SearchPill(
+    state: SearchBarState,
     query: String,
     viewMode: String,
     onSearch: () -> Unit,
@@ -379,9 +402,57 @@ private fun SearchPill(
         label = "searchPillPress",
     )
     val staggered = viewMode == SettingsPrefs.VIEW_STAGGERED
+    val searchLabel = stringResource(R.string.search_notes)
 
-    Surface(
-        onClick = onSearch,
+    SearchBar(
+        state = state,
+        inputField = {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(
+                        interactionSource = interaction,
+                        onClickLabel = searchLabel,
+                        role = Role.Button,
+                        onClick = onSearch,
+                    )
+                    .padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_search),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp),
+                )
+                Text(
+                    text = query.ifBlank { searchLabel },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 12.dp),
+                )
+                PressFreeIconButton(
+                    onClick = onToggleView,
+                    icon = if (staggered) R.drawable.ic_view_list else R.drawable.ic_view_grid,
+                    contentDescription = stringResource(
+                        if (staggered) {
+                            R.string.view_show_single_column
+                        } else {
+                            R.string.view_show_two_columns
+                        },
+                    ),
+                )
+                PressIconButton(
+                    onClick = onSort,
+                    icon = R.drawable.ic_sort,
+                    contentDescription = stringResource(R.string.sort_notes),
+                )
+            }
+        },
         modifier = modifier
             .height(56.dp)
             .graphicsLayer {
@@ -389,49 +460,41 @@ private fun SearchPill(
                 scaleY = scale
             },
         shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        interactionSource = interaction,
+        colors = SearchBarDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
+        shadowElevation = 0.dp,
+    )
+}
+
+/**
+ * A 48dp icon target with no ripple and no press animation, matching Keep's view toggle.
+ * The interaction source is still supplied so presses are consumed without visual feedback.
+ */
+@Composable
+private fun PressFreeIconButton(
+    onClick: () -> Unit,
+    @DrawableRes icon: Int,
+    contentDescription: String,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_search),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
-            )
-            Text(
-                text = query.ifBlank { stringResource(R.string.search_notes) },
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 12.dp),
-            )
-            PressIconButton(
-                onClick = onToggleView,
-                icon = if (staggered) R.drawable.ic_view_list else R.drawable.ic_view_grid,
-                contentDescription = stringResource(
-                    if (staggered) {
-                        R.string.view_show_single_column
-                    } else {
-                        R.string.view_show_two_columns
-                    },
-                ),
-            )
-            PressIconButton(
-                onClick = onSort,
-                icon = R.drawable.ic_sort,
-                contentDescription = stringResource(R.string.sort_notes),
-            )
-        }
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 
@@ -489,10 +552,15 @@ private fun SortSheet(
                 .padding(bottom = 12.dp),
         ) {
             Text(
-                text = stringResource(R.string.sort_notes),
+                text = stringResource(R.string.sort_by),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 8.dp),
+                modifier = Modifier.padding(start = 28.dp, top = 8.dp, end = 28.dp, bottom = 8.dp),
+            )
+            SortSheetRow(
+                label = stringResource(R.string.sort_custom_default),
+                selected = selected == SettingsPrefs.SORT_CUSTOM,
+                onClick = { onSelect(SettingsPrefs.SORT_CUSTOM) },
             )
             SortSheetRow(
                 label = stringResource(R.string.sort_created),
@@ -500,14 +568,9 @@ private fun SortSheet(
                 onClick = { onSelect(SettingsPrefs.SORT_CREATED) },
             )
             SortSheetRow(
-                label = stringResource(R.string.sort_updated),
+                label = stringResource(R.string.sort_modified),
                 selected = selected == SettingsPrefs.SORT_MODIFIED,
                 onClick = { onSelect(SettingsPrefs.SORT_MODIFIED) },
-            )
-            SortSheetRow(
-                label = stringResource(R.string.sort_title),
-                selected = selected == SettingsPrefs.SORT_TITLE,
-                onClick = { onSelect(SettingsPrefs.SORT_TITLE) },
             )
         }
     }
@@ -522,19 +585,32 @@ private fun SortSheetRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 12.dp)
             .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(50))
+            .background(
+                if (selected) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    Color.Transparent
+                },
+            )
             .selectable(
                 selected = selected,
                 onClick = onClick,
                 role = Role.RadioButton,
             )
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = if (selected) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
             maxLines = 2,
             modifier = Modifier.weight(1f),
         )
@@ -542,7 +618,7 @@ private fun SortSheetRow(
             Icon(
                 painter = painterResource(R.drawable.ic_check),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(24.dp),
             )
         }

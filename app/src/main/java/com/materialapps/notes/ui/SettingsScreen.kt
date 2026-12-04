@@ -160,8 +160,8 @@ fun SettingsScreen(
                         title = stringResource(R.string.sort_notes),
                         value = when (viewModel.sortOrder) {
                             SettingsPrefs.SORT_CREATED -> stringResource(R.string.sort_created)
-                            SettingsPrefs.SORT_TITLE -> stringResource(R.string.sort_title)
-                            else -> stringResource(R.string.sort_updated)
+                            SettingsPrefs.SORT_MODIFIED -> stringResource(R.string.sort_modified)
+                            else -> stringResource(R.string.sort_custom_default)
                         },
                         onClick = { dialog = "sort" },
                     )
@@ -278,11 +278,11 @@ fun SettingsScreen(
         )
 
         "sort" -> ChoiceDialog(
-            title = stringResource(R.string.sort_notes),
+            title = stringResource(R.string.sort_by),
             options = listOf(
+                stringResource(R.string.sort_custom_default) to SettingsPrefs.SORT_CUSTOM,
                 stringResource(R.string.sort_created) to SettingsPrefs.SORT_CREATED,
-                stringResource(R.string.sort_updated) to SettingsPrefs.SORT_MODIFIED,
-                stringResource(R.string.sort_title) to SettingsPrefs.SORT_TITLE,
+                stringResource(R.string.sort_modified) to SettingsPrefs.SORT_MODIFIED,
             ),
             selected = viewModel.sortOrder,
             onDismiss = { dialog = null },
