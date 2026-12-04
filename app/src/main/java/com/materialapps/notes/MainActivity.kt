@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -114,6 +115,12 @@ private fun NotesApp(viewModel: NotesViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    // Storage failures are the only error-class snackbars today; compare against the localized
+    // text so the host can paint them with the error roles while everything else stays inverse.
+    val storageErrorMessages = setOf(
+        stringResource(R.string.storage_load_error),
+        stringResource(R.string.storage_save_error),
+    )
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var routeKey by rememberSaveable { mutableStateOf("notes") }
     val route = routeKey.substringAfterLast('|')
@@ -277,7 +284,24 @@ private fun NotesApp(viewModel: NotesViewModel) {
                             else -> 16.dp
                         },
                     ),
-            )
+            ) { data ->
+                val storageError = data.visuals.message in storageErrorMessages
+                Snackbar(
+                    snackbarData = data,
+                    // Storage failures get the error roles; every other message keeps the
+                    // standard inverse surface / inverse content pairing.
+                    containerColor = if (storageError) {
+                        MaterialTheme.colorScheme.errorContainer
+                    } else {
+                        MaterialTheme.colorScheme.inverseSurface
+                    },
+                    contentColor = if (storageError) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.inverseOnSurface
+                    },
+                )
+            }
         }
     }
 }
@@ -336,7 +360,18 @@ private fun NotesDrawer(
                 // Stock 56dp rows: the active indicator is a 56dp-tall pill, exactly
                 // the M3 navigation-drawer token (56 x 336dp inside the 12dp inset).
                 NavigationDrawerItem(
-                    label = { Text(stringResource(R.string.all_notes)) },
+                    label = {
+                        Text(
+                            stringResource(R.string.all_notes),
+                            // The selected pill label uses the emphasized label token; the
+                            // drawer does not apply it automatically.
+                            style = if (viewModel.filter == NoteFilter.All) {
+                                MaterialTheme.typography.labelLargeEmphasized
+                            } else {
+                                MaterialTheme.typography.labelLarge
+                            },
+                        )
+                    },
                     selected = viewModel.filter == NoteFilter.All,
                     onClick = {
                         onSelectAll()
@@ -372,9 +407,19 @@ private fun NotesDrawer(
                 }
 
                 viewModel.folders.forEach { folder ->
+                    val selected = viewModel.filter == NoteFilter.InFolder(folder.id)
                     NavigationDrawerItem(
-                        label = { Text(folder.name) },
-                        selected = viewModel.filter == NoteFilter.InFolder(folder.id),
+                        label = {
+                            Text(
+                                folder.name,
+                                style = if (selected) {
+                                    MaterialTheme.typography.labelLargeEmphasized
+                                } else {
+                                    MaterialTheme.typography.labelLarge
+                                },
+                            )
+                        },
+                        selected = selected,
                         onClick = {
                             onSelectFolder(folder.id)
                             close()

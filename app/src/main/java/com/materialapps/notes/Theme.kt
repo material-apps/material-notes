@@ -42,11 +42,12 @@ private val Seed = Color(0xFF5B3DF5)
  *
  * [SchemeTonalSpot] is the default Material You variant: calm, low-chroma accents around the
  * seed hue. HCT maps the exact Material 3 tonal steps and stays in gamut, so the previous
- * manual tone/lerp approximation is gone. Wallpaper-based Dynamic Color still comes from the
+ * manual tone/lerp approximation is gone. [contrastLevel] follows the Material contrast scale:
+ * 0.0 standard, 0.5 medium, 1.0 high. Wallpaper-based Dynamic Color still comes from the
  * platform on Android 12+; this runs when Dynamic Color is off or unavailable.
  */
-private fun schemeFromSeed(seed: Color, dark: Boolean): ColorScheme {
-    val scheme = SchemeTonalSpot(Hct.fromInt(seed.toArgb()), dark, 0.0)
+private fun schemeFromSeed(seed: Color, dark: Boolean, contrastLevel: Double): ColorScheme {
+    val scheme = SchemeTonalSpot(Hct.fromInt(seed.toArgb()), dark, contrastLevel)
     val colors = MaterialDynamicColors()
     fun role(color: DynamicColor): Color = Color(color.getArgb(scheme))
 
@@ -144,6 +145,13 @@ fun PreloadNotesFont() {
 
 private val BaseTypography = Typography()
 
+/**
+ * Roboto Flex is mirrored into both halves of the type scale. Material 3.5 adds 15 emphasized
+ * styles next to the baseline styles; each defaults to its own heavier Material weight token,
+ * so copying only the family keeps those weights intact while putting the whole scale on
+ * Roboto Flex. Components keep the baseline styles, so selected, action, and headline text
+ * opts into the emphasized token explicitly at the call site.
+ */
 private val NotesTypography = Typography(
     displayLarge = BaseTypography.displayLarge.copy(fontFamily = NotesFontFamily),
     displayMedium = BaseTypography.displayMedium.copy(fontFamily = NotesFontFamily),
@@ -160,6 +168,21 @@ private val NotesTypography = Typography(
     labelLarge = BaseTypography.labelLarge.copy(fontFamily = NotesFontFamily),
     labelMedium = BaseTypography.labelMedium.copy(fontFamily = NotesFontFamily),
     labelSmall = BaseTypography.labelSmall.copy(fontFamily = NotesFontFamily),
+    displayLargeEmphasized = BaseTypography.displayLargeEmphasized.copy(fontFamily = NotesFontFamily),
+    displayMediumEmphasized = BaseTypography.displayMediumEmphasized.copy(fontFamily = NotesFontFamily),
+    displaySmallEmphasized = BaseTypography.displaySmallEmphasized.copy(fontFamily = NotesFontFamily),
+    headlineLargeEmphasized = BaseTypography.headlineLargeEmphasized.copy(fontFamily = NotesFontFamily),
+    headlineMediumEmphasized = BaseTypography.headlineMediumEmphasized.copy(fontFamily = NotesFontFamily),
+    headlineSmallEmphasized = BaseTypography.headlineSmallEmphasized.copy(fontFamily = NotesFontFamily),
+    titleLargeEmphasized = BaseTypography.titleLargeEmphasized.copy(fontFamily = NotesFontFamily),
+    titleMediumEmphasized = BaseTypography.titleMediumEmphasized.copy(fontFamily = NotesFontFamily),
+    titleSmallEmphasized = BaseTypography.titleSmallEmphasized.copy(fontFamily = NotesFontFamily),
+    bodyLargeEmphasized = BaseTypography.bodyLargeEmphasized.copy(fontFamily = NotesFontFamily),
+    bodyMediumEmphasized = BaseTypography.bodyMediumEmphasized.copy(fontFamily = NotesFontFamily),
+    bodySmallEmphasized = BaseTypography.bodySmallEmphasized.copy(fontFamily = NotesFontFamily),
+    labelLargeEmphasized = BaseTypography.labelLargeEmphasized.copy(fontFamily = NotesFontFamily),
+    labelMediumEmphasized = BaseTypography.labelMediumEmphasized.copy(fontFamily = NotesFontFamily),
+    labelSmallEmphasized = BaseTypography.labelSmallEmphasized.copy(fontFamily = NotesFontFamily),
 )
 
 /**
@@ -194,12 +217,21 @@ val Shapes.full: CornerBasedShape
 val Shapes.sheetTop: CornerBasedShape
     get() = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 
+/**
+ * App theme.
+ *
+ * [contrastLevel] is Material's scheme contrast: 0.0 standard, 0.5 medium, 1.0 high. It only
+ * affects the seed-based scheme; Dynamic Color keeps the platform's own contrast handling.
+ * Android does not expose a system-wide contrast tri-state on every supported API level, so
+ * the theme defaults to standard and callers can pass an explicit level when they have one.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NotesTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     seedColor: Color = Seed,
+    contrastLevel: Double = 0.0,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -208,7 +240,7 @@ fun NotesTheme(
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 
         // Dynamic Color unavailable (or disabled): the official HCT scheme drives the palette.
-        else -> schemeFromSeed(seedColor, darkTheme)
+        else -> schemeFromSeed(seedColor, darkTheme, contrastLevel)
     }
 
     MaterialExpressiveTheme(

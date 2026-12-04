@@ -334,7 +334,10 @@ fun EditorScreen(
                 actions = {
                     if (isEditing) {
                         TextButton(onClick = { finishEditing() }) {
-                            Text(stringResource(R.string.save))
+                            Text(
+                                stringResource(R.string.save),
+                                style = MaterialTheme.typography.labelLargeEmphasized,
+                            )
                         }
                     } else {
                         IconButton(

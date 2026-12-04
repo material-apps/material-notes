@@ -739,7 +739,9 @@ private fun SortSheetRow(
             .clip(MaterialTheme.shapes.full)
             .background(
                 if (selected) {
-                    MaterialTheme.colorScheme.secondaryContainer
+                    // Fixed roles stay the same in light and dark; the selected pill reads as
+                    // a consistent highlight against the sheet in both themes.
+                    MaterialTheme.colorScheme.primaryFixed
                 } else {
                     Color.Transparent
                 },
@@ -756,16 +758,20 @@ private fun SortSheetRow(
             Icon(
                 painter = painterResource(R.drawable.ic_check),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                tint = MaterialTheme.colorScheme.onPrimaryFixed,
                 modifier = Modifier.size(24.dp),
             )
             Spacer(Modifier.width(16.dp))
         }
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge,
+            style = if (selected) {
+                MaterialTheme.typography.bodyLargeEmphasized
+            } else {
+                MaterialTheme.typography.bodyLarge
+            },
             color = if (selected) {
-                MaterialTheme.colorScheme.onSecondaryContainer
+                MaterialTheme.colorScheme.onPrimaryFixed
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
