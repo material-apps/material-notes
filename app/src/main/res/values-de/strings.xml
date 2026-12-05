@@ -174,4 +174,7 @@
     <string name="pin_note">Notiz anheften</string>
     <string name="archive_note">Notiz archivieren</string>
     <string name="feature_unavailable">Noch nicht verfügbar</string>
+    <string name="pin">Anheften</string>
+    <string name="label">Beschriften</string>
+    <string name="find_in_page">Auf Seite suchen</string>
 </resources>

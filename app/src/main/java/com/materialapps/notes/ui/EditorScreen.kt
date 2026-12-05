@@ -7,11 +7,14 @@ package com.materialapps.notes.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,8 +38,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -72,12 +75,15 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -102,7 +108,9 @@ import com.materialapps.notes.notesPageColor
 import com.materialapps.notes.notesSheetColor
 import com.materialapps.notes.sheetTop
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
@@ -155,6 +163,34 @@ fun EditorScreen(
     var lastBody by rememberSaveable(id) { mutableStateOf(body.text.toString()) }
     var wordCount by remember { mutableIntStateOf(countWords(body.text)) }
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var panelOpen by remember { mutableStateOf(false) }
+    // Kept composed while the panel collapses so the exit morph has content to fade.
+    var panelPresent by remember { mutableStateOf(false) }
+    val panelMorph = remember { Animatable(0f) }
+    val panelFade = remember { Animatable(0f) }
+    val motionScheme = MaterialTheme.motionScheme
+    val spatialSpec = motionScheme.defaultSpatialSpec<Float>()
+    val effectsSpec = motionScheme.fastEffectsSpec<Float>()
+
+    LaunchedEffect(panelOpen) {
+        if (panelOpen) {
+            panelPresent = true
+            coroutineScope {
+                launch {
+                    panelFade.animateTo(1f, effectsSpec)
+                }
+                panelMorph.animateTo(1f, spatialSpec)
+            }
+        } else if (panelPresent) {
+            coroutineScope {
+                launch {
+                    panelFade.animateTo(0f, effectsSpec)
+                }
+                panelMorph.animateTo(0f, spatialSpec)
+            }
+            panelPresent = false
+        }
+    }
 
     val bodyFocus = remember { FocusRequester() }
     val bodyScroll = rememberScrollState()
@@ -246,7 +282,13 @@ fun EditorScreen(
         bodyFocus.requestFocus()
     }
 
-    BackHandler { close() }
+    BackHandler {
+        if (panelOpen) {
+            panelOpen = false
+        } else {
+            close()
+        }
+    }
 
     val latestSave = rememberUpdatedState { save() }
     DisposableEffect(lifecycleOwner) {
@@ -323,12 +365,14 @@ fun EditorScreen(
                     keyboard?.hide()
                     focusManager.clearFocus()
                     isWriting = false
+                    panelOpen = false
                 },
                 onPin = { onShowMessage(featureUnavailable) },
                 onLabel = { showFolderPicker = true },
-                onInfo = { showInfo = true },
-                onDelete = { deleteNoteNow() },
-                onHideKeyboard = { keyboard?.hide() },
+                onMore = {
+                    keyboard?.hide()
+                    panelOpen = true
+                },
             )
         },
         bottomBar = {
@@ -387,68 +431,117 @@ fun EditorScreen(
             }
         },
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(start = 20.dp, end = 20.dp, top = 24.dp),
+                .padding(padding),
         ) {
-            BasicTextField(
-                value = title,
-                onValueChange = {
-                    title = it
-                    markChanged()
-                },
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { if (it.isFocused) isWriting = true },
-                textStyle = MaterialTheme.typography.headlineMedium.copy(
-                    color = MaterialTheme.colorScheme.onSurface,
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                keyboardActions = KeyboardActions(
-                    onNext = { bodyFocus.requestFocus() },
-                ),
-                decorationBox = { inner ->
-                    Box {
-                        if (title.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.title_hint),
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                    alpha = 0.6f,
-                                ),
-                            )
-                        }
-                        inner()
-                    }
-                },
-            )
-
-            Spacer(Modifier.height(20.dp))
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                    .fillMaxSize()
+                    .padding(start = 20.dp, end = 20.dp, top = 24.dp),
             ) {
-                NoteBodyField(
-                    state = body,
-                    textStyle = bodyStyle,
-                    scrollState = bodyScroll,
-                    textLayout = textLayout,
-                    onTextLayout = { textLayout = it },
-                    onToggleCheck = { start, end ->
-                        toggleCheckAt(body, start, end)
+                BasicTextField(
+                    value = title,
+                    onValueChange = {
+                        title = it
                         markChanged()
                     },
-                    placeholder = stringResource(R.string.editor_title),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { if (it.isFocused) isWriting = true },
+                    textStyle = MaterialTheme.typography.headlineMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(
+                        onNext = { bodyFocus.requestFocus() },
+                    ),
+                    decorationBox = { inner ->
+                        Box {
+                            if (title.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.title_hint),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                        alpha = 0.6f,
+                                    ),
+                                )
+                            }
+                            inner()
+                        }
+                    },
+                )
+
+                Spacer(Modifier.height(20.dp))
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                ) {
+                    NoteBodyField(
+                        state = body,
+                        textStyle = bodyStyle,
+                        scrollState = bodyScroll,
+                        textLayout = textLayout,
+                        onTextLayout = { textLayout = it },
+                        onToggleCheck = { start, end ->
+                            toggleCheckAt(body, start, end)
+                            markChanged()
+                        },
+                        placeholder = stringResource(R.string.editor_title),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .focusRequester(bodyFocus)
+                            .onFocusChanged { if (it.isFocused) isWriting = true },
+                    )
+                }
+            }
+
+            if (panelPresent) {
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .focusRequester(bodyFocus)
-                        .onFocusChanged { if (it.isFocused) isWriting = true },
+                        .graphicsLayer { alpha = panelFade.value }
+                        .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { panelOpen = false },
+                )
+            }
+
+            if (panelPresent) {
+                NoteActionsPanel(
+                    morph = { panelMorph.value },
+                    fade = { panelFade.value },
+                    onPin = {
+                        onShowMessage(featureUnavailable)
+                        panelOpen = false
+                    },
+                    onLabel = {
+                        panelOpen = false
+                        showFolderPicker = true
+                    },
+                    onFind = {
+                        onShowMessage(featureUnavailable)
+                        panelOpen = false
+                    },
+                    onArchive = {
+                        onShowMessage(featureUnavailable)
+                        panelOpen = false
+                    },
+                    onDelete = {
+                        panelOpen = false
+                        deleteNoteNow()
+                    },
+                    onInfo = {
+                        panelOpen = false
+                        showInfo = true
+                    },
                 )
             }
         }
@@ -529,12 +622,8 @@ private fun EditorTopRow(
     onDone: () -> Unit,
     onPin: () -> Unit,
     onLabel: () -> Unit,
-    onInfo: () -> Unit,
-    onDelete: () -> Unit,
-    onHideKeyboard: () -> Unit,
+    onMore: () -> Unit,
 ) {
-    var menuExpanded by remember { mutableStateOf(false) }
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -542,6 +631,13 @@ private fun EditorTopRow(
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        IconButton(onClick = onBack) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_back),
+                contentDescription = stringResource(R.string.back),
+            )
+        }
+        Spacer(Modifier.weight(1f))
         if (isWriting) {
             EditorPill {
                 EditorPillIconButton(
@@ -557,23 +653,12 @@ private fun EditorTopRow(
                     onClick = onRedo,
                 )
             }
-        } else {
-            IconButton(onClick = onBack) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = stringResource(R.string.back),
-                )
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        if (isWriting) {
+            Spacer(Modifier.size(8.dp))
             EditorPill {
-                EditorMoreButton(
-                    expanded = menuExpanded,
-                    onExpandedChange = { menuExpanded = it },
-                    onInfo = onInfo,
-                    onDelete = onDelete,
-                    onHideKeyboard = onHideKeyboard,
+                EditorPillIconButton(
+                    iconRes = R.drawable.ic_more_vert,
+                    description = stringResource(R.string.more_options),
+                    onClick = onMore,
                 )
             }
             Spacer(Modifier.size(8.dp))
@@ -606,12 +691,10 @@ private fun EditorTopRow(
                     description = stringResource(R.string.move_to_folder),
                     onClick = onLabel,
                 )
-                EditorMoreButton(
-                    expanded = menuExpanded,
-                    onExpandedChange = { menuExpanded = it },
-                    onInfo = onInfo,
-                    onDelete = onDelete,
-                    onHideKeyboard = onHideKeyboard,
+                EditorPillIconButton(
+                    iconRes = R.drawable.ic_more_vert,
+                    description = stringResource(R.string.more_options),
+                    onClick = onMore,
                 )
             }
         }
@@ -656,46 +739,176 @@ private fun EditorPillIconButton(
 }
 
 @Composable
-private fun EditorMoreButton(
-    expanded: Boolean,
-    onExpandedChange: (Boolean) -> Unit,
-    onInfo: () -> Unit,
+private fun NoteActionsPanel(
+    morph: () -> Float,
+    fade: () -> Float,
+    onPin: () -> Unit,
+    onLabel: () -> Unit,
+    onFind: () -> Unit,
+    onArchive: () -> Unit,
     onDelete: () -> Unit,
-    onHideKeyboard: () -> Unit,
+    onInfo: () -> Unit,
 ) {
-    Box {
-        EditorPillIconButton(
-            iconRes = R.drawable.ic_more_vert,
-            description = stringResource(R.string.more_options),
-            onClick = { onExpandedChange(true) },
-        )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { onExpandedChange(false) },
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = 4.dp, start = 8.dp, end = 8.dp),
+        contentAlignment = Alignment.TopEnd,
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    val progress = morph()
+                    scaleX = 0.85f + 0.15f * progress
+                    scaleY = 0.85f + 0.15f * progress
+                    alpha = fade()
+                    transformOrigin = TransformOrigin(
+                        x = if (rtl) 0f else 1f,
+                        y = 0f,
+                    )
+                },
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 8.dp,
         ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.note_info)) },
-                onClick = {
-                    onExpandedChange(false)
-                    onInfo()
-                },
+            Column(
+                modifier = Modifier
+                    .padding(12.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NoteActionTile(
+                        iconRes = R.drawable.ic_push_pin,
+                        label = stringResource(R.string.pin),
+                        onClick = onPin,
+                        modifier = Modifier.weight(1f),
+                    )
+                    NoteActionTile(
+                        iconRes = R.drawable.ic_label,
+                        label = stringResource(R.string.label),
+                        onClick = onLabel,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                ) {
+                    Column {
+                        NoteActionRow(
+                            iconRes = R.drawable.ic_search,
+                            label = stringResource(R.string.find_in_page),
+                            onClick = onFind,
+                        )
+                        NoteActionDivider()
+                        NoteActionRow(
+                            iconRes = R.drawable.ic_archive,
+                            label = stringResource(R.string.archive_note),
+                            onClick = onArchive,
+                        )
+                        NoteActionDivider()
+                        NoteActionRow(
+                            iconRes = R.drawable.ic_delete,
+                            label = stringResource(R.string.delete_note),
+                            onClick = onDelete,
+                            destructive = true,
+                        )
+                        NoteActionDivider()
+                        NoteActionRow(
+                            iconRes = R.drawable.ic_info,
+                            label = stringResource(R.string.note_info),
+                            onClick = onInfo,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoteActionTile(
+    iconRes: Int,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(96.dp),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.delete_note)) },
-                onClick = {
-                    onExpandedChange(false)
-                    onDelete()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.hide_keyboard)) },
-                onClick = {
-                    onExpandedChange(false)
-                    onHideKeyboard()
-                },
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }
+}
+
+@Composable
+private fun NoteActionRow(
+    iconRes: Int,
+    label: String,
+    onClick: () -> Unit,
+    destructive: Boolean = false,
+) {
+    val textColor = if (destructive) {
+        MaterialTheme.colorScheme.error
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = if (destructive) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        )
+        Spacer(Modifier.size(16.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = textColor,
+        )
+    }
+}
+
+@Composable
+private fun NoteActionDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(start = 56.dp, end = 16.dp),
+        thickness = 1.dp,
+        color = MaterialTheme.colorScheme.outlineVariant,
+    )
 }
 
 @Composable

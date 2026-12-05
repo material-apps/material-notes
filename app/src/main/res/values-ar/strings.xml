@@ -190,4 +190,7 @@
     <string name="pin_note">تثبيت الملاحظة</string>
     <string name="archive_note">أرشفة الملاحظة</string>
     <string name="feature_unavailable">غير متاح بعد</string>
+    <string name="pin">تثبيت</string>
+    <string name="label">تسمية</string>
+    <string name="find_in_page">بحث في الصفحة</string>
 </resources>

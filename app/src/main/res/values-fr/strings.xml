@@ -174,4 +174,7 @@
     <string name="pin_note">Épingler la note</string>
     <string name="archive_note">Archiver la note</string>
     <string name="feature_unavailable">Pas encore disponible</string>
+    <string name="pin">Épingler</string>
+    <string name="label">Étiqueter</string>
+    <string name="find_in_page">Rechercher dans la page</string>
 </resources>

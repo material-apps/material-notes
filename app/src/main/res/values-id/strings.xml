@@ -171,4 +171,7 @@
     <string name="pin_note">Sematkan catatan</string>
     <string name="archive_note">Arsipkan catatan</string>
     <string name="feature_unavailable">Belum tersedia</string>
+    <string name="pin">Sematkan</string>
+    <string name="label">Label</string>
+    <string name="find_in_page">Cari di halaman</string>
 </resources>

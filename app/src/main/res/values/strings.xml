@@ -197,4 +197,7 @@
     <string name="pin_note">Pin note</string>
     <string name="archive_note">Archive note</string>
     <string name="feature_unavailable">Not available yet</string>
+    <string name="pin">Pin</string>
+    <string name="label">Label</string>
+    <string name="find_in_page">Find in page</string>
 </resources>

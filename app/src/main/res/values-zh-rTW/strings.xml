@@ -170,4 +170,7 @@
     <string name="pin_note">釘選筆記</string>
     <string name="archive_note">封存筆記</string>
     <string name="feature_unavailable">尚無法使用</string>
+    <string name="pin">釘選</string>
+    <string name="label">標籤</string>
+    <string name="find_in_page">在頁面中尋找</string>
 </resources>

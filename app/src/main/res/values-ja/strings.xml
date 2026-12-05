@@ -170,4 +170,7 @@
     <string name="pin_note">メモを固定</string>
     <string name="archive_note">メモをアーカイブ</string>
     <string name="feature_unavailable">まだ利用できません</string>
+    <string name="pin">固定</string>
+    <string name="label">ラベル</string>
+    <string name="find_in_page">ページ内を検索</string>
 </resources>

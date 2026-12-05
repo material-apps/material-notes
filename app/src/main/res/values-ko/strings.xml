@@ -170,4 +170,7 @@
     <string name="pin_note">메모 고정</string>
     <string name="archive_note">메모 보관</string>
     <string name="feature_unavailable">아직 사용할 수 없음</string>
+    <string name="pin">고정</string>
+    <string name="label">라벨</string>
+    <string name="find_in_page">페이지에서 찾기</string>
 </resources>

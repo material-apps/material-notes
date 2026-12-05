@@ -170,4 +170,7 @@
     <string name="pin_note">固定笔记</string>
     <string name="archive_note">归档笔记</string>
     <string name="feature_unavailable">尚不可用</string>
+    <string name="pin">固定</string>
+    <string name="label">标签</string>
+    <string name="find_in_page">在页面中查找</string>
 </resources>

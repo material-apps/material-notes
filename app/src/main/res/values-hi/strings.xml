@@ -174,4 +174,7 @@
     <string name="pin_note">नोट पिन करें</string>
     <string name="archive_note">नोट संग्रहीत करें</string>
     <string name="feature_unavailable">अभी उपलब्ध नहीं है</string>
+    <string name="pin">पिन करें</string>
+    <string name="label">लेबल</string>
+    <string name="find_in_page">पेज में खोजें</string>
 </resources>
