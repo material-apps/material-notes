@@ -31,9 +31,9 @@
             android:fillColor="#FFC107"
             android:pathData="M33,39 H63 A9,9 0 0 1 72,48 V68 A9,9 0 0 1 63,77 H33 A9,9 0 0 1 24,68 V48 A9,9 0 0 1 33,39 Z" />
 
-        <!-- Check badge (warm white badge, dark ink check) -->
+        <!-- Check badge (white badge, dark ink check) -->
         <path
-            android:fillColor="#FFFBF0"
+            android:fillColor="#FFFFFF"
             android:pathData="M28.5,52 A5.5,5.5 0 1 1 39.5,52 A5.5,5.5 0 1 1 28.5,52 Z" />
         <path
             android:fillColor="#00000000"

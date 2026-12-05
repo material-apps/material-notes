@@ -580,7 +580,7 @@ private fun SearchPill(
             .clip(MaterialTheme.shapes.full)
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outline,
+                color = MaterialTheme.colorScheme.outlineVariant,
                 shape = MaterialTheme.shapes.full,
             )
             .background(notesCardColor())

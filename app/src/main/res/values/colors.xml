@@ -6,6 +6,6 @@
     <color name="text">#1B1B1F</color>
     <color name="text_muted">#47464F</color>
 
-    <!-- Adaptive launcher icon: warm white plate behind the three-card notes mark. -->
-    <color name="ic_launcher_background">#FFFBF0</color>
+    <!-- Adaptive launcher icon: pure white plate behind the three-card notes mark. -->
+    <color name="ic_launcher_background">#FFFFFF</color>
 </resources>

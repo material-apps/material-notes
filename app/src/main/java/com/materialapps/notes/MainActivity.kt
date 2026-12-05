@@ -353,8 +353,8 @@ private fun NotesDrawer(
 
     ModalDrawerSheet(
         modifier = Modifier
-            // M3 token width: 360dp. Narrower windows clamp this to the available width.
-            .width(360.dp)
+            // M3 token width: 340dp. Narrower windows clamp this to the available width.
+            .width(340.dp)
             .fillMaxHeight(),
         // M3 container shape: flush against the screen edge, 16dp on the trailing
         // (end) corners. start/end keeps the rounding on the correct side in RTL.
