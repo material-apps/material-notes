@@ -399,14 +399,22 @@ private fun languageNameRes(tag: String): Int =
 
 private data class SeedColorOption(val color: Color, @StringRes val nameRes: Int)
 
-/** Manual palette seeds. The first entry is the brand default (#5B3DF5). */
+/**
+ * Manual palette seeds: 12 Material 3 tone-40 seeds. The brand default (#5B3DF5) comes
+ * first, and neutral is intentionally low-chroma.
+ */
 private val SeedColorOptions = listOf(
     SeedColorOption(Color(SettingsPrefs.DEFAULT_SEED_COLOR), R.string.color_violet),
-    SeedColorOption(Color(0xFF1A6EE8), R.string.color_blue),
-    SeedColorOption(Color(0xFF00796B), R.string.color_teal),
-    SeedColorOption(Color(0xFF2E7D32), R.string.color_green),
-    SeedColorOption(Color(0xFFE8710A), R.string.color_orange),
-    SeedColorOption(Color(0xFFC2185B), R.string.color_pink),
+    SeedColorOption(Color(0xFF6750A4), R.string.color_purple),
+    SeedColorOption(Color(0xFF0061A4), R.string.color_blue),
+    SeedColorOption(Color(0xFF006874), R.string.color_cyan),
+    SeedColorOption(Color(0xFF006A6A), R.string.color_teal),
+    SeedColorOption(Color(0xFF386A20), R.string.color_green),
+    SeedColorOption(Color(0xFF4C662B), R.string.color_lime),
+    SeedColorOption(Color(0xFF7D5700), R.string.color_amber),
+    SeedColorOption(Color(0xFF8B5000), R.string.color_orange),
+    SeedColorOption(Color(0xFFB3261E), R.string.color_red),
+    SeedColorOption(Color(0xFF984061), R.string.color_pink),
     SeedColorOption(Color(0xFF6F6B72), R.string.color_neutral),
 )
 

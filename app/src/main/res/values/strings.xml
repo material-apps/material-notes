@@ -116,10 +116,15 @@
     <string name="theme_color_subtitle">Used when Material You is off.</string>
     <string name="theme_color_option">%1$s theme color</string>
     <string name="color_violet">Violet</string>
+    <string name="color_purple">Purple</string>
     <string name="color_blue">Blue</string>
+    <string name="color_cyan">Cyan</string>
     <string name="color_teal">Teal</string>
     <string name="color_green">Green</string>
+    <string name="color_lime">Lime</string>
+    <string name="color_amber">Amber</string>
     <string name="color_orange">Orange</string>
+    <string name="color_red">Red</string>
     <string name="color_pink">Pink</string>
     <string name="color_neutral">Neutral</string>
     <string name="language_section">Language</string>
