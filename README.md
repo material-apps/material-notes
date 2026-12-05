@@ -24,7 +24,8 @@ Dynamic Color and a `#FFC107` fallback seed. Package:
 - Manual ZIP/JSON export and import through the system file picker
 - Text size from 14 to 20sp, system/light/dark theme, twelve theme colors, and an in-app
   language picker with 15 locales (including RTL Arabic) that persists across launches
-- Localization-ready for 15 languages, with English as the v1 source locale
+- Localized in 15 languages, with machine translations for the 14 non-English locales
+  (native-speaker review pending)
 
 ## Privacy
 
@@ -79,9 +80,9 @@ UI, offline data layer, and release automation are in place. Planned next steps:
 - [x] Launcher icon, finalized per `DESIGN.md` with adaptive color
 - [x] Latin-subset Roboto Flex, keeping one variable file with `wght` axis instances
   (no static weights)
-- [x] `localeConfig` lists all 15 supported locales; `values-*` skeletons fall back to
-  English until real translations land
-- [ ] Translate strings into the 14 non-English supported locales
+- [x] `localeConfig` lists all 15 supported locales; all 14 non-English locales are
+  translated (machine translations pending native-speaker review)
+- [ ] Native-speaker review and polish of the machine translations
 
 ## License
 
