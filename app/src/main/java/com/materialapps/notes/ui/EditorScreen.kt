@@ -764,10 +764,7 @@ private fun NoteActionsPanel(
                     scaleX = 0.85f + 0.15f * progress
                     scaleY = 0.85f + 0.15f * progress
                     alpha = fade()
-                    transformOrigin = TransformOrigin(
-                        x = if (rtl) 0f else 1f,
-                        y = 0f,
-                    )
+                    transformOrigin = TransformOrigin(if (rtl) 0f else 1f, 0f)
                 },
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
