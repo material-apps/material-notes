@@ -1,8 +1,164 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  TODO(values-zh-rTW): translate Material Notes into Traditional Chinese.
-  Empty on purpose: until real translations land, Android falls back to
-  values/strings.xml (English). Move keys here as they are translated; do not paste
-  English back in as if it were a translation.
--->
-<resources />
+<resources>
+    <string name="app_name">筆記</string>
+    <string name="drawer_title">Material Notes</string>
+    <string name="all_notes">筆記</string>
+    <string name="folders">收藏</string>
+    <string name="settings">設定</string>
+    <string name="about">關於</string>
+    <string name="help_feedback">說明與意見回饋</string>
+    <string name="edit">編輯</string>
+
+    <string name="new_note">新增筆記</string>
+    <string name="open_menu">開啟選單</string>
+    <string name="search_notes">搜尋筆記</string>
+    <string name="clear_search">清除搜尋</string>
+    <string name="close_search">關閉搜尋</string>
+    <string name="view_show_single_column">顯示單欄</string>
+    <string name="view_show_two_columns">顯示兩欄</string>
+
+    <string name="untitled">未命名</string>
+    <string name="no_notes_title">尚無筆記</string>
+    <string name="no_notes_hint">點一下「新增筆記」開始撰寫。</string>
+    <string name="no_search_results_title">沒有符合的結果</string>
+    <string name="no_search_results_hint">試試其他搜尋字詞。</string>
+    <string name="no_folder_notes_title">此收藏中沒有筆記</string>
+    <string name="no_folder_notes_hint">在此新增的筆記會顯示在這個收藏中。</string>
+    <string name="no_additional_text">沒有其他文字</string>
+    <string name="just_now">剛剛</string>
+    <string name="edited_label">編輯於 %1$s</string>
+    <string name="created_label">建立於 %1$s</string>
+    <string name="in_folder">在 %1$s 中</string>
+
+    <string name="editor_title">筆記</string>
+    <string name="back">返回</string>
+    <string name="edit_note">編輯筆記</string>
+    <string name="save">儲存</string>
+    <string name="delete_note">刪除筆記</string>
+    <string name="move_to_folder">移至收藏</string>
+    <string name="not_in_folder">不在任何收藏中</string>
+    <string name="folder_label">收藏：%1$s</string>
+    <string name="title_hint">標題</string>
+    <string name="body_hint">開始撰寫…</string>
+    <string name="empty_note">這則筆記是空的。</string>
+    <string name="draft">草稿</string>
+    <string name="unsaved">未儲存</string>
+    <string name="saved">已儲存</string>
+    <string name="editor_meta">%1$s · %2$s</string>
+    <string name="remove_from_folder">從收藏中移除</string>
+    <string name="move_to_folder_empty">尚無收藏。請在「收藏」中建立一個。</string>
+
+    <string name="undo">復原</string>
+    <string name="redo">重做</string>
+    <string name="bold">粗體</string>
+    <string name="italic">斜體</string>
+    <string name="strikethrough">刪除線</string>
+    <string name="heading_1">標題 1</string>
+    <string name="heading_2">標題 2</string>
+    <string name="bullet_list">項目符號清單</string>
+    <string name="numbered_list">編號清單</string>
+    <string name="checklist">檢查清單</string>
+    <string name="quote">引用</string>
+    <string name="hide_keyboard">隱藏鍵盤</string>
+    <string name="note_deleted">筆記已刪除</string>
+    <string name="undo_action">復原</string>
+
+    <string name="new_folder">新增收藏</string>
+    <string name="create_collection">新增收藏</string>
+    <string name="rename_folder">重新命名收藏</string>
+    <string name="delete_folder">刪除收藏</string>
+    <string name="folder_name">收藏名稱</string>
+    <string name="folder_name_required">請輸入收藏名稱。</string>
+    <string name="folder_name_duplicate">已有同名的收藏。</string>
+    <string name="create">建立</string>
+    <string name="rename">重新命名</string>
+    <string name="delete">刪除</string>
+    <string name="cancel">取消</string>
+    <string name="folder_delete_title">刪除收藏？</string>
+    <string name="folder_delete_message">此收藏中的筆記會保留並移至「筆記」。</string>
+    <string name="folder_created">已建立收藏</string>
+    <string name="folder_renamed">已重新命名收藏</string>
+    <string name="folder_deleted">已刪除收藏</string>
+    <string name="folders_empty_title">尚無收藏</string>
+    <string name="folders_empty_hint">建立收藏來整理你的筆記。</string>
+    <string name="manage_folders">管理收藏</string>
+
+    <string name="settings_title">設定</string>
+    <string name="editor_section">編輯器</string>
+    <string name="text_size">文字大小</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="sort_notes">排序筆記</string>
+    <string name="sort_by">排序方式</string>
+    <string name="sort_custom_default">自訂（預設）</string>
+    <string name="sort_created">建立日期</string>
+    <string name="sort_modified">修改日期</string>
+    <string name="appearance_section">外觀</string>
+    <string name="theme">主題</string>
+    <string name="theme_system">跟隨系統</string>
+    <string name="theme_light">淺色</string>
+    <string name="theme_dark">深色</string>
+    <string name="dynamic_color_title">Material You</string>
+    <string name="dynamic_color_subtitle">使用桌布中的自動調色（Android 12 以上）。</string>
+    <string name="theme_color_title">主題顏色</string>
+    <string name="theme_color_subtitle">關閉 Material You 時使用。</string>
+    <string name="theme_color_disabled">關閉 Material You 即可選擇顏色。</string>
+    <string name="color_yellow">黃色</string>
+    <string name="color_purple">紫色</string>
+    <string name="color_blue">藍色</string>
+    <string name="color_cyan">青色</string>
+    <string name="color_teal">藍綠色</string>
+    <string name="color_green">綠色</string>
+    <string name="color_lime">萊姆色</string>
+    <string name="color_amber">琥珀色</string>
+    <string name="color_orange">橘色</string>
+    <string name="color_red">紅色</string>
+    <string name="color_pink">粉紅色</string>
+    <string name="color_monochrome">單色</string>
+    <string name="language_section">語言</string>
+    <string name="app_language">應用程式語言</string>
+    <string name="language_title">語言</string>
+    <string name="language_hint">選擇此應用程式使用的語言。</string>
+    <string name="data_section">資料</string>
+    <string name="export_backup">匯出備份</string>
+    <string name="export_backup_hint">將所有筆記和收藏儲存為 ZIP 壓縮檔。</string>
+    <string name="import_backup">匯入備份</string>
+    <string name="import_backup_hint">從 Material Notes 的 ZIP 或 JSON 備份還原。</string>
+    <string name="backup_file_name">material-notes-backup.zip</string>
+    <string name="export_done">已匯出備份。</string>
+    <string name="export_failed">無法匯出備份。</string>
+    <string name="import_failed">無法讀取該備份。</string>
+    <string name="import_confirm_title">要取代所有筆記嗎？</string>
+    <string name="import_confirm_message">匯入後，此裝置上的所有筆記和收藏都會被備份內容取代。</string>
+    <string name="import_done">已匯入備份。</string>
+    <string name="replace">取代</string>
+    <string name="about_data_hint">你的筆記會留在這部裝置上。備份只會存到你選擇的位置。</string>
+
+    <string name="about_title">關於</string>
+    <string name="about_tagline">一個小巧、私密的筆記空間。</string>
+    <string name="version_label">版本 %1$s</string>
+    <string name="license_section">授權條款</string>
+    <string name="license_name">GNU General Public License v3.0</string>
+    <string name="license_summary">此應用程式是自由軟體。你可以依據 GPL-3.0 的條款使用、研究、分享和修改它。</string>
+    <string name="privacy_section">隱私權</string>
+    <string name="privacy_no_permissions">不要求任何權限，包括無法存取網際網路。</string>
+    <string name="privacy_local">筆記和設定會保存在此應用程式的私有儲存空間。</string>
+    <string name="privacy_no_tracking">沒有帳戶、廣告、分析或追蹤。</string>
+    <string name="privacy_backup">只會在匯出時建立備份。</string>
+    <string name="copyright">© 2026 Material Apps</string>
+
+    <string name="storage_load_error">無法載入你的筆記。</string>
+    <string name="storage_save_error">無法儲存你的筆記。</string>
+
+    <plurals name="note_count">
+        <item quantity="other">%d 則筆記</item>
+    </plurals>
+    <plurals name="search_result_count">
+        <item quantity="other">%d 個結果</item>
+    </plurals>
+    <plurals name="word_count">
+        <item quantity="other">%d 個字</item>
+    </plurals>
+    <plurals name="folder_note_count">
+        <item quantity="other">%d 則筆記</item>
+    </plurals>
+</resources>

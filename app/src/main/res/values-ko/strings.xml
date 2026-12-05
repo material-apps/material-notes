@@ -1,8 +1,164 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  TODO(values-ko): translate Material Notes into Korean.
-  Empty on purpose: until real translations land, Android falls back to
-  values/strings.xml (English). Move keys here as they are translated; do not paste
-  English back in as if it were a translation.
--->
-<resources />
+<resources>
+    <string name="app_name">메모</string>
+    <string name="drawer_title">Material Notes</string>
+    <string name="all_notes">메모</string>
+    <string name="folders">컬렉션</string>
+    <string name="settings">설정</string>
+    <string name="about">앱 정보</string>
+    <string name="help_feedback">도움말 및 피드백</string>
+    <string name="edit">편집</string>
+
+    <string name="new_note">새 메모</string>
+    <string name="open_menu">메뉴 열기</string>
+    <string name="search_notes">메모 검색</string>
+    <string name="clear_search">검색 지우기</string>
+    <string name="close_search">검색 닫기</string>
+    <string name="view_show_single_column">한 열로 표시</string>
+    <string name="view_show_two_columns">두 열로 표시</string>
+
+    <string name="untitled">제목 없음</string>
+    <string name="no_notes_title">아직 메모가 없습니다</string>
+    <string name="no_notes_hint">새 메모를 탭하여 작성을 시작하세요.</string>
+    <string name="no_search_results_title">일치하는 항목 없음</string>
+    <string name="no_search_results_hint">다른 검색어로 시도해 보세요.</string>
+    <string name="no_folder_notes_title">이 컬렉션에 메모가 없습니다</string>
+    <string name="no_folder_notes_hint">여기에 추가한 메모가 이 컬렉션에 표시됩니다.</string>
+    <string name="no_additional_text">추가 텍스트 없음</string>
+    <string name="just_now">방금 전</string>
+    <string name="edited_label">%1$s 편집</string>
+    <string name="created_label">%1$s 생성</string>
+    <string name="in_folder">%1$s에 있음</string>
+
+    <string name="editor_title">메모</string>
+    <string name="back">뒤로</string>
+    <string name="edit_note">메모 편집</string>
+    <string name="save">저장</string>
+    <string name="delete_note">메모 삭제</string>
+    <string name="move_to_folder">컬렉션으로 이동</string>
+    <string name="not_in_folder">컬렉션 없음</string>
+    <string name="folder_label">컬렉션: %1$s</string>
+    <string name="title_hint">제목</string>
+    <string name="body_hint">작성을 시작하세요…</string>
+    <string name="empty_note">이 메모는 비어 있습니다.</string>
+    <string name="draft">임시 저장</string>
+    <string name="unsaved">저장되지 않음</string>
+    <string name="saved">저장됨</string>
+    <string name="editor_meta">%1$s · %2$s</string>
+    <string name="remove_from_folder">컬렉션에서 제거</string>
+    <string name="move_to_folder_empty">아직 컬렉션이 없습니다. 컬렉션에서 새로 만드세요.</string>
+
+    <string name="undo">실행 취소</string>
+    <string name="redo">다시 실행</string>
+    <string name="bold">굵게</string>
+    <string name="italic">기울임꼴</string>
+    <string name="strikethrough">취소선</string>
+    <string name="heading_1">제목 1</string>
+    <string name="heading_2">제목 2</string>
+    <string name="bullet_list">글머리 기호 목록</string>
+    <string name="numbered_list">번호 매기기 목록</string>
+    <string name="checklist">체크리스트</string>
+    <string name="quote">인용</string>
+    <string name="hide_keyboard">키보드 숨기기</string>
+    <string name="note_deleted">메모를 삭제했습니다</string>
+    <string name="undo_action">실행 취소</string>
+
+    <string name="new_folder">새 컬렉션</string>
+    <string name="create_collection">새 컬렉션 만들기</string>
+    <string name="rename_folder">컬렉션 이름 변경</string>
+    <string name="delete_folder">컬렉션 삭제</string>
+    <string name="folder_name">컬렉션 이름</string>
+    <string name="folder_name_required">컬렉션 이름을 입력하세요.</string>
+    <string name="folder_name_duplicate">같은 이름의 컬렉션이 이미 있습니다.</string>
+    <string name="create">만들기</string>
+    <string name="rename">이름 변경</string>
+    <string name="delete">삭제</string>
+    <string name="cancel">취소</string>
+    <string name="folder_delete_title">컬렉션을 삭제할까요?</string>
+    <string name="folder_delete_message">이 컬렉션의 메모는 유지되며 메모로 이동합니다.</string>
+    <string name="folder_created">컬렉션을 만들었습니다</string>
+    <string name="folder_renamed">컬렉션 이름을 변경했습니다</string>
+    <string name="folder_deleted">컬렉션을 삭제했습니다</string>
+    <string name="folders_empty_title">아직 컬렉션이 없습니다</string>
+    <string name="folders_empty_hint">컬렉션을 만들어 메모를 정리하세요.</string>
+    <string name="manage_folders">컬렉션 관리</string>
+
+    <string name="settings_title">설정</string>
+    <string name="editor_section">편집기</string>
+    <string name="text_size">텍스트 크기</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="sort_notes">메모 정렬</string>
+    <string name="sort_by">정렬 기준</string>
+    <string name="sort_custom_default">사용자 지정 (기본값)</string>
+    <string name="sort_created">만든 날짜</string>
+    <string name="sort_modified">수정한 날짜</string>
+    <string name="appearance_section">화면</string>
+    <string name="theme">테마</string>
+    <string name="theme_system">시스템</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_dark">다크</string>
+    <string name="dynamic_color_title">Material You</string>
+    <string name="dynamic_color_subtitle">배경화면의 색상을 사용해 테마를 조정합니다 (Android 12 이상).</string>
+    <string name="theme_color_title">테마 색상</string>
+    <string name="theme_color_subtitle">Material You가 꺼져 있을 때 사용됩니다.</string>
+    <string name="theme_color_disabled">색상을 선택하려면 Material You를 끄세요.</string>
+    <string name="color_yellow">노랑</string>
+    <string name="color_purple">보라</string>
+    <string name="color_blue">파랑</string>
+    <string name="color_cyan">청록</string>
+    <string name="color_teal">틸</string>
+    <string name="color_green">초록</string>
+    <string name="color_lime">라임</string>
+    <string name="color_amber">앰버</string>
+    <string name="color_orange">주황</string>
+    <string name="color_red">빨강</string>
+    <string name="color_pink">분홍</string>
+    <string name="color_monochrome">모노크롬</string>
+    <string name="language_section">언어</string>
+    <string name="app_language">앱 언어</string>
+    <string name="language_title">언어</string>
+    <string name="language_hint">이 앱에서 사용할 언어를 선택하세요.</string>
+    <string name="data_section">데이터</string>
+    <string name="export_backup">백업 내보내기</string>
+    <string name="export_backup_hint">모든 메모와 컬렉션을 ZIP 아카이브로 저장합니다.</string>
+    <string name="import_backup">백업 가져오기</string>
+    <string name="import_backup_hint">Material Notes ZIP 또는 JSON 백업에서 복원합니다.</string>
+    <string name="backup_file_name">material-notes-backup.zip</string>
+    <string name="export_done">백업을 내보냈습니다.</string>
+    <string name="export_failed">백업을 내보내지 못했습니다.</string>
+    <string name="import_failed">백업을 읽지 못했습니다.</string>
+    <string name="import_confirm_title">모든 메모를 바꿀까요?</string>
+    <string name="import_confirm_message">가져오면 이 기기의 모든 메모와 컬렉션이 백업 내용으로 바뀝니다.</string>
+    <string name="import_done">백업을 가져왔습니다.</string>
+    <string name="replace">바꾸기</string>
+    <string name="about_data_hint">메모는 이 기기에만 보관됩니다. 백업은 저장한 위치에만 생성됩니다.</string>
+
+    <string name="about_title">앱 정보</string>
+    <string name="about_tagline">메모를 위한 작고 안전한 공간입니다.</string>
+    <string name="version_label">버전 %1$s</string>
+    <string name="license_section">라이선스</string>
+    <string name="license_name">GNU General Public License v3.0</string>
+    <string name="license_summary">이 앱은 자유 소프트웨어입니다. GPL-3.0 조건에 따라 사용, 연구, 공유, 수정할 수 있습니다.</string>
+    <string name="privacy_section">개인정보 보호</string>
+    <string name="privacy_no_permissions">권한이 없으며 인터넷 접근도 없습니다.</string>
+    <string name="privacy_local">메모와 설정은 이 앱의 전용 저장 공간에 보관됩니다.</string>
+    <string name="privacy_no_tracking">계정, 광고, 분석, 추적이 없습니다.</string>
+    <string name="privacy_backup">백업은 내보낼 때만 생성됩니다.</string>
+    <string name="copyright">© 2026 Material Apps</string>
+
+    <string name="storage_load_error">메모를 불러오지 못했습니다.</string>
+    <string name="storage_save_error">메모를 저장하지 못했습니다.</string>
+
+    <plurals name="note_count">
+        <item quantity="other">%d개의 메모</item>
+    </plurals>
+    <plurals name="search_result_count">
+        <item quantity="other">%d개의 결과</item>
+    </plurals>
+    <plurals name="word_count">
+        <item quantity="other">%d단어</item>
+    </plurals>
+    <plurals name="folder_note_count">
+        <item quantity="other">%d개의 메모</item>
+    </plurals>
+</resources>

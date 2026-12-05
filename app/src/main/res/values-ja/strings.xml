@@ -1,8 +1,164 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  TODO(values-ja): translate Material Notes into Japanese.
-  Empty on purpose: until real translations land, Android falls back to
-  values/strings.xml (English). Move keys here as they are translated; do not paste
-  English back in as if it were a translation.
--->
-<resources />
+<resources>
+    <string name="app_name">メモ</string>
+    <string name="drawer_title">Material Notes</string>
+    <string name="all_notes">メモ</string>
+    <string name="folders">コレクション</string>
+    <string name="settings">設定</string>
+    <string name="about">このアプリについて</string>
+    <string name="help_feedback">ヘルプとフィードバック</string>
+    <string name="edit">編集</string>
+
+    <string name="new_note">新しいメモ</string>
+    <string name="open_menu">メニューを開く</string>
+    <string name="search_notes">メモを検索</string>
+    <string name="clear_search">検索をクリア</string>
+    <string name="close_search">検索を閉じる</string>
+    <string name="view_show_single_column">1列で表示</string>
+    <string name="view_show_two_columns">2列で表示</string>
+
+    <string name="untitled">無題</string>
+    <string name="no_notes_title">メモはまだありません</string>
+    <string name="no_notes_hint">「新しいメモ」をタップして書き始めましょう。</string>
+    <string name="no_search_results_title">一致する項目はありません</string>
+    <string name="no_search_results_hint">別のキーワードで検索してください。</string>
+    <string name="no_folder_notes_title">このコレクションにメモはありません</string>
+    <string name="no_folder_notes_hint">ここに追加したメモはこのコレクションに表示されます。</string>
+    <string name="no_additional_text">追加のテキストはありません</string>
+    <string name="just_now">たった今</string>
+    <string name="edited_label">%1$sに編集</string>
+    <string name="created_label">%1$sに作成</string>
+    <string name="in_folder">%1$s内</string>
+
+    <string name="editor_title">メモ</string>
+    <string name="back">戻る</string>
+    <string name="edit_note">メモを編集</string>
+    <string name="save">保存</string>
+    <string name="delete_note">メモを削除</string>
+    <string name="move_to_folder">コレクションに移動</string>
+    <string name="not_in_folder">コレクション未指定</string>
+    <string name="folder_label">コレクション: %1$s</string>
+    <string name="title_hint">タイトル</string>
+    <string name="body_hint">書き始めましょう…</string>
+    <string name="empty_note">このメモは空です。</string>
+    <string name="draft">下書き</string>
+    <string name="unsaved">未保存</string>
+    <string name="saved">保存済み</string>
+    <string name="editor_meta">%1$s · %2$s</string>
+    <string name="remove_from_folder">コレクションから削除</string>
+    <string name="move_to_folder_empty">コレクションはまだありません。「コレクション」から作成してください。</string>
+
+    <string name="undo">元に戻す</string>
+    <string name="redo">やり直す</string>
+    <string name="bold">太字</string>
+    <string name="italic">斜体</string>
+    <string name="strikethrough">取り消し線</string>
+    <string name="heading_1">見出し1</string>
+    <string name="heading_2">見出し2</string>
+    <string name="bullet_list">箇条書き</string>
+    <string name="numbered_list">番号付きリスト</string>
+    <string name="checklist">チェックリスト</string>
+    <string name="quote">引用</string>
+    <string name="hide_keyboard">キーボードを非表示</string>
+    <string name="note_deleted">メモを削除しました</string>
+    <string name="undo_action">元に戻す</string>
+
+    <string name="new_folder">新しいコレクション</string>
+    <string name="create_collection">新しいコレクションを作成</string>
+    <string name="rename_folder">コレクションの名前を変更</string>
+    <string name="delete_folder">コレクションを削除</string>
+    <string name="folder_name">コレクション名</string>
+    <string name="folder_name_required">コレクション名を入力してください。</string>
+    <string name="folder_name_duplicate">この名前のコレクションはすでに存在します。</string>
+    <string name="create">作成</string>
+    <string name="rename">名前を変更</string>
+    <string name="delete">削除</string>
+    <string name="cancel">キャンセル</string>
+    <string name="folder_delete_title">コレクションを削除しますか？</string>
+    <string name="folder_delete_message">このコレクション内のメモは保持され、「メモ」に移動します。</string>
+    <string name="folder_created">コレクションを作成しました</string>
+    <string name="folder_renamed">コレクション名を変更しました</string>
+    <string name="folder_deleted">コレクションを削除しました</string>
+    <string name="folders_empty_title">コレクションはまだありません</string>
+    <string name="folders_empty_hint">コレクションを作成してメモを整理しましょう。</string>
+    <string name="manage_folders">コレクションを管理</string>
+
+    <string name="settings_title">設定</string>
+    <string name="editor_section">エディター</string>
+    <string name="text_size">文字サイズ</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="sort_notes">メモを並べ替え</string>
+    <string name="sort_by">並べ替え</string>
+    <string name="sort_custom_default">カスタム（デフォルト）</string>
+    <string name="sort_created">作成日時</string>
+    <string name="sort_modified">更新日時</string>
+    <string name="appearance_section">外観</string>
+    <string name="theme">テーマ</string>
+    <string name="theme_system">システム</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="dynamic_color_title">Material You</string>
+    <string name="dynamic_color_subtitle">壁紙の色に合わせて配色します（Android 12以降）。</string>
+    <string name="theme_color_title">テーマの色</string>
+    <string name="theme_color_subtitle">Material You がオフのときに使用されます。</string>
+    <string name="theme_color_disabled">色を選ぶには Material You をオフにしてください。</string>
+    <string name="color_yellow">イエロー</string>
+    <string name="color_purple">パープル</string>
+    <string name="color_blue">ブルー</string>
+    <string name="color_cyan">シアン</string>
+    <string name="color_teal">ティール</string>
+    <string name="color_green">グリーン</string>
+    <string name="color_lime">ライム</string>
+    <string name="color_amber">アンバー</string>
+    <string name="color_orange">オレンジ</string>
+    <string name="color_red">レッド</string>
+    <string name="color_pink">ピンク</string>
+    <string name="color_monochrome">モノクロ</string>
+    <string name="language_section">言語</string>
+    <string name="app_language">アプリの言語</string>
+    <string name="language_title">言語</string>
+    <string name="language_hint">このアプリで使用する言語を選択します。</string>
+    <string name="data_section">データ</string>
+    <string name="export_backup">バックアップを書き出す</string>
+    <string name="export_backup_hint">すべてのメモとコレクションをZIPアーカイブとして保存します。</string>
+    <string name="import_backup">バックアップを読み込む</string>
+    <string name="import_backup_hint">Material Notes のZIPまたはJSONバックアップから復元します。</string>
+    <string name="backup_file_name">material-notes-backup.zip</string>
+    <string name="export_done">バックアップを書き出しました。</string>
+    <string name="export_failed">バックアップを書き出せませんでした。</string>
+    <string name="import_failed">そのバックアップを読み込めませんでした。</string>
+    <string name="import_confirm_title">すべてのメモを置き換えますか？</string>
+    <string name="import_confirm_message">読み込むと、この端末上のすべてのメモとコレクションがバックアップの内容に置き換わります。</string>
+    <string name="import_done">バックアップを読み込みました。</string>
+    <string name="replace">置き換える</string>
+    <string name="about_data_hint">メモはこの端末に保持されます。バックアップは保存した場所にのみ書き出されます。</string>
+
+    <string name="about_title">このアプリについて</string>
+    <string name="about_tagline">メモを書き留めるための、小さくプライベートな場所です。</string>
+    <string name="version_label">バージョン %1$s</string>
+    <string name="license_section">ライセンス</string>
+    <string name="license_name">GNU General Public License v3.0</string>
+    <string name="license_summary">このアプリはフリーソフトウェアです。GPL-3.0 の条件に従って、使用、調査、共有、変更ができます。</string>
+    <string name="privacy_section">プライバシー</string>
+    <string name="privacy_no_permissions">権限は一切要求しません。インターネットアクセスもありません。</string>
+    <string name="privacy_local">メモと設定はこのアプリの専用ストレージに保存されます。</string>
+    <string name="privacy_no_tracking">アカウント、広告、分析、追跡はありません。</string>
+    <string name="privacy_backup">バックアップは書き出すときだけ作成されます。</string>
+    <string name="copyright">© 2026 Material Apps</string>
+
+    <string name="storage_load_error">メモを読み込めませんでした。</string>
+    <string name="storage_save_error">メモを保存できませんでした。</string>
+
+    <plurals name="note_count">
+        <item quantity="other">%d件のメモ</item>
+    </plurals>
+    <plurals name="search_result_count">
+        <item quantity="other">%d件の結果</item>
+    </plurals>
+    <plurals name="word_count">
+        <item quantity="other">%d語</item>
+    </plurals>
+    <plurals name="folder_note_count">
+        <item quantity="other">%d件のメモ</item>
+    </plurals>
+</resources>
