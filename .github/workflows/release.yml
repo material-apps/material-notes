@@ -5,9 +5,14 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build, e.g. 0.1.23 (artifact only; no GitHub Release)"
+        required: true
+        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release:
@@ -30,6 +35,45 @@ jobs:
           gradle-version: "9.6.1"
           cache-provider: basic
 
+      - name: Determine version
+        id: version
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ]; then
+            tag="$REF_NAME"
+            if [[ ! "$tag" =~ ^v([0-9]+)\.([0-9]+)(\.([0-9]+))?$ ]]; then
+              echo "::error title=Invalid tag::Tag '$tag' must match vMAJOR.MINOR or vMAJOR.MINOR.PATCH."
+              exit 1
+            fi
+            version="${tag#v}"
+            is_tag=true
+          else
+            version="${INPUT_VERSION:-}"
+            version="${version#v}"
+            if [[ ! "$version" =~ ^([0-9]+)\.([0-9]+)(\.([0-9]+))?$ ]]; then
+              echo "::error title=Invalid version::workflow_dispatch requires a version input like 0.1.23."
+              exit 1
+            fi
+            tag=""
+            is_tag=false
+          fi
+          major="${BASH_REMATCH[1]}"
+          minor="${BASH_REMATCH[2]}"
+          patch="${BASH_REMATCH[4]:-0}"
+          version_code=$((10#${major} * 10000 + 10#${minor} * 100 + 10#${patch}))
+          echo "Version: ${version} (code ${version_code}); tag build: ${is_tag}"
+          {
+            echo "name=${version}"
+            echo "code=${version_code}"
+            echo "is_tag=${is_tag}"
+            echo "tag=${tag}"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Decode signing keystore
         env:
           ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
@@ -48,11 +92,14 @@ jobs:
           fi
 
       - name: Build release APK with R8
+        shell: bash
         env:
           ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          APP_VERSION_NAME: ${{ steps.version.outputs.name }}
+          APP_VERSION_CODE: ${{ steps.version.outputs.code }}
         run: |
           set -euo pipefail
           for name in ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
@@ -61,7 +108,10 @@ jobs:
               exit 1
             fi
           done
-          gradle assembleRelease --stacktrace
+          gradle assembleRelease \
+            -PappVersionName="$APP_VERSION_NAME" \
+            -PappVersionCode="$APP_VERSION_CODE" \
+            --stacktrace
 
       - name: Check APK size
         run: |
@@ -104,6 +154,31 @@ jobs:
             echo "::warning title=APK size::Release APK is ${mb} MB, above the 10 MB target."
           fi
 
+      - name: Verify APK signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          if [ -z "$apk" ]; then
+            echo "::error title=Missing APK::No release APK was produced."
+            exit 1
+          fi
+
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$sdk" ] || [ ! -d "$sdk/build-tools" ]; then
+            echo "::error title=apksigner::Android SDK build-tools directory not found."
+            exit 1
+          fi
+
+          apksigner="$(find "$sdk/build-tools" -name apksigner -print | sort -V | tail -n 1)"
+          if [ -z "$apksigner" ] || [ ! -x "$apksigner" ]; then
+            echo "::error title=apksigner::apksigner not found in the Android SDK build-tools."
+            exit 1
+          fi
+
+          echo "Verifying signature with $apksigner"
+          "$apksigner" verify --print-certs "$apk"
+
       - name: Upload APK and R8 mapping
         uses: actions/upload-artifact@v4
         with:
@@ -113,6 +188,26 @@ jobs:
             app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release
+        if: success() && github.event_name == 'push' && github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          if [ -z "$apk" ]; then
+            echo "::error title=Missing APK::No release APK was produced."
+            exit 1
+          fi
+          assets=("$apk")
+          mapping="app/build/outputs/mapping/release/mapping.txt"
+          if [ -f "$mapping" ]; then
+            assets+=("$mapping")
+          fi
+          gh release create "$TAG" "${assets[@]}" --title "$TAG" --generate-notes
 
       - name: Remove release keystore
         if: always()

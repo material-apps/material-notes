@@ -5,7 +5,41 @@ plugins {
 
 // Release signing is configured entirely from the environment in CI.
 // Never commit a keystore or credentials to this repository.
-val releaseKeystore = System.getenv("ANDROID_KEYSTORE_FILE")?.let { file(it) }
+val releaseKeystoreFile = System.getenv("ANDROID_KEYSTORE_FILE")
+val releaseKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+
+// CI passes these from the pushed tag. Local builds keep the previous defaults.
+val appVersionName = providers.gradleProperty("appVersionName").getOrElse("0.1")
+val appVersionCode = providers.gradleProperty("appVersionCode").map { value ->
+    value.toIntOrNull() ?: throw GradleException("Invalid appVersionCode property: $value")
+}.getOrElse(1)
+
+val missingReleaseSigning = buildList {
+    val keystore = releaseKeystoreFile
+    if (keystore == null || keystore.isBlank() ||
+        !file(keystore).isFile || file(keystore).length() == 0L
+    ) {
+        add("ANDROID_KEYSTORE_FILE")
+    }
+    if (releaseKeystorePassword.isNullOrBlank()) add("ANDROID_KEYSTORE_PASSWORD")
+    if (releaseKeyAlias.isNullOrBlank()) add("ANDROID_KEY_ALIAS")
+    if (releaseKeyPassword.isNullOrBlank()) add("ANDROID_KEY_PASSWORD")
+}
+
+// Never let a release build run without complete signing configuration.
+gradle.taskGraph.whenReady {
+    if (missingReleaseSigning.isNotEmpty() &&
+        gradle.taskGraph.allTasks.any { it.name.contains("Release") }
+    ) {
+        throw GradleException(
+            "Release builds require signing, but these environment variables are missing: " +
+                missingReleaseSigning.joinToString() +
+                ". Set the ANDROID_KEYSTORE_* variables. Unsigned release builds are not allowed."
+        )
+    }
+}
 
 android {
     namespace = "com.materialapps.notes"
@@ -16,18 +50,16 @@ android {
         applicationId = "com.materialapps.notes"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     signingConfigs {
-        if (releaseKeystore != null && releaseKeystore.exists()) {
-            create("release") {
-                storeFile = releaseKeystore
-                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
-                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
-            }
+        create("release") {
+            releaseKeystoreFile?.let { storeFile = file(it) }
+            storePassword = releaseKeystorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
         }
     }
 
@@ -39,7 +71,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 

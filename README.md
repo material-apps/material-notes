@@ -48,10 +48,16 @@ Requires JDK 17, Android SDK 37, and Gradle 9.6. Builds run in GitHub Actions
 only; do not build locally.
 
 The release workflow (`.github/workflows/release.yml`) runs on `v*` tags or by
-manual dispatch. It sets up JDK 17 and Gradle 9.6, decodes the signing keystore
-from repository secrets, builds `assembleRelease` with R8, warns if the APK
-exceeds 10 MB, and uploads the APK and R8 mapping as artifacts. Secrets are
-never printed.
+manual dispatch. Versions come from the tag (`vMAJOR.MINOR` or
+`vMAJOR.MINOR.PATCH`): `v0.1.23` becomes version name `0.1.23` and version code
+`123`. Malformed tags fail before building.
+
+Tag builds require every signing secret, decode the keystore, build
+`assembleRelease` with R8, fail if the APK is unsigned, verify its signature with
+`apksigner`, warn if it exceeds 10 MB, upload the APK and R8 mapping as
+artifacts, and publish a GitHub Release named after the tag with the APK
+attached. Manual dispatch requires a version input and only uploads the Actions
+artifact; it does not create a GitHub Release. Secrets are never printed.
 
 Signing is read from the environment and never committed:
 
