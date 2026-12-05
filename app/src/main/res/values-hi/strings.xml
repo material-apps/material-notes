@@ -46,6 +46,7 @@
     <string name="saved">सहेजा गया</string>
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">संग्रह से हटाएँ</string>
+    <string name="note_info">नोट जानकारी</string>
     <string name="move_to_folder_empty">अभी कोई संग्रह नहीं। संग्रह से एक बनाएँ।</string>
 
     <string name="undo">पूर्ववत करें</string>
@@ -59,6 +60,8 @@
     <string name="numbered_list">क्रमांकित सूची</string>
     <string name="checklist">चेकलिस्ट</string>
     <string name="quote">उद्धरण</string>
+    <string name="formatting">फ़ॉर्मेटिंग</string>
+    <string name="more_options">अधिक विकल्प</string>
     <string name="hide_keyboard">कीबोर्ड छिपाएँ</string>
     <string name="note_deleted">नोट हटाया गया</string>
     <string name="undo_action">पूर्ववत करें</string>

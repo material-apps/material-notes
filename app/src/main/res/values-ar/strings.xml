@@ -46,6 +46,7 @@
     <string name="saved">محفوظة</string>
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">إزالة من المجموعة</string>
+    <string name="note_info">معلومات الملاحظة</string>
     <string name="move_to_folder_empty">لا توجد مجموعات بعد. أنشئ واحدة من المجموعات.</string>
 
     <string name="undo">تراجع</string>
@@ -59,6 +60,8 @@
     <string name="numbered_list">قائمة مرقمة</string>
     <string name="checklist">قائمة مهام</string>
     <string name="quote">اقتباس</string>
+    <string name="formatting">التنسيق</string>
+    <string name="more_options">خيارات إضافية</string>
     <string name="hide_keyboard">إخفاء لوحة المفاتيح</string>
     <string name="note_deleted">حُذفت الملاحظة</string>
     <string name="undo_action">تراجع</string>

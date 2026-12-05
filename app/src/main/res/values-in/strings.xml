@@ -47,6 +47,7 @@
     <string name="saved">Disimpan</string>
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Hapus dari koleksi</string>
+    <string name="note_info">Info catatan</string>
     <string name="move_to_folder_empty">Belum ada koleksi. Buat satu dari Koleksi.</string>
 
     <string name="undo">Urungkan</string>
@@ -60,6 +61,8 @@
     <string name="numbered_list">Daftar bernomor</string>
     <string name="checklist">Daftar periksa</string>
     <string name="quote">Kutipan</string>
+    <string name="formatting">Pemformatan</string>
+    <string name="more_options">Opsi lainnya</string>
     <string name="hide_keyboard">Sembunyikan keyboard</string>
     <string name="note_deleted">Catatan dihapus</string>
     <string name="undo_action">Urungkan</string>

@@ -46,6 +46,7 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Remove from collection</string>
     <string name="move_to_folder_empty">No collections yet. Create one from Collections.</string>
+    <string name="note_info">Note info</string>
 
     <string name="undo">Undo</string>
     <string name="redo">Redo</string>
@@ -59,6 +60,8 @@
     <string name="checklist">Checklist</string>
     <string name="quote">Quote</string>
     <string name="hide_keyboard">Hide keyboard</string>
+    <string name="formatting">Formatting</string>
+    <string name="more_options">More options</string>
     <string name="format_bold_symbol" translatable="false">B</string>
     <string name="format_italic_symbol" translatable="false">I</string>
     <string name="format_strike_symbol" translatable="false">S</string>
@@ -67,6 +70,7 @@
     <string name="format_bullet_symbol" translatable="false">•</string>
     <string name="format_number_symbol" translatable="false">1.</string>
     <string name="format_quote_symbol" translatable="false">❝</string>
+    <string name="format_text_symbol" translatable="false">A</string>
     <string name="note_deleted">Note deleted</string>
     <string name="undo_action">Undo</string>
 

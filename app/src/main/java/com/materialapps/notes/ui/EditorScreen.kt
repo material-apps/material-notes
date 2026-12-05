@@ -6,23 +6,26 @@
 package com.materialapps.notes.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -32,17 +35,17 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +58,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
@@ -80,10 +84,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -92,8 +97,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.materialapps.notes.R
 import com.materialapps.notes.model.Note
-import com.materialapps.notes.notesBarColor
 import com.materialapps.notes.notesPageColor
+import com.materialapps.notes.notesSheetColor
+import com.materialapps.notes.sheetTop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -138,16 +144,16 @@ fun EditorScreen(
     }
     var saved by rememberSaveable(id) { mutableStateOf(existing != null) }
     var dirty by rememberSaveable(id) { mutableStateOf(false) }
-    var isEditing by rememberSaveable(id) { mutableStateOf(existing == null) }
     var deleted by remember { mutableStateOf(false) }
     var showFolderPicker by remember { mutableStateOf(false) }
+    var showInfo by remember { mutableStateOf(false) }
+    var showFormatting by rememberSaveable { mutableStateOf(false) }
+    var menuExpanded by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
     var lastBody by rememberSaveable(id) { mutableStateOf(body.text.toString()) }
     var wordCount by remember { mutableIntStateOf(countWords(body.text)) }
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    var focusTitleOnEdit by rememberSaveable(id) { mutableStateOf(false) }
 
-    val titleFocus = remember { FocusRequester() }
     val bodyFocus = remember { FocusRequester() }
     val bodyScroll = rememberScrollState()
 
@@ -161,11 +167,6 @@ fun EditorScreen(
         !saved -> stringResource(R.string.draft)
         dirty -> stringResource(R.string.unsaved)
         else -> stringResource(R.string.saved)
-    }
-    val meta = if (isEditing) {
-        stringResource(R.string.editor_meta, status, wordLabel)
-    } else {
-        wordLabel
     }
 
     fun markChanged() {
@@ -204,17 +205,6 @@ fun EditorScreen(
         saved = true
         dirty = false
         return true
-    }
-
-    fun finishEditing() {
-        val ok = save()
-        if (ok) {
-            isEditing = false
-            keyboard?.hide()
-            focusManager.clearFocus()
-        } else if (!saved) {
-            onClose()
-        }
     }
 
     fun close() {
@@ -266,18 +256,10 @@ fun EditorScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    LaunchedEffect(isEditing) {
-        if (isEditing) {
-            val target = when {
-                focusTitleOnEdit -> titleFocus
-                title.isBlank() -> titleFocus
-                else -> bodyFocus
-            }
-            target.requestFocus()
+    LaunchedEffect(id) {
+        if (existing == null && !saved) {
+            bodyFocus.requestFocus()
             keyboard?.show()
-        } else {
-            keyboard?.hide()
-            focusManager.clearFocus()
         }
     }
 
@@ -320,63 +302,103 @@ fun EditorScreen(
             .imePadding(),
         containerColor = notesPageColor(),
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = { close() }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.back),
-                        )
-                    }
-                },
-                title = { Text(stringResource(R.string.editor_title)) },
-                actions = {
-                    if (isEditing) {
-                        TextButton(onClick = { finishEditing() }) {
-                            Text(
-                                stringResource(R.string.save),
-                                style = MaterialTheme.typography.labelLargeEmphasized,
-                            )
-                        }
-                    } else {
-                        IconButton(
-                            onClick = {
-                                focusTitleOnEdit = false
-                                isEditing = true
-                            },
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_edit),
-                                contentDescription = stringResource(R.string.edit_note),
-                            )
-                        }
-                    }
-                    IconButton(onClick = { showFolderPicker = true }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_folder),
-                            contentDescription = stringResource(R.string.move_to_folder),
-                        )
-                    }
-                    IconButton(onClick = { deleteNoteNow() }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_delete),
-                            contentDescription = stringResource(R.string.delete_note),
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = notesBarColor(),
-                ),
+            EditorTopRow(
+                onBack = { close() },
+                onFolder = { showFolderPicker = true },
+                onDelete = { deleteNoteNow() },
+                onInfo = { showInfo = true },
             )
         },
         bottomBar = {
-            if (isEditing) {
-                EditorToolbar(
-                    state = body,
-                    onChanged = { markChanged() },
-                    onFormat = { applyFormat(it) },
-                    onHideKeyboard = { keyboard?.hide() },
-                )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                AnimatedVisibility(visible = showFormatting) {
+                    EditorToolbar(
+                        state = body,
+                        onChanged = { markChanged() },
+                        onFormat = { applyFormat(it) },
+                        onHideKeyboard = { keyboard?.hide() },
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    EditorCircleButton(
+                        iconRes = R.drawable.ic_add,
+                        description = stringResource(R.string.checklist),
+                        onClick = { applyFormat { togglePrefix(body, PrefixKind.CHECK) } },
+                    )
+                    val canUndo = body.undoState.canUndo
+                    EditorCircleButton(
+                        iconRes = R.drawable.ic_undo,
+                        description = stringResource(R.string.undo),
+                        enabled = canUndo,
+                        onClick = {
+                            body.undoState.undo()
+                            markChanged()
+                        },
+                    )
+                    val formatting = stringResource(R.string.formatting)
+                    Surface(
+                        onClick = { showFormatting = !showFormatting },
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = formatting },
+                        shape = CircleShape,
+                        color = if (showFormatting) {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        },
+                        contentColor = if (showFormatting) {
+                            MaterialTheme.colorScheme.onSecondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.format_text_symbol),
+                                style = MaterialTheme.typography.titleMedium,
+                                textDecoration = TextDecoration.Underline,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Box {
+                        EditorCircleButton(
+                            iconRes = R.drawable.ic_more_vert,
+                            description = stringResource(R.string.more_options),
+                            onClick = { menuExpanded = true },
+                        )
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.save)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    save()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.hide_keyboard)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    keyboard?.hide()
+                                },
+                            )
+                        }
+                    }
+                }
             }
         },
     ) { padding ->
@@ -384,93 +406,49 @@ fun EditorScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 20.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 8.dp),
         ) {
-            if (isEditing) {
-                BasicTextField(
-                    value = title,
-                    onValueChange = {
-                        title = it
-                        markChanged()
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(titleFocus),
-                    textStyle = MaterialTheme.typography.headlineMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(
-                        onNext = { bodyFocus.requestFocus() },
-                    ),
-                    decorationBox = { inner ->
-                        Box {
-                            if (title.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.title_hint),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            inner()
-                        }
-                    },
-                )
-            } else {
-                Text(
-                    text = title.ifBlank { stringResource(R.string.untitled) },
-                    style = MaterialTheme.typography.headlineMedium,
+            BasicTextField(
+                value = title,
+                onValueChange = {
+                    title = it
+                    markChanged()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                textStyle = MaterialTheme.typography.headlineMedium.copy(
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            focusTitleOnEdit = true
-                            isEditing = true
-                        },
-                )
-            }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(top = 12.dp, bottom = 8.dp),
-                color = MaterialTheme.colorScheme.outlineVariant,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                keyboardActions = KeyboardActions(
+                    onNext = { bodyFocus.requestFocus() },
+                ),
+                decorationBox = { inner ->
+                    Box {
+                        if (title.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.title_hint),
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                    alpha = 0.6f,
+                                ),
+                            )
+                        }
+                        inner()
+                    }
+                },
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = folderLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = meta,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    modifier = Modifier.padding(start = 12.dp),
-                )
-            }
+            Spacer(Modifier.height(20.dp))
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .padding(top = 8.dp, bottom = 8.dp),
+                    .weight(1f),
             ) {
                 NoteBodyField(
                     state = body,
-                    editable = isEditing,
                     textStyle = bodyStyle,
                     scrollState = bodyScroll,
                     textLayout = textLayout,
@@ -479,19 +457,48 @@ fun EditorScreen(
                         toggleCheckAt(body, start, end)
                         markChanged()
                     },
-                    onTapToEdit = { offset ->
-                        placeCursorAt(body, offset)
-                        focusTitleOnEdit = false
-                        isEditing = true
-                    },
-                    placeholder = stringResource(
-                        if (isEditing) R.string.body_hint else R.string.empty_note,
-                    ),
+                    placeholder = stringResource(R.string.editor_title),
                     modifier = Modifier
                         .fillMaxSize()
                         .focusRequester(bodyFocus),
                 )
             }
+        }
+    }
+
+    if (showInfo) {
+        ModalBottomSheet(
+            onDismissRequest = { showInfo = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = MaterialTheme.shapes.sheetTop,
+            dragHandle = null,
+            containerColor = notesSheetColor(),
+        ) {
+            Text(
+                text = stringResource(R.string.note_info),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(
+                    start = 24.dp,
+                    end = 24.dp,
+                    top = 24.dp,
+                    bottom = 8.dp,
+                ),
+            )
+            Text(
+                text = folderLabel,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            )
+            Text(
+                text = stringResource(R.string.editor_meta, status, wordLabel),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
+                    .navigationBarsPadding(),
+            )
         }
     }
 
@@ -524,6 +531,101 @@ fun EditorScreen(
 }
 
 @Composable
+private fun EditorTopRow(
+    onBack: () -> Unit,
+    onFolder: () -> Unit,
+    onDelete: () -> Unit,
+    onInfo: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onBack) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_back),
+                contentDescription = stringResource(R.string.back),
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        EditorSquareButton(
+            iconRes = R.drawable.ic_folder,
+            description = stringResource(R.string.move_to_folder),
+            onClick = onFolder,
+        )
+        EditorSquareButton(
+            iconRes = R.drawable.ic_delete,
+            description = stringResource(R.string.delete_note),
+            onClick = onDelete,
+        )
+        EditorSquareButton(
+            iconRes = R.drawable.ic_info,
+            description = stringResource(R.string.note_info),
+            onClick = onInfo,
+        )
+    }
+}
+
+@Composable
+private fun EditorSquareButton(
+    iconRes: Int,
+    description: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.size(48.dp),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = description,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EditorCircleButton(
+    iconRes: Int,
+    description: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .size(48.dp)
+            .alpha(if (enabled) 1f else 0.38f),
+        enabled = enabled,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = description,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
+}
+
+@Composable
 private fun EditorToolbar(
     state: TextFieldState,
     onChanged: () -> Unit,
@@ -533,7 +635,6 @@ private fun EditorToolbar(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         // Concentric optical radius: 28dp outer minus the 4dp row inset = the 24dp
         // radius of the 48dp circular format buttons inside.
@@ -728,13 +829,11 @@ private fun FormatIconButton(
 @Composable
 private fun NoteBodyField(
     state: TextFieldState,
-    editable: Boolean,
     textStyle: TextStyle,
     scrollState: ScrollState,
     textLayout: TextLayoutResult?,
     onTextLayout: (TextLayoutResult?) -> Unit,
     onToggleCheck: (Int, Int) -> Unit,
-    onTapToEdit: ((Int) -> Unit)?,
     placeholder: String,
     modifier: Modifier = Modifier,
 ) {
@@ -799,19 +898,8 @@ private fun NoteBodyField(
                             return@awaitEachGesture
                         }
                     }
-                    if (!editable && onTapToEdit != null) {
-                        val up = waitForUpOrCancellation(pass = PointerEventPass.Initial)
-                            ?: return@awaitEachGesture
-                        if (up.uptimeMillis - down.uptimeMillis <
-                            viewConfiguration.longPressTimeoutMillis
-                        ) {
-                            onTapToEdit(offset)
-                            up.consume()
-                        }
-                    }
                 }
             },
-        readOnly = !editable,
         textStyle = textStyle,
         keyboardOptions = KeyboardOptions.Default,
         lineLimits = TextFieldLineLimits.MultiLine(),
@@ -819,7 +907,7 @@ private fun NoteBodyField(
         outputTransformation = output,
         onTextLayout = { onTextLayout(it()) },
         scrollState = scrollState,
-        cursorBrush = SolidColor(if (editable) primary else Color.Transparent),
+        cursorBrush = SolidColor(primary),
         decorator = TextFieldDecorator { inner ->
             Box {
                 if (state.text.isEmpty()) {

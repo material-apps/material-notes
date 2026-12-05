@@ -46,6 +46,7 @@
     <string name="saved">Opgeslagen</string>
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Uit collectie verwijderen</string>
+    <string name="note_info">Notitie-info</string>
     <string name="move_to_folder_empty">Nog geen collecties. Maak er een aan via Collecties.</string>
 
     <string name="undo">Ongedaan maken</string>
@@ -59,6 +60,8 @@
     <string name="numbered_list">Genummerde lijst</string>
     <string name="checklist">Checklist</string>
     <string name="quote">Citaat</string>
+    <string name="formatting">Opmaak</string>
+    <string name="more_options">Meer opties</string>
     <string name="hide_keyboard">Toetsenbord verbergen</string>
     <string name="note_deleted">Notitie verwijderd</string>
     <string name="undo_action">Ongedaan maken</string>

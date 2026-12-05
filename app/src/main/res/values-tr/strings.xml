@@ -46,6 +46,7 @@
     <string name="saved">Kaydedildi</string>
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Koleksiyondan çıkar</string>
+    <string name="note_info">Not bilgisi</string>
     <string name="move_to_folder_empty">Henüz koleksiyon yok. Koleksiyonlar bölümünden bir tane oluşturun.</string>
 
     <string name="undo">Geri al</string>
@@ -59,6 +60,8 @@
     <string name="numbered_list">Numaralı liste</string>
     <string name="checklist">Kontrol listesi</string>
     <string name="quote">Alıntı</string>
+    <string name="formatting">Biçimlendirme</string>
+    <string name="more_options">Diğer seçenekler</string>
     <string name="hide_keyboard">Klavyeyi gizle</string>
     <string name="note_deleted">Not silindi</string>
     <string name="undo_action">Geri al</string>

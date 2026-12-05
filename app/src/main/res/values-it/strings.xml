@@ -46,6 +46,7 @@
     <string name="saved">Salvata</string>
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Rimuovi dalla raccolta</string>
+    <string name="note_info">Informazioni nota</string>
     <string name="move_to_folder_empty">Ancora nessuna raccolta. Creane una in Raccolte.</string>
 
     <string name="undo">Annulla</string>
@@ -59,6 +60,8 @@
     <string name="numbered_list">Elenco numerato</string>
     <string name="checklist">Lista di controllo</string>
     <string name="quote">Citazione</string>
+    <string name="formatting">Formattazione</string>
+    <string name="more_options">Altre opzioni</string>
     <string name="hide_keyboard">Nascondi tastiera</string>
     <string name="note_deleted">Nota eliminata</string>
     <string name="undo_action">Annulla</string>

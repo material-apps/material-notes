@@ -46,6 +46,7 @@
     <string name="saved">Gespeichert</string>
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Aus Sammlung entfernen</string>
+    <string name="note_info">Notizinfo</string>
     <string name="move_to_folder_empty">Noch keine Sammlungen. Erstelle eine unter Sammlungen.</string>
 
     <string name="undo">Rückgängig</string>
@@ -59,6 +60,8 @@
     <string name="numbered_list">Nummerierte Liste</string>
     <string name="checklist">Checkliste</string>
     <string name="quote">Zitat</string>
+    <string name="formatting">Formatierung</string>
+    <string name="more_options">Weitere Optionen</string>
     <string name="hide_keyboard">Tastatur ausblenden</string>
     <string name="note_deleted">Notiz gelöscht</string>
     <string name="undo_action">Rückgängig</string>

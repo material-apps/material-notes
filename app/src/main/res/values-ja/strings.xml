@@ -46,6 +46,7 @@
     <string name="saved">保存済み</string>
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">コレクションから削除</string>
+    <string name="note_info">メモの情報</string>
     <string name="move_to_folder_empty">コレクションはまだありません。「コレクション」から作成してください。</string>
 
     <string name="undo">元に戻す</string>
@@ -59,6 +60,8 @@
     <string name="numbered_list">番号付きリスト</string>
     <string name="checklist">チェックリスト</string>
     <string name="quote">引用</string>
+    <string name="formatting">書式</string>
+    <string name="more_options">その他のオプション</string>
     <string name="hide_keyboard">キーボードを非表示</string>
     <string name="note_deleted">メモを削除しました</string>
     <string name="undo_action">元に戻す</string>

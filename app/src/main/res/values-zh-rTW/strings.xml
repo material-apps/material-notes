@@ -46,6 +46,7 @@
     <string name="saved">已儲存</string>
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">從收藏中移除</string>
+    <string name="note_info">筆記資訊</string>
     <string name="move_to_folder_empty">尚無收藏。請在「收藏」中建立一個。</string>
 
     <string name="undo">復原</string>
@@ -59,6 +60,8 @@
     <string name="numbered_list">編號清單</string>
     <string name="checklist">檢查清單</string>
     <string name="quote">引用</string>
+    <string name="formatting">格式</string>
+    <string name="more_options">更多選項</string>
     <string name="hide_keyboard">隱藏鍵盤</string>
     <string name="note_deleted">筆記已刪除</string>
     <string name="undo_action">復原</string>
