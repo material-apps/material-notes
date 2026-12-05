@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -57,11 +59,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.materialapps.notes.R
 import com.materialapps.notes.data.Backup
 import com.materialapps.notes.data.SettingsPrefs
@@ -159,63 +163,84 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             SettingsSection(title = stringResource(R.string.editor_section)) {
-                // One grouped card per section: only the group's outer corners are rounded;
-                // rows inside share the surface and have square inner corners.
-                SettingsCard {
-                    TextSizeRow(
-                        value = viewModel.textSizeSp,
-                        onValueChange = { viewModel.setTextSize(it) },
-                    )
-                    SettingsRow(
-                        title = stringResource(R.string.sort_notes),
-                        value = when (viewModel.sortOrder) {
-                            SettingsPrefs.SORT_CREATED -> stringResource(R.string.sort_created)
-                            SettingsPrefs.SORT_MODIFIED -> stringResource(R.string.sort_modified)
-                            else -> stringResource(R.string.sort_custom_default)
-                        },
-                        onClick = { dialog = "sort" },
-                    )
-                    SettingsRow(
-                        title = stringResource(R.string.folders),
-                        value = stringResource(R.string.manage_folders),
-                        onClick = onFolders,
-                    )
+                // Segmented cards: only the group's outer corners are rounded, and an 8dp gap
+                // separates the rows instead of dividers.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingsCard(position = SettingsCardPosition.Top) {
+                        TextSizeRow(
+                            value = viewModel.textSizeSp,
+                            onValueChange = { viewModel.setTextSize(it) },
+                        )
+                    }
+                    SettingsCard(position = SettingsCardPosition.Middle) {
+                        SettingsRow(
+                            title = stringResource(R.string.sort_notes),
+                            value = when (viewModel.sortOrder) {
+                                SettingsPrefs.SORT_CREATED -> stringResource(R.string.sort_created)
+                                SettingsPrefs.SORT_MODIFIED -> stringResource(R.string.sort_modified)
+                                else -> stringResource(R.string.sort_custom_default)
+                            },
+                            onClick = { dialog = "sort" },
+                        )
+                    }
+                    SettingsCard(position = SettingsCardPosition.Bottom) {
+                        SettingsRow(
+                            title = stringResource(R.string.folders),
+                            value = stringResource(R.string.manage_folders),
+                            onClick = onFolders,
+                        )
+                    }
                 }
             }
 
             SettingsSection(title = stringResource(R.string.appearance_section)) {
-                SettingsCard {
-                    SettingsRow(
-                        title = stringResource(R.string.theme),
-                        value = when (viewModel.themeMode) {
-                            ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
-                            ThemeMode.LIGHT -> stringResource(R.string.theme_light)
-                            ThemeMode.DARK -> stringResource(R.string.theme_dark)
-                        },
-                        onClick = { dialog = "theme" },
-                    )
-                    val selectedColor = Color(viewModel.seedColor)
-                    val selectedOption = SeedColorOptions.firstOrNull { it.color == selectedColor }
-                    val selectedName = if (selectedOption == null) {
-                        null
-                    } else {
-                        stringResource(selectedOption.nameRes)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingsCard(position = SettingsCardPosition.Top) {
+                        SettingsRow(
+                            title = stringResource(R.string.theme),
+                            value = when (viewModel.themeMode) {
+                                ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+                                ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+                                ThemeMode.DARK -> stringResource(R.string.theme_dark)
+                            },
+                            onClick = { dialog = "theme" },
+                        )
                     }
-                    SettingsRow(
-                        title = stringResource(R.string.theme_color_title),
-                        supporting = stringResource(R.string.theme_color_subtitle),
-                        value = selectedName,
-                        onClick = { showColorSheet = true },
-                        trailing = {
-                            SeedSwatch(color = selectedColor, size = 24.dp)
-                        },
-                    )
-                    SettingsSwitchRow(
-                        title = stringResource(R.string.dynamic_color_title),
-                        supporting = stringResource(R.string.dynamic_color_subtitle),
-                        checked = viewModel.dynamicColor,
-                        onCheckedChange = { viewModel.updateDynamicColor(it) },
-                    )
+                    SettingsCard(position = SettingsCardPosition.Middle) {
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.dynamic_color_title),
+                            supporting = stringResource(R.string.dynamic_color_subtitle),
+                            checked = viewModel.dynamicColor,
+                            onCheckedChange = { viewModel.updateDynamicColor(it) },
+                        )
+                    }
+                    SettingsCard(position = SettingsCardPosition.Bottom) {
+                        val selectedColor = Color(viewModel.seedColor)
+                        val selectedOption =
+                            SeedColorOptions.firstOrNull { it.color == selectedColor }
+                        val selectedName = if (selectedOption == null) {
+                            null
+                        } else {
+                            stringResource(selectedOption.nameRes)
+                        }
+                        val themeColorEnabled = !viewModel.dynamicColor
+                        SettingsRow(
+                            title = stringResource(R.string.theme_color_title),
+                            supporting = stringResource(
+                                if (themeColorEnabled) {
+                                    R.string.theme_color_subtitle
+                                } else {
+                                    R.string.theme_color_disabled
+                                },
+                            ),
+                            value = selectedName,
+                            enabled = themeColorEnabled,
+                            onClick = { showColorSheet = true },
+                            trailing = {
+                                SeedSwatch(color = selectedColor, size = 24.dp)
+                            },
+                        )
+                    }
                 }
             }
 
@@ -231,30 +256,36 @@ fun SettingsScreen(
             }
 
             SettingsSection(title = stringResource(R.string.data_section)) {
-                SettingsCard {
-                    SettingsRow(
-                        title = stringResource(R.string.export_backup),
-                        supporting = stringResource(R.string.export_backup_hint),
-                        onClick = { exportLauncher.launch(backupFileName) },
-                    )
-                    SettingsRow(
-                        title = stringResource(R.string.import_backup),
-                        supporting = stringResource(R.string.import_backup_hint),
-                        onClick = {
-                            importLauncher.launch(
-                                arrayOf(
-                                    "application/zip",
-                                    "application/json",
-                                    "text/plain",
-                                    "application/octet-stream",
-                                ),
-                            )
-                        },
-                    )
-                    SettingsRow(
-                        title = stringResource(R.string.about),
-                        onClick = onAbout,
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingsCard(position = SettingsCardPosition.Top) {
+                        SettingsRow(
+                            title = stringResource(R.string.export_backup),
+                            supporting = stringResource(R.string.export_backup_hint),
+                            onClick = { exportLauncher.launch(backupFileName) },
+                        )
+                    }
+                    SettingsCard(position = SettingsCardPosition.Middle) {
+                        SettingsRow(
+                            title = stringResource(R.string.import_backup),
+                            supporting = stringResource(R.string.import_backup_hint),
+                            onClick = {
+                                importLauncher.launch(
+                                    arrayOf(
+                                        "application/zip",
+                                        "application/json",
+                                        "text/plain",
+                                        "application/octet-stream",
+                                    ),
+                                )
+                            },
+                        )
+                    }
+                    SettingsCard(position = SettingsCardPosition.Bottom) {
+                        SettingsRow(
+                            title = stringResource(R.string.about),
+                            onClick = onAbout,
+                        )
+                    }
                 }
             }
 
@@ -340,11 +371,26 @@ fun SettingsScreen(
     }
 }
 
+/** Where a card sits in a section stack, which decides which outer corners are rounded. */
+private enum class SettingsCardPosition { Single, Top, Middle, Bottom }
+
 @Composable
-private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
+private fun SettingsCard(
+    position: SettingsCardPosition = SettingsCardPosition.Single,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = when (position) {
+        SettingsCardPosition.Single -> RoundedCornerShape(16.dp)
+        SettingsCardPosition.Top -> RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+        SettingsCardPosition.Middle -> RoundedCornerShape(0.dp)
+        SettingsCardPosition.Bottom -> RoundedCornerShape(
+            bottomStart = 16.dp,
+            bottomEnd = 16.dp,
+        )
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         Column(content = content)
@@ -380,7 +426,7 @@ private data class SeedColorOption(val color: Color, @StringRes val nameRes: Int
 
 /**
  * Manual palette seeds: 12 Material 3 tone-40 seeds. The brand default (#FFC107) comes
- * first, and neutral is intentionally low-chroma.
+ * first; the last seed is the monochrome seed, which renders a true black/white/gray scheme.
  */
 private val SeedColorOptions = listOf(
     SeedColorOption(Color(SettingsPrefs.DEFAULT_SEED_COLOR), R.string.color_yellow),
@@ -394,7 +440,7 @@ private val SeedColorOptions = listOf(
     SeedColorOption(Color(0xFF8B5000), R.string.color_orange),
     SeedColorOption(Color(0xFFB3261E), R.string.color_red),
     SeedColorOption(Color(0xFF984061), R.string.color_pink),
-    SeedColorOption(Color(0xFF6F6B72), R.string.color_neutral),
+    SeedColorOption(Color(SettingsPrefs.MONOCHROME_SEED_COLOR), R.string.color_monochrome),
 )
 
 @Composable
@@ -487,6 +533,36 @@ private fun TextSizeRow(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text(
+                    text = stringResource(R.string.text_size_preview_title),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = (value + 2).sp,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(R.string.text_size_preview_body),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = value.sp,
+                        lineHeight = (value + 6).sp,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -577,16 +653,20 @@ private fun SettingsRow(
     title: String,
     supporting: String? = null,
     value: String? = null,
+    enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val clickModifier = onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier
+    val clickModifier =
+        if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(clickModifier)
             .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .alpha(if (enabled) 1f else 0.38f)
+            .then(if (enabled) Modifier else Modifier.semantics { disabled() }),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

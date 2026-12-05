@@ -94,6 +94,8 @@
     <string name="settings_title">Settings</string>
     <string name="editor_section">Editor</string>
     <string name="text_size">Text size</string>
+    <string name="text_size_preview_title" translatable="false">Lorem ipsum</string>
+    <string name="text_size_preview_body" translatable="false">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante.</string>
     <string name="sp_value">%1$d sp</string>
     <string name="sort_notes">Sort notes</string>
     <string name="sort_by">Sort by</string>
@@ -109,6 +111,7 @@
     <string name="dynamic_color_subtitle">Use adaptive colors from your wallpaper (Android 12+).</string>
     <string name="theme_color_title">Theme color</string>
     <string name="theme_color_subtitle">Used when Material You is off.</string>
+    <string name="theme_color_disabled">Turn off Material You to choose a color.</string>
     <string name="color_yellow">Yellow</string>
     <string name="color_purple">Purple</string>
     <string name="color_blue">Blue</string>
@@ -120,7 +123,7 @@
     <string name="color_orange">Orange</string>
     <string name="color_red">Red</string>
     <string name="color_pink">Pink</string>
-    <string name="color_neutral">Neutral</string>
+    <string name="color_monochrome">Monochrome</string>
     <string name="language_section">Language</string>
     <string name="app_language">App language</string>
     <string name="language_title">Language</string>

@@ -24,6 +24,12 @@ object SettingsPrefs {
     /** Default brand seed (#FFC107, brand yellow), used by the manual palette picker. */
     val DEFAULT_SEED_COLOR = 0xFFFFC107.toInt()
 
+    /**
+     * Monochrome seed (#6F6B72). [com.materialapps.notes.NotesTheme] renders it through
+     * SchemeMonochrome, so the neutral swatch produces real black/white/gray roles.
+     */
+    val MONOCHROME_SEED_COLOR = 0xFF6F6B72.toInt()
+
     const val SORT_CUSTOM = "custom"
     const val SORT_MODIFIED = "modified"
     const val SORT_CREATED = "created"

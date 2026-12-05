@@ -29,9 +29,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.materialapps.notes.data.SettingsPrefs
 import com.materialkolor.dynamiccolor.DynamicColor
 import com.materialkolor.dynamiccolor.MaterialDynamicColors
 import com.materialkolor.hct.Hct
+import com.materialkolor.scheme.SchemeMonochrome
 import com.materialkolor.scheme.SchemeTonalSpot
 
 /** Brand seed (#FFC107, brand yellow): default seed for the non-wallpaper scheme. */
@@ -42,13 +44,20 @@ private val Seed = Color(0xFFFFC107)
  * implementation.
  *
  * [SchemeTonalSpot] is the default Material You variant: calm, low-chroma accents around the
- * seed hue. HCT maps the exact Material 3 tonal steps and stays in gamut, so the previous
+ * seed hue. The monochrome seed ([SettingsPrefs.MONOCHROME_SEED_COLOR]) instead uses
+ * [SchemeMonochrome], which drops chroma entirely and yields a genuine black/white/gray
+ * scheme. HCT maps the exact Material 3 tonal steps and stays in gamut, so the previous
  * manual tone/lerp approximation is gone. [contrastLevel] follows the Material contrast scale:
  * 0.0 standard, 0.5 medium, 1.0 high. Wallpaper-based Dynamic Color still comes from the
  * platform on Android 12+; this runs when Dynamic Color is off or unavailable.
  */
 private fun schemeFromSeed(seed: Color, dark: Boolean, contrastLevel: Double): ColorScheme {
-    val scheme = SchemeTonalSpot(Hct.fromInt(seed.toArgb()), dark, contrastLevel)
+    val seedArgb = seed.toArgb()
+    val scheme = if (seedArgb == SettingsPrefs.MONOCHROME_SEED_COLOR) {
+        SchemeMonochrome(Hct.fromInt(seedArgb), dark, contrastLevel)
+    } else {
+        SchemeTonalSpot(Hct.fromInt(seedArgb), dark, contrastLevel)
+    }
     val colors = MaterialDynamicColors()
     fun role(color: DynamicColor): Color = Color(color.getArgb(scheme))
 
