@@ -8,6 +8,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -38,7 +41,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -155,7 +157,13 @@ private fun NotesApp(viewModel: NotesViewModel) {
 
     fun toggleDrawer() {
         scope.launch {
-            if (drawerState.isOpen) drawerState.close() else drawerState.open()
+            // Use the target state, not the settled state: tapping the menu button while the
+            // drawer is still opening must reverse the animation instead of re-opening it.
+            if (drawerState.targetValue == DrawerValue.Open) {
+                drawerState.close()
+            } else {
+                drawerState.open()
+            }
         }
     }
 
@@ -174,8 +182,8 @@ private fun NotesApp(viewModel: NotesViewModel) {
         snackbar.showSnackbar(context.getString(message))
     }
 
-    BackHandler(enabled = drawerState.isOpen || canPop) {
-        if (drawerState.isOpen) {
+    BackHandler(enabled = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open || canPop) {
+        if (drawerState.isOpen || drawerState.targetValue == DrawerValue.Open) {
             closeDrawer()
         } else {
             pop()
@@ -184,10 +192,12 @@ private fun NotesApp(viewModel: NotesViewModel) {
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        // Swipe-to-close only: the gesture layer is live while the drawer is open, so a
-        // drag can dismiss it, but a closed drawer has no edge-swipe target. The menu
-        // button remains the only way in. Scrim taps and Back still close.
-        gesturesEnabled = drawerState.isOpen,
+        // Swipe-to-close only: the gesture layer is live while the drawer is open (or still
+        // animating in), so a drag can dismiss it, but a closed drawer has no edge-swipe target.
+        // The menu button remains the only way in.
+        gesturesEnabled = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open,
+        // M3 modal scrim: 40% over the scrim role. The stock default is lighter.
+        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f),
         drawerContent = {
             NotesDrawer(
                 viewModel = viewModel,
@@ -269,6 +279,20 @@ private fun NotesApp(viewModel: NotesViewModel) {
                 )
             }
 
+            // ModalNavigationDrawer's own scrim only accepts taps once isOpen is true. While the
+            // sheet is still animating in, this overlay lets an accidental open be dismissed
+            // immediately. The sheet is drawn above the content, so taps inside it still work.
+            if (drawerState.targetValue == DrawerValue.Open && !drawerState.isOpen) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { closeDrawer() },
+                )
+            }
+
             SnackbarHost(
                 hostState = snackbar,
                 modifier = Modifier
@@ -331,25 +355,26 @@ private fun NotesDrawer(
         // M3 container shape: flush against the screen edge, 16dp on the trailing
         // (end) corners. start/end keeps the rounding on the correct side in RTL.
         drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp),
-        // Plain untinted sheet: no secondary/primary container tint, just the neutral
-        // surface tone so the drawer reads as a flat plate next to the white content.
-        drawerContainerColor = MaterialTheme.colorScheme.surface,
+        // M3 modal drawer container token: surfaceContainerLow. The tonal step keeps the
+        // sheet distinct from the content without a manual tint.
+        drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxHeight()
                 .padding(vertical = 12.dp),
         ) {
-            // Text-only header, no logo box.
+            // M3 drawer headline token: titleSmall / onSurfaceVariant. The headline aligns
+            // with the item label column (12dp container inset + 16dp item inset).
             Text(
                 text = stringResource(R.string.drawer_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 24.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 28.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
             )
 
             // Breathing room between the header and the first navigation row.
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(8.dp))
 
             Column(
                 modifier = Modifier
@@ -398,11 +423,13 @@ private fun NotesDrawer(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(
+                    IconButton(
                         onClick = onManageCollections,
-                        modifier = Modifier.heightIn(min = 48.dp),
                     ) {
-                        Text(stringResource(R.string.edit))
+                        Icon(
+                            painter = painterResource(R.drawable.ic_edit),
+                            contentDescription = stringResource(R.string.edit),
+                        )
                     }
                 }
 
@@ -447,7 +474,7 @@ private fun NotesDrawer(
 
                 Spacer(Modifier.height(8.dp))
                 HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
+                    color = MaterialTheme.colorScheme.outline,
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
                 Spacer(Modifier.height(8.dp))
