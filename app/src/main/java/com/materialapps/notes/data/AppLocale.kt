@@ -42,6 +42,8 @@ object AppLocale {
     fun select(context: Context, tag: String) {
         val clean = normalize(tag)
         SettingsPrefs.setAppLocale(context, clean)
+        // Keep platform formatters (DateUtils, NumberFormat) on the same language as the UI.
+        Locale.setDefault(Locale.forLanguageTag(clean))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.getSystemService(LocaleManager::class.java)
                 ?.applicationLocales = LocaleList.forLanguageTags(clean)
@@ -50,16 +52,19 @@ object AppLocale {
 
     /**
      * Wraps the base context on Android 12L and older, where the platform does not keep a
-     * per-app locale. Android 13+ applies the [LocaleManager] choice itself.
+     * per-app locale. Android 13+ applies the [LocaleManager] choice itself. On every API
+     * level the process default locale is aligned so date/number formatters match the UI.
      */
     fun wrap(context: Context): Context {
+        val tag = currentTag(context)
+        val locale = Locale.forLanguageTag(tag)
+        Locale.setDefault(locale)
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return context
-        val locale = Locale.forLanguageTag(SettingsPrefs.appLocale(context))
+
         val configuration = Configuration(context.resources.configuration)
         configuration.setLocale(locale)
         configuration.setLayoutDirection(locale)
-        // Keep date/number formatters and RTL helpers aligned with the chosen language.
-        Locale.setDefault(locale)
         return context.createConfigurationContext(configuration)
     }
 

@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Notes</string>
-    <string name="notes_title">Notes</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Notes</string>
     <string name="folders">Collections</string>
