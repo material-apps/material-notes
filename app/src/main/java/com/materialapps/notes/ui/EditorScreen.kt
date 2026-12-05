@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,7 +41,6 @@ import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +60,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -69,21 +71,25 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -104,12 +110,14 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.materialapps.notes.R
 import com.materialapps.notes.model.Note
+import com.materialapps.notes.notesCardColor
 import com.materialapps.notes.notesPageColor
 import com.materialapps.notes.notesSheetColor
 import com.materialapps.notes.sheetTop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -166,8 +174,13 @@ fun EditorScreen(
     var panelOpen by remember { mutableStateOf(false) }
     // Kept composed while the panel collapses so the exit morph has content to fade.
     var panelPresent by remember { mutableStateOf(false) }
+    // Card bounds in root coordinates, measured once per layout and used as the morph origin.
+    var topCardBounds by remember { mutableStateOf<Rect?>(null) }
+    // Final panel bounds in root coordinates, measured once laid out at its resting position.
+    var panelBounds by remember { mutableStateOf<Rect?>(null) }
     val panelMorph = remember { Animatable(0f) }
-    val panelFade = remember { Animatable(0f) }
+    val scrimFade = remember { Animatable(0f) }
+    val contentFade = remember { Animatable(0f) }
     val motionScheme = MaterialTheme.motionScheme
     val spatialSpec = motionScheme.defaultSpatialSpec<Float>()
     val effectsSpec = motionScheme.fastEffectsSpec<Float>()
@@ -177,14 +190,24 @@ fun EditorScreen(
             panelPresent = true
             coroutineScope {
                 launch {
-                    panelFade.animateTo(1f, effectsSpec)
+                    scrimFade.animateTo(1f, effectsSpec)
                 }
+                launch {
+                    // Hold the content invisible until the panel is mostly open, then fade with
+                    // the fast effects spring. Cancelled with this effect if the panel closes early.
+                    snapshotFlow { panelMorph.value }.first { it >= 0.6f }
+                    contentFade.animateTo(1f, effectsSpec)
+                }
+                // Reversing mid-flight retargets the spatial spring from its current value.
                 panelMorph.animateTo(1f, spatialSpec)
             }
         } else if (panelPresent) {
             coroutineScope {
                 launch {
-                    panelFade.animateTo(0f, effectsSpec)
+                    contentFade.animateTo(0f, effectsSpec)
+                }
+                launch {
+                    scrimFade.animateTo(0f, effectsSpec)
                 }
                 panelMorph.animateTo(0f, spatialSpec)
             }
@@ -283,7 +306,7 @@ fun EditorScreen(
     }
 
     BackHandler {
-        if (panelOpen) {
+        if (panelOpen || panelPresent) {
             panelOpen = false
         } else {
             close()
@@ -341,12 +364,13 @@ fun EditorScreen(
         color = MaterialTheme.colorScheme.onSurface,
     )
 
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding(),
-        containerColor = notesPageColor(),
-        topBar = {
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding(),
+            containerColor = notesPageColor(),
+            topBar = {
             EditorTopRow(
                 isWriting = isWriting,
                 canUndo = body.undoState.canUndo,
@@ -372,6 +396,9 @@ fun EditorScreen(
                 onMore = {
                     keyboard?.hide()
                     panelOpen = true
+                },
+                onOrigin = { bounds ->
+                    if (bounds != topCardBounds) topCardBounds = bounds
                 },
             )
         },
@@ -501,51 +528,56 @@ fun EditorScreen(
                 }
             }
 
-            if (panelPresent) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { alpha = panelFade.value }
-                        .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) { panelOpen = false },
-                )
-            }
-
-            if (panelPresent) {
-                NoteActionsPanel(
-                    morph = { panelMorph.value },
-                    fade = { panelFade.value },
-                    onPin = {
-                        onShowMessage(featureUnavailable)
-                        panelOpen = false
-                    },
-                    onLabel = {
-                        panelOpen = false
-                        showFolderPicker = true
-                    },
-                    onFind = {
-                        onShowMessage(featureUnavailable)
-                        panelOpen = false
-                    },
-                    onArchive = {
-                        onShowMessage(featureUnavailable)
-                        panelOpen = false
-                    },
-                    onDelete = {
-                        panelOpen = false
-                        deleteNoteNow()
-                    },
-                    onInfo = {
-                        panelOpen = false
-                        showInfo = true
-                    },
-                )
-            }
         }
     }
+
+    if (panelPresent) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = scrimFade.value }
+                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { panelOpen = false },
+        )
+    }
+
+    if (panelPresent) {
+        NoteActionsPanel(
+            progress = { panelMorph.value },
+            contentFade = { contentFade.value },
+            origin = topCardBounds,
+            bounds = panelBounds,
+            onBounds = { if (it != panelBounds) panelBounds = it },
+            onPin = {
+                onShowMessage(featureUnavailable)
+                panelOpen = false
+            },
+            onLabel = {
+                panelOpen = false
+                showFolderPicker = true
+            },
+            onFind = {
+                onShowMessage(featureUnavailable)
+                panelOpen = false
+            },
+            onArchive = {
+                onShowMessage(featureUnavailable)
+                panelOpen = false
+            },
+            onDelete = {
+                panelOpen = false
+                deleteNoteNow()
+            },
+            onInfo = {
+                panelOpen = false
+                showInfo = true
+            },
+        )
+    }
+}
 
     if (showInfo) {
         ModalBottomSheet(
@@ -623,6 +655,7 @@ private fun EditorTopRow(
     onPin: () -> Unit,
     onLabel: () -> Unit,
     onMore: () -> Unit,
+    onOrigin: (Rect) -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -654,7 +687,11 @@ private fun EditorTopRow(
                 )
             }
             Spacer(Modifier.size(8.dp))
-            EditorPill {
+            EditorPill(
+                modifier = Modifier.onGloballyPositioned {
+                    onOrigin(it.boundsInRoot())
+                },
+            ) {
                 EditorPillIconButton(
                     iconRes = R.drawable.ic_more_vert,
                     description = stringResource(R.string.more_options),
@@ -680,7 +717,11 @@ private fun EditorTopRow(
                 }
             }
         } else {
-            EditorPill {
+            EditorPill(
+                modifier = Modifier.onGloballyPositioned {
+                    onOrigin(it.boundsInRoot())
+                },
+            ) {
                 EditorPillIconButton(
                     iconRes = R.drawable.ic_push_pin,
                     description = stringResource(R.string.pin_note),
@@ -702,8 +743,12 @@ private fun EditorTopRow(
 }
 
 @Composable
-private fun EditorPill(content: @Composable () -> Unit) {
+private fun EditorPill(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     Surface(
+        modifier = modifier,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -740,8 +785,11 @@ private fun EditorPillIconButton(
 
 @Composable
 private fun NoteActionsPanel(
-    morph: () -> Float,
-    fade: () -> Float,
+    progress: () -> Float,
+    contentFade: () -> Float,
+    origin: Rect?,
+    bounds: Rect?,
+    onBounds: (Rect) -> Unit,
     onPin: () -> Unit,
     onLabel: () -> Unit,
     onFind: () -> Unit,
@@ -749,74 +797,103 @@ private fun NoteActionsPanel(
     onDelete: () -> Unit,
     onInfo: () -> Unit,
 ) {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = 4.dp, start = 8.dp, end = 8.dp),
-        contentAlignment = Alignment.TopEnd,
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .graphicsLayer {
-                    val progress = morph()
-                    scaleX = 0.85f + 0.15f * progress
-                    scaleY = 0.85f + 0.15f * progress
-                    alpha = fade()
-                    transformOrigin = TransformOrigin(if (rtl) 0f else 1f, 0f)
-                },
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 8.dp,
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(12.dp)
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NoteActionTile(
-                        iconRes = R.drawable.ic_push_pin,
-                        label = stringResource(R.string.pin),
-                        onClick = onPin,
-                        modifier = Modifier.weight(1f),
-                    )
-                    NoteActionTile(
-                        iconRes = R.drawable.ic_label,
-                        label = stringResource(R.string.label),
-                        onClick = onLabel,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            .drawWithContent {
+                val from = origin
+                val to = bounds
+                if (from == null || to == null) return@drawWithContent
+                val fraction = progress().coerceIn(0f, 1f)
+                val left = from.left + (to.left - from.left) * fraction
+                val top = from.top + (to.top - from.top) * fraction
+                val right = from.right + (to.right - from.right) * fraction
+                val bottom = from.bottom + (to.bottom - from.bottom) * fraction
+                val shadow = 8.dp.toPx()
+                val rect = Rect(
+                    left = left - shadow,
+                    top = top - shadow,
+                    right = right + shadow,
+                    bottom = bottom + shadow,
+                )
+                val startRadius = from.height / 2f
+                val endRadius = 28.dp.toPx()
+                val radius = startRadius + (endRadius - startRadius) * fraction
+                clipPath(
+                    Path().apply {
+                        addRoundRect(RoundRect(rect, CornerRadius(radius)))
+                    },
                 ) {
-                    Column {
+                    this@drawWithContent.drawContent()
+                }
+            },
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onGloballyPositioned { onBounds(it.boundsInRoot()) }
+                    // The panel is opaque to taps: only the scrim outside it dismisses.
+                    .pointerInput(Unit) { detectTapGestures { } },
+                shape = MaterialTheme.shapes.extraLarge,
+                color = notesPageColor(),
+                shadowElevation = 8.dp,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .graphicsLayer { alpha = contentFade().coerceIn(0f, 1f) }
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        NoteActionTile(
+                            iconRes = R.drawable.ic_push_pin,
+                            label = stringResource(R.string.pin),
+                            onClick = onPin,
+                            modifier = Modifier.weight(1f),
+                        )
+                        NoteActionTile(
+                            iconRes = R.drawable.ic_label,
+                            label = stringResource(R.string.label),
+                            onClick = onLabel,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         NoteActionRow(
                             iconRes = R.drawable.ic_search,
                             label = stringResource(R.string.find_in_page),
+                            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
                             onClick = onFind,
                         )
-                        NoteActionDivider()
                         NoteActionRow(
                             iconRes = R.drawable.ic_archive,
                             label = stringResource(R.string.archive_note),
+                            shape = RoundedCornerShape(0.dp),
                             onClick = onArchive,
                         )
-                        NoteActionDivider()
                         NoteActionRow(
                             iconRes = R.drawable.ic_delete,
                             label = stringResource(R.string.delete_note),
+                            shape = RoundedCornerShape(0.dp),
                             onClick = onDelete,
                             destructive = true,
                         )
-                        NoteActionDivider()
                         NoteActionRow(
                             iconRes = R.drawable.ic_info,
                             label = stringResource(R.string.note_info),
+                            shape = RoundedCornerShape(
+                                bottomStart = 16.dp,
+                                bottomEnd = 16.dp,
+                            ),
                             onClick = onInfo,
                         )
                     }
@@ -836,8 +913,8 @@ private fun NoteActionTile(
     Surface(
         onClick = onClick,
         modifier = modifier.height(96.dp),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = RoundedCornerShape(16.dp),
+        color = notesCardColor(),
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -853,7 +930,7 @@ private fun NoteActionTile(
             Spacer(Modifier.height(8.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
@@ -864,48 +941,44 @@ private fun NoteActionTile(
 private fun NoteActionRow(
     iconRes: Int,
     label: String,
+    shape: Shape,
     onClick: () -> Unit,
     destructive: Boolean = false,
 ) {
-    val textColor = if (destructive) {
-        MaterialTheme.colorScheme.error
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = notesCardColor(),
     ) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = if (destructive) {
-                MaterialTheme.colorScheme.error
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
-        Spacer(Modifier.size(16.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = textColor,
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = if (destructive) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+            Spacer(Modifier.size(16.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (destructive) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            )
+        }
     }
-}
-
-@Composable
-private fun NoteActionDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(start = 56.dp, end = 16.dp),
-        thickness = 1.dp,
-        color = MaterialTheme.colorScheme.outlineVariant,
-    )
 }
 
 @Composable
