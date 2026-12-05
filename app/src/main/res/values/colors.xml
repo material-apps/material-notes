@@ -1,11 +1,11 @@
 <resources>
-    <!-- Brand fallback seed: #5B3DF5 -->
-    <color name="seed">#5B3DF5</color>
+    <!-- Brand fallback seed (brand yellow): #FFC107 -->
+    <color name="seed">#FFC107</color>
     <color name="bg">#FEFBFF</color>
     <color name="surface">#FEFBFF</color>
     <color name="text">#1B1B1F</color>
     <color name="text_muted">#47464F</color>
 
-    <!-- Adaptive launcher icon: white plate behind the three-card notes mark. -->
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Adaptive launcher icon: warm white plate behind the three-card notes mark. -->
+    <color name="ic_launcher_background">#FFFBF0</color>
 </resources>

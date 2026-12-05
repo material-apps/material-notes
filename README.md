@@ -3,7 +3,7 @@
 A small, fast, offline notes app for Android.
 
 Built with Kotlin and Jetpack Compose using Material 3 Expressive, with adaptive
-Dynamic Color and a `#5B3DF5` fallback seed. Package:
+Dynamic Color and a `#FFC107` fallback seed. Package:
 `com.materialapps.notes`.
 
 ---

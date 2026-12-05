@@ -16,45 +16,45 @@
         android:scaleY="0.97"
         android:translateX="7.44"
         android:translateY="7.44">
-        <!-- Back card (marigold) -->
+        <!-- Back card (light amber) -->
         <path
-            android:fillColor="#FFC83D"
+            android:fillColor="#FFE082"
             android:pathData="M33,19 H63 A9,9 0 0 1 72,28 V44 A9,9 0 0 1 63,53 H33 A9,9 0 0 1 24,44 V28 A9,9 0 0 1 33,19 Z" />
 
-        <!-- Middle card (coral) -->
+        <!-- Middle card (amber) -->
         <path
-            android:fillColor="#FF8A7A"
+            android:fillColor="#FFD54F"
             android:pathData="M33,29 H63 A9,9 0 0 1 72,38 V54 A9,9 0 0 1 63,63 H33 A9,9 0 0 1 24,54 V38 A9,9 0 0 1 33,29 Z" />
 
-        <!-- Front card (brand purple) -->
+        <!-- Front card (brand yellow) -->
         <path
-            android:fillColor="#5B3DF5"
+            android:fillColor="#FFC107"
             android:pathData="M33,39 H63 A9,9 0 0 1 72,48 V68 A9,9 0 0 1 63,77 H33 A9,9 0 0 1 24,68 V48 A9,9 0 0 1 33,39 Z" />
 
-        <!-- Check badge -->
+        <!-- Check badge (warm white badge, dark ink check) -->
         <path
-            android:fillColor="#FFFFFF"
+            android:fillColor="#FFFBF0"
             android:pathData="M28.5,52 A5.5,5.5 0 1 1 39.5,52 A5.5,5.5 0 1 1 28.5,52 Z" />
         <path
             android:fillColor="#00000000"
-            android:strokeColor="#5B3DF5"
+            android:strokeColor="#3F2E00"
             android:strokeWidth="1.98"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
             android:pathData="M31.25,52.2 L33.17,54.12 L36.47,50.27" />
 
-        <!-- Task lines -->
+        <!-- Task lines (dark ink) -->
         <path
-            android:fillColor="#FFFFFF"
+            android:fillColor="#3F2E00"
             android:fillAlpha="0.45"
             android:pathData="M47,49 H63 A3,3 0 0 1 66,52 A3,3 0 0 1 63,55 H47 A3,3 0 0 1 44,52 A3,3 0 0 1 47,49 Z" />
         <path
             android:fillColor="#00000000"
-            android:strokeColor="#FFFFFF"
+            android:strokeColor="#3F2E00"
             android:strokeWidth="1.9"
             android:pathData="M29.4,66 A4.6,4.6 0 1 1 38.6,66 A4.6,4.6 0 1 1 29.4,66 Z" />
         <path
-            android:fillColor="#FFFFFF"
+            android:fillColor="#3F2E00"
             android:fillAlpha="0.45"
             android:pathData="M47,63 H56 A3,3 0 0 1 59,66 A3,3 0 0 1 56,69 H47 A3,3 0 0 1 44,66 A3,3 0 0 1 47,63 Z" />
     </group>

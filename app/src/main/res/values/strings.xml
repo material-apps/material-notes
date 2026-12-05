@@ -115,7 +115,7 @@
     <string name="theme_color_title">Theme color</string>
     <string name="theme_color_subtitle">Used when Material You is off.</string>
     <string name="theme_color_option">%1$s theme color</string>
-    <string name="color_violet">Violet</string>
+    <string name="color_yellow">Yellow</string>
     <string name="color_purple">Purple</string>
     <string name="color_blue">Blue</string>
     <string name="color_cyan">Cyan</string>

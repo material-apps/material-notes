@@ -34,8 +34,8 @@ import com.materialkolor.dynamiccolor.MaterialDynamicColors
 import com.materialkolor.hct.Hct
 import com.materialkolor.scheme.SchemeTonalSpot
 
-/** Brand seed (#5B3DF5): default seed for the non-wallpaper scheme. */
-private val Seed = Color(0xFF5B3DF5)
+/** Brand seed (#FFC107, brand yellow): default seed for the non-wallpaper scheme. */
+private val Seed = Color(0xFFFFC107)
 
 /**
  * Builds the app scheme from a user-selected seed with Material Color Utilities' official HCT

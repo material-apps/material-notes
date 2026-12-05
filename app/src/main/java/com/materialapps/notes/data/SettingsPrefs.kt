@@ -21,8 +21,8 @@ object SettingsPrefs {
     private const val KEY_SEED_COLOR = "seed_color"
     private const val KEY_APP_LOCALE = "app_locale"
 
-    /** Default brand seed (#5B3DF5), used by the manual palette picker. */
-    val DEFAULT_SEED_COLOR = 0xFF5B3DF5.toInt()
+    /** Default brand seed (#FFC107, brand yellow), used by the manual palette picker. */
+    val DEFAULT_SEED_COLOR = 0xFFFFC107.toInt()
 
     const val SORT_CUSTOM = "custom"
     const val SORT_MODIFIED = "modified"
