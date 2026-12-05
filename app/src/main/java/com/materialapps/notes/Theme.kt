@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -104,16 +105,31 @@ private fun schemeFromSeed(seed: Color, dark: Boolean, contrastLevel: Double): C
 }
 
 /**
- * Roboto Flex is packaged as a single variable font for now. Android's font
- * fallback chain supplies glyphs the font does not cover (CJK, Arabic, ...).
- *
- * TODO: latin-subset the font and ship static weight instances to cut APK size.
+ * Roboto Flex ships as one Latin-subset variable font; the system fallback chain covers the
+ * scripts the subset drops (CJK, Arabic, ...). Each weight entry reuses the same file and
+ * selects a real instance through the `wght` axis instead of a synthetic bold.
  */
 val NotesFontFamily = FontFamily(
-    Font(R.font.roboto_flex, weight = FontWeight.Normal),
-    Font(R.font.roboto_flex, weight = FontWeight.Medium),
-    Font(R.font.roboto_flex, weight = FontWeight.SemiBold),
-    Font(R.font.roboto_flex, weight = FontWeight.Bold),
+    Font(
+        R.font.roboto_flex,
+        weight = FontWeight.Normal,
+        variationSettings = FontVariation.Settings(FontVariation.weight(400)),
+    ),
+    Font(
+        R.font.roboto_flex,
+        weight = FontWeight.Medium,
+        variationSettings = FontVariation.Settings(FontVariation.weight(500)),
+    ),
+    Font(
+        R.font.roboto_flex,
+        weight = FontWeight.SemiBold,
+        variationSettings = FontVariation.Settings(FontVariation.weight(600)),
+    ),
+    Font(
+        R.font.roboto_flex,
+        weight = FontWeight.Bold,
+        variationSettings = FontVariation.Settings(FontVariation.weight(700)),
+    ),
 )
 
 /**

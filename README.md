@@ -77,7 +77,8 @@ temporarily for the build. Never commit a keystore or its credentials.
 UI, offline data layer, and release automation are in place. Planned next steps:
 
 - [x] Launcher icon, finalized per `DESIGN.md` with adaptive color
-- [ ] Latin-subset Roboto Flex and static weight instances
+- [x] Latin-subset Roboto Flex, keeping one variable file with `wght` axis instances
+  (no static weights)
 - [x] `localeConfig` lists all 15 supported locales; `values-*` skeletons fall back to
   English until real translations land
 - [ ] Translate strings into the 14 non-English supported locales
