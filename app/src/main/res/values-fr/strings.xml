@@ -171,4 +171,7 @@
         <item quantity="one">%d note</item>
         <item quantity="other">%d notes</item>
     </plurals>
+    <string name="pin_note">Épingler la note</string>
+    <string name="archive_note">Archiver la note</string>
+    <string name="feature_unavailable">Pas encore disponible</string>
 </resources>

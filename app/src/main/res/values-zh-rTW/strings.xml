@@ -167,4 +167,7 @@
     <plurals name="folder_note_count">
         <item quantity="other">%d 則筆記</item>
     </plurals>
+    <string name="pin_note">釘選筆記</string>
+    <string name="archive_note">封存筆記</string>
+    <string name="feature_unavailable">尚無法使用</string>
 </resources>

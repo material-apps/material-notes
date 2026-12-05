@@ -187,4 +187,7 @@
         <item quantity="many">%d ملاحظة</item>
         <item quantity="other">%d ملاحظة</item>
     </plurals>
+    <string name="pin_note">تثبيت الملاحظة</string>
+    <string name="archive_note">أرشفة الملاحظة</string>
+    <string name="feature_unavailable">غير متاح بعد</string>
 </resources>

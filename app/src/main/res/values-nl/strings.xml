@@ -171,4 +171,7 @@
         <item quantity="one">%d notitie</item>
         <item quantity="other">%d notities</item>
     </plurals>
+    <string name="pin_note">Notitie vastzetten</string>
+    <string name="archive_note">Notitie archiveren</string>
+    <string name="feature_unavailable">Nog niet beschikbaar</string>
 </resources>

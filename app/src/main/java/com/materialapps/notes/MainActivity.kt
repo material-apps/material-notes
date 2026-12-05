@@ -270,6 +270,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
                     onShowAction = { message, label, action ->
                         showAction(message, label, action)
                     },
+                    onShowMessage = { showMessage(it) },
                 )
 
                 else -> NotesScreen(

@@ -167,4 +167,7 @@
     <plurals name="folder_note_count">
         <item quantity="other">%d件のメモ</item>
     </plurals>
+    <string name="pin_note">メモを固定</string>
+    <string name="archive_note">メモをアーカイブ</string>
+    <string name="feature_unavailable">まだ利用できません</string>
 </resources>

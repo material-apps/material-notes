@@ -171,4 +171,7 @@
         <item quantity="one">%d नोट</item>
         <item quantity="other">%d नोट्स</item>
     </plurals>
+    <string name="pin_note">नोट पिन करें</string>
+    <string name="archive_note">नोट संग्रहीत करें</string>
+    <string name="feature_unavailable">अभी उपलब्ध नहीं है</string>
 </resources>

@@ -111,6 +111,7 @@ fun EditorScreen(
     noteId: String?,
     onClose: () -> Unit,
     onShowAction: (message: String, actionLabel: String, action: () -> Unit) -> Unit,
+    onShowMessage: (String) -> Unit,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -158,6 +159,7 @@ fun EditorScreen(
     val bodyScroll = rememberScrollState()
 
     val deletedMessage = stringResource(R.string.note_deleted)
+    val featureUnavailable = stringResource(R.string.feature_unavailable)
     val undoLabel = stringResource(R.string.undo_action)
     val wordLabel = pluralStringResource(R.plurals.word_count, wordCount, wordCount)
     val folderLabel = viewModel.folderName(folderId)?.let {
@@ -304,9 +306,9 @@ fun EditorScreen(
         topBar = {
             EditorTopRow(
                 onBack = { close() },
-                onFolder = { showFolderPicker = true },
-                onDelete = { deleteNoteNow() },
-                onInfo = { showInfo = true },
+                onPin = { onShowMessage(featureUnavailable) },
+                onLabel = { showFolderPicker = true },
+                onArchive = { onShowMessage(featureUnavailable) },
             )
         },
         bottomBar = {
@@ -314,7 +316,6 @@ fun EditorScreen(
                 AnimatedVisibility(visible = showFormatting) {
                     EditorToolbar(
                         state = body,
-                        onChanged = { markChanged() },
                         onFormat = { applyFormat(it) },
                         onHideKeyboard = { keyboard?.hide() },
                     )
@@ -331,16 +332,6 @@ fun EditorScreen(
                         iconRes = R.drawable.ic_add,
                         description = stringResource(R.string.checklist),
                         onClick = { applyFormat { togglePrefix(body, PrefixKind.CHECK) } },
-                    )
-                    val canUndo = body.undoState.canUndo
-                    EditorCircleButton(
-                        iconRes = R.drawable.ic_undo,
-                        description = stringResource(R.string.undo),
-                        enabled = canUndo,
-                        onClick = {
-                            body.undoState.undo()
-                            markChanged()
-                        },
                     )
                     val formatting = stringResource(R.string.formatting)
                     Surface(
@@ -372,6 +363,24 @@ fun EditorScreen(
                         }
                     }
                     Spacer(Modifier.weight(1f))
+                    EditorCircleButton(
+                        iconRes = R.drawable.ic_undo,
+                        description = stringResource(R.string.undo),
+                        enabled = body.undoState.canUndo,
+                        onClick = {
+                            body.undoState.undo()
+                            markChanged()
+                        },
+                    )
+                    EditorCircleButton(
+                        iconRes = R.drawable.ic_redo,
+                        description = stringResource(R.string.redo),
+                        enabled = body.undoState.canRedo,
+                        onClick = {
+                            body.undoState.redo()
+                            markChanged()
+                        },
+                    )
                     Box {
                         EditorCircleButton(
                             iconRes = R.drawable.ic_more_vert,
@@ -383,10 +392,17 @@ fun EditorScreen(
                             onDismissRequest = { menuExpanded = false },
                         ) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.save)) },
+                                text = { Text(stringResource(R.string.note_info)) },
                                 onClick = {
                                     menuExpanded = false
-                                    save()
+                                    showInfo = true
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.delete_note)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    deleteNoteNow()
                                 },
                             )
                             DropdownMenuItem(
@@ -406,7 +422,7 @@ fun EditorScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(start = 20.dp, end = 20.dp, top = 8.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 24.dp),
         ) {
             BasicTextField(
                 value = title,
@@ -533,9 +549,9 @@ fun EditorScreen(
 @Composable
 private fun EditorTopRow(
     onBack: () -> Unit,
-    onFolder: () -> Unit,
-    onDelete: () -> Unit,
-    onInfo: () -> Unit,
+    onPin: () -> Unit,
+    onLabel: () -> Unit,
+    onArchive: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -552,19 +568,19 @@ private fun EditorTopRow(
         }
         Spacer(Modifier.weight(1f))
         EditorSquareButton(
-            iconRes = R.drawable.ic_folder,
+            iconRes = R.drawable.ic_push_pin,
+            description = stringResource(R.string.pin_note),
+            onClick = onPin,
+        )
+        EditorSquareButton(
+            iconRes = R.drawable.ic_label,
             description = stringResource(R.string.move_to_folder),
-            onClick = onFolder,
+            onClick = onLabel,
         )
         EditorSquareButton(
-            iconRes = R.drawable.ic_delete,
-            description = stringResource(R.string.delete_note),
-            onClick = onDelete,
-        )
-        EditorSquareButton(
-            iconRes = R.drawable.ic_info,
-            description = stringResource(R.string.note_info),
-            onClick = onInfo,
+            iconRes = R.drawable.ic_archive,
+            description = stringResource(R.string.archive_note),
+            onClick = onArchive,
         )
     }
 }
@@ -628,7 +644,6 @@ private fun EditorCircleButton(
 @Composable
 private fun EditorToolbar(
     state: TextFieldState,
-    onChanged: () -> Unit,
     onFormat: (() -> Unit) -> Unit,
     onHideKeyboard: () -> Unit,
 ) {
@@ -647,31 +662,6 @@ private fun EditorToolbar(
                 .padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(
-                onClick = {
-                    state.undoState.undo()
-                    onChanged()
-                },
-                enabled = state.undoState.canUndo,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_undo),
-                    contentDescription = stringResource(R.string.undo),
-                )
-            }
-            IconButton(
-                onClick = {
-                    state.undoState.redo()
-                    onChanged()
-                },
-                enabled = state.undoState.canRedo,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_redo),
-                    contentDescription = stringResource(R.string.redo),
-                )
-            }
-            ToolbarDivider()
             FormatTextButton(
                 label = stringResource(R.string.format_bold_symbol),
                 description = stringResource(R.string.bold),
