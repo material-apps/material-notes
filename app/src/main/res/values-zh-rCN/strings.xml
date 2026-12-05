@@ -164,6 +164,9 @@
     <plurals name="word_count">
         <item quantity="other">%d 个词</item>
     </plurals>
+    <plurals name="character_count">
+        <item quantity="other">%d 个字符</item>
+    </plurals>
     <plurals name="folder_note_count">
         <item quantity="other">%d 条笔记</item>
     </plurals>

@@ -167,6 +167,10 @@
         <item quantity="one">%d Wort</item>
         <item quantity="other">%d Wörter</item>
     </plurals>
+    <plurals name="character_count">
+        <item quantity="one">%d Zeichen</item>
+        <item quantity="other">%d Zeichen</item>
+    </plurals>
     <plurals name="folder_note_count">
         <item quantity="one">%d Notiz</item>
         <item quantity="other">%d Notizen</item>

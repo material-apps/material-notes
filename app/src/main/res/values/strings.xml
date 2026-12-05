@@ -190,6 +190,10 @@
         <item quantity="one">%d word</item>
         <item quantity="other">%d words</item>
     </plurals>
+    <plurals name="character_count">
+        <item quantity="one">%d character</item>
+        <item quantity="other">%d characters</item>
+    </plurals>
     <plurals name="folder_note_count">
         <item quantity="one">%d note</item>
         <item quantity="other">%d notes</item>

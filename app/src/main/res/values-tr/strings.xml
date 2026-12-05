@@ -167,6 +167,10 @@
         <item quantity="one">%d kelime</item>
         <item quantity="other">%d kelime</item>
     </plurals>
+    <plurals name="character_count">
+        <item quantity="one">%d karakter</item>
+        <item quantity="other">%d karakter</item>
+    </plurals>
     <plurals name="folder_note_count">
         <item quantity="one">%d not</item>
         <item quantity="other">%d not</item>

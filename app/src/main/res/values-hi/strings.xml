@@ -167,6 +167,10 @@
         <item quantity="one">%d शब्द</item>
         <item quantity="other">%d शब्द</item>
     </plurals>
+    <plurals name="character_count">
+        <item quantity="one">%d अक्षर</item>
+        <item quantity="other">%d अक्षर</item>
+    </plurals>
     <plurals name="folder_note_count">
         <item quantity="one">%d नोट</item>
         <item quantity="other">%d नोट्स</item>

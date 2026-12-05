@@ -120,6 +120,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.DateFormat
+import java.util.Date
 import java.util.UUID
 
 @Composable
@@ -170,6 +172,7 @@ fun EditorScreen(
     var revision by remember { mutableIntStateOf(0) }
     var lastBody by rememberSaveable(id) { mutableStateOf(body.text.toString()) }
     var wordCount by remember { mutableIntStateOf(countWords(body.text)) }
+    var characterCount by remember { mutableIntStateOf(body.text.length) }
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var panelOpen by remember { mutableStateOf(false) }
     // Kept composed while the panel collapses so the exit morph has content to fade.
@@ -179,6 +182,7 @@ fun EditorScreen(
     // Final panel bounds in root coordinates, measured once laid out at its resting position.
     var panelBounds by remember { mutableStateOf<Rect?>(null) }
     val panelMorph = remember { Animatable(0f) }
+    val panelAlpha = remember { Animatable(0f) }
     val scrimFade = remember { Animatable(0f) }
     val contentFade = remember { Animatable(0f) }
     val motionScheme = MaterialTheme.motionScheme
@@ -188,6 +192,7 @@ fun EditorScreen(
     LaunchedEffect(panelOpen) {
         if (panelOpen) {
             panelPresent = true
+            panelAlpha.snapTo(1f)
             coroutineScope {
                 launch {
                     scrimFade.animateTo(1f, effectsSpec)
@@ -207,6 +212,9 @@ fun EditorScreen(
                     contentFade.animateTo(0f, effectsSpec)
                 }
                 launch {
+                    panelAlpha.animateTo(0f, effectsSpec)
+                }
+                launch {
                     scrimFade.animateTo(0f, effectsSpec)
                 }
                 panelMorph.animateTo(0f, spatialSpec)
@@ -222,6 +230,11 @@ fun EditorScreen(
     val featureUnavailable = stringResource(R.string.feature_unavailable)
     val undoLabel = stringResource(R.string.undo_action)
     val wordLabel = pluralStringResource(R.plurals.word_count, wordCount, wordCount)
+    val characterLabel = pluralStringResource(
+        R.plurals.character_count,
+        characterCount,
+        characterCount,
+    )
     val folderLabel = viewModel.folderName(folderId)?.let {
         stringResource(R.string.folder_label, it)
     } ?: stringResource(R.string.not_in_folder)
@@ -340,6 +353,7 @@ fun EditorScreen(
         }
         delay(250)
         wordCount = withContext(Dispatchers.Default) { countWords(value) }
+        characterCount = value.length
     }
 
     LaunchedEffect(revision) {
@@ -538,6 +552,7 @@ fun EditorScreen(
                 .graphicsLayer { alpha = scrimFade.value }
                 .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
                 .clickable(
+                    enabled = panelOpen,
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                 ) { panelOpen = false },
@@ -548,6 +563,8 @@ fun EditorScreen(
         NoteActionsPanel(
             progress = { panelMorph.value },
             contentFade = { contentFade.value },
+            panelAlpha = { panelAlpha.value },
+            interactive = panelOpen,
             origin = topCardBounds,
             bounds = panelBounds,
             onBounds = { if (it != panelBounds) panelBounds = it },
@@ -580,6 +597,10 @@ fun EditorScreen(
 }
 
     if (showInfo) {
+        val editedAt = viewModel.noteById(id)?.updatedAt ?: createdAt
+        val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+        val createdDate = dateFormat.format(Date(createdAt))
+        val editedDate = dateFormat.format(Date(editedAt))
         ModalBottomSheet(
             onDismissRequest = { showInfo = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -598,20 +619,39 @@ fun EditorScreen(
                     bottom = 8.dp,
                 ),
             )
-            Text(
-                text = folderLabel,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-            )
-            Text(
-                text = stringResource(R.string.editor_meta, status, wordLabel),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Column(
                 modifier = Modifier
-                    .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
-                    .navigationBarsPadding(),
-            )
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = folderLabel,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.created_label, createdDate),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(R.string.edited_label, editedDate),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(R.string.editor_meta, status, wordLabel),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = characterLabel,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 
@@ -787,6 +827,8 @@ private fun EditorPillIconButton(
 private fun NoteActionsPanel(
     progress: () -> Float,
     contentFade: () -> Float,
+    panelAlpha: () -> Float,
+    interactive: Boolean,
     origin: Rect?,
     bounds: Rect?,
     onBounds: (Rect) -> Unit,
@@ -839,9 +881,19 @@ private fun NoteActionsPanel(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .graphicsLayer {
+                        alpha = panelAlpha().coerceIn(0f, 1f)
+                    }
                     .onGloballyPositioned { onBounds(it.boundsInRoot()) }
-                    // The panel is opaque to taps: only the scrim outside it dismisses.
-                    .pointerInput(Unit) { detectTapGestures { } },
+                    // The panel is opaque to taps while open: only the scrim outside it dismisses.
+                    // Once closing starts it stops hit-testing so the header pill is reachable.
+                    .then(
+                        if (interactive) {
+                            Modifier.pointerInput(Unit) { detectTapGestures { } }
+                        } else {
+                            Modifier
+                        },
+                    ),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = notesPageColor(),
                 shadowElevation = 8.dp,
@@ -857,12 +909,14 @@ private fun NoteActionsPanel(
                             iconRes = R.drawable.ic_push_pin,
                             label = stringResource(R.string.pin),
                             onClick = onPin,
+                            enabled = interactive,
                             modifier = Modifier.weight(1f),
                         )
                         NoteActionTile(
                             iconRes = R.drawable.ic_label,
                             label = stringResource(R.string.label),
                             onClick = onLabel,
+                            enabled = interactive,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -873,18 +927,21 @@ private fun NoteActionsPanel(
                             label = stringResource(R.string.find_in_page),
                             shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
                             onClick = onFind,
+                            enabled = interactive,
                         )
                         NoteActionRow(
                             iconRes = R.drawable.ic_archive,
                             label = stringResource(R.string.archive_note),
                             shape = RoundedCornerShape(0.dp),
                             onClick = onArchive,
+                            enabled = interactive,
                         )
                         NoteActionRow(
                             iconRes = R.drawable.ic_delete,
                             label = stringResource(R.string.delete_note),
                             shape = RoundedCornerShape(0.dp),
                             onClick = onDelete,
+                            enabled = interactive,
                             destructive = true,
                         )
                         NoteActionRow(
@@ -895,6 +952,7 @@ private fun NoteActionsPanel(
                                 bottomEnd = 16.dp,
                             ),
                             onClick = onInfo,
+                            enabled = interactive,
                         )
                     }
                 }
@@ -909,10 +967,12 @@ private fun NoteActionTile(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Surface(
         onClick = onClick,
         modifier = modifier.height(96.dp),
+        enabled = enabled,
         shape = RoundedCornerShape(16.dp),
         color = notesCardColor(),
     ) {
@@ -943,10 +1003,12 @@ private fun NoteActionRow(
     label: String,
     shape: Shape,
     onClick: () -> Unit,
+    enabled: Boolean = true,
     destructive: Boolean = false,
 ) {
     Surface(
         onClick = onClick,
+        enabled = enabled,
         shape = shape,
         color = notesCardColor(),
     ) {

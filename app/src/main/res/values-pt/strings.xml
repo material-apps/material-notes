@@ -167,6 +167,10 @@
         <item quantity="one">%d palavra</item>
         <item quantity="other">%d palavras</item>
     </plurals>
+    <plurals name="character_count">
+        <item quantity="one">%d caractere</item>
+        <item quantity="other">%d caracteres</item>
+    </plurals>
     <plurals name="folder_note_count">
         <item quantity="one">%d nota</item>
         <item quantity="other">%d notas</item>

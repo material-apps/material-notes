@@ -167,6 +167,10 @@
         <item quantity="one">%d woord</item>
         <item quantity="other">%d woorden</item>
     </plurals>
+    <plurals name="character_count">
+        <item quantity="one">%d teken</item>
+        <item quantity="other">%d tekens</item>
+    </plurals>
     <plurals name="folder_note_count">
         <item quantity="one">%d notitie</item>
         <item quantity="other">%d notities</item>

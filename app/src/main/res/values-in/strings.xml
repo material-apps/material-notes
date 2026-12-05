@@ -165,6 +165,9 @@
     <plurals name="word_count">
         <item quantity="other">%d kata</item>
     </plurals>
+    <plurals name="character_count">
+        <item quantity="other">%d karakter</item>
+    </plurals>
     <plurals name="folder_note_count">
         <item quantity="other">%d catatan</item>
     </plurals>

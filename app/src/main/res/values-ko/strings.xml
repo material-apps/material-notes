@@ -164,6 +164,9 @@
     <plurals name="word_count">
         <item quantity="other">%d단어</item>
     </plurals>
+    <plurals name="character_count">
+        <item quantity="other">%d자</item>
+    </plurals>
     <plurals name="folder_note_count">
         <item quantity="other">%d개의 메모</item>
     </plurals>

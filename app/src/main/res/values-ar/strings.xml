@@ -179,6 +179,14 @@
         <item quantity="many">%d كلمة</item>
         <item quantity="other">%d كلمة</item>
     </plurals>
+    <plurals name="character_count">
+        <item quantity="zero">%d حرف</item>
+        <item quantity="one">%d حرف</item>
+        <item quantity="two">%d حرفان</item>
+        <item quantity="few">%d أحرف</item>
+        <item quantity="many">%d حرفًا</item>
+        <item quantity="other">%d حرف</item>
+    </plurals>
     <plurals name="folder_note_count">
         <item quantity="zero">%d ملاحظة</item>
         <item quantity="one">%d ملاحظة</item>
