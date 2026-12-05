@@ -3,7 +3,7 @@
     <string name="app_name">Note</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Note</string>
-    <string name="folders">Raccolte</string>
+    <string name="folders">Etichette</string>
     <string name="settings">Impostazioni</string>
     <string name="about">Informazioni</string>
     <string name="help_feedback">Assistenza e feedback</string>
@@ -22,8 +22,8 @@
     <string name="no_notes_hint">Tocca Nuova nota per iniziare a scrivere.</string>
     <string name="no_search_results_title">Nessun risultato</string>
     <string name="no_search_results_hint">Prova con un’altra ricerca.</string>
-    <string name="no_folder_notes_title">Nessuna nota in questa raccolta</string>
-    <string name="no_folder_notes_hint">Le note che aggiungi qui compaiono in questa raccolta.</string>
+    <string name="no_folder_notes_title">Nessuna nota con questa etichetta</string>
+    <string name="no_folder_notes_hint">Le note che aggiungi qui compaiono con questa etichetta.</string>
     <string name="no_additional_text">Nessun testo aggiuntivo</string>
     <string name="just_now">Adesso</string>
     <string name="edited_label">Modificata: %1$s</string>
@@ -35,9 +35,9 @@
     <string name="edit_note">Modifica nota</string>
     <string name="save">Salva</string>
     <string name="delete_note">Elimina nota</string>
-    <string name="move_to_folder">Sposta in una raccolta</string>
-    <string name="not_in_folder">Nessuna raccolta</string>
-    <string name="folder_label">Raccolta: %1$s</string>
+    <string name="move_to_folder">Sposta in un’etichetta</string>
+    <string name="not_in_folder">Nessuna etichetta</string>
+    <string name="folder_label">Etichetta: %1$s</string>
     <string name="title_hint">Titolo</string>
     <string name="body_hint">Inizia a scrivere…</string>
     <string name="empty_note">Questa nota è vuota.</string>
@@ -45,9 +45,9 @@
     <string name="unsaved">Non salvata</string>
     <string name="saved">Salvata</string>
     <string name="editor_meta">%1$s · %2$s</string>
-    <string name="remove_from_folder">Rimuovi dalla raccolta</string>
+    <string name="remove_from_folder">Rimuovi l’etichetta</string>
     <string name="note_info">Informazioni nota</string>
-    <string name="move_to_folder_empty">Ancora nessuna raccolta. Creane una in Raccolte.</string>
+    <string name="move_to_folder_empty">Ancora nessuna etichetta. Creane una in Etichette.</string>
 
     <string name="undo">Annulla</string>
     <string name="redo">Ripeti</string>
@@ -66,25 +66,25 @@
     <string name="note_deleted">Nota eliminata</string>
     <string name="undo_action">Annulla</string>
 
-    <string name="new_folder">Nuova raccolta</string>
-    <string name="create_collection">Crea nuova raccolta</string>
-    <string name="rename_folder">Rinomina raccolta</string>
-    <string name="delete_folder">Elimina raccolta</string>
-    <string name="folder_name">Nome della raccolta</string>
-    <string name="folder_name_required">Inserisci un nome per la raccolta.</string>
-    <string name="folder_name_duplicate">Esiste già una raccolta con questo nome.</string>
+    <string name="new_folder">Nuova etichetta</string>
+    <string name="create_collection">Crea nuova etichetta</string>
+    <string name="rename_folder">Rinomina etichetta</string>
+    <string name="delete_folder">Elimina etichetta</string>
+    <string name="folder_name">Nome dell’etichetta</string>
+    <string name="folder_name_required">Inserisci un nome per l’etichetta.</string>
+    <string name="folder_name_duplicate">Esiste già un’etichetta con questo nome.</string>
     <string name="create">Crea</string>
     <string name="rename">Rinomina</string>
     <string name="delete">Elimina</string>
     <string name="cancel">Annulla</string>
-    <string name="folder_delete_title">Eliminare la raccolta?</string>
-    <string name="folder_delete_message">Le note di questa raccolta vengono mantenute e spostate in Note.</string>
-    <string name="folder_created">Raccolta creata</string>
-    <string name="folder_renamed">Raccolta rinominata</string>
-    <string name="folder_deleted">Raccolta eliminata</string>
-    <string name="folders_empty_title">Ancora nessuna raccolta</string>
-    <string name="folders_empty_hint">Crea una raccolta per organizzare le tue note.</string>
-    <string name="manage_folders">Gestisci raccolte</string>
+    <string name="folder_delete_title">Eliminare l’etichetta?</string>
+    <string name="folder_delete_message">Le note con questa etichetta vengono mantenute e spostate in Note.</string>
+    <string name="folder_created">Etichetta creata</string>
+    <string name="folder_renamed">Etichetta rinominata</string>
+    <string name="folder_deleted">Etichetta eliminata</string>
+    <string name="folders_empty_title">Ancora nessuna etichetta</string>
+    <string name="folders_empty_hint">Crea un’etichetta per organizzare le tue note.</string>
+    <string name="manage_folders">Gestisci etichette</string>
 
     <string name="settings_title">Impostazioni</string>
     <string name="editor_section">Editor</string>
@@ -126,7 +126,7 @@
     <string name="language_option_system">Predefinito di sistema</string>
     <string name="data_section">Dati</string>
     <string name="export_backup">Esporta backup</string>
-    <string name="export_backup_hint">Salva un archivio ZIP di tutte le note e raccolte.</string>
+    <string name="export_backup_hint">Salva un archivio ZIP di tutte le note ed etichette.</string>
     <string name="import_backup">Importa backup</string>
     <string name="import_backup_hint">Ripristina da un backup ZIP o JSON di Material Notes.</string>
     <string name="backup_file_name">material-notes-backup.zip</string>
@@ -134,7 +134,7 @@
     <string name="export_failed">Impossibile esportare il backup.</string>
     <string name="import_failed">Impossibile leggere il backup.</string>
     <string name="import_confirm_title">Sostituire tutte le note?</string>
-    <string name="import_confirm_message">L’importazione sostituisce tutte le note e raccolte di questo dispositivo con il contenuto del backup.</string>
+    <string name="import_confirm_message">L’importazione sostituisce tutte le note ed etichette di questo dispositivo con il contenuto del backup.</string>
     <string name="import_done">Backup importato.</string>
     <string name="replace">Sostituisci</string>
     <string name="about_data_hint">Le tue note restano su questo dispositivo. I backup vengono salvati solo dove scegli tu.</string>

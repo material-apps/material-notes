@@ -3,7 +3,7 @@
     <string name="app_name">Notlar</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Notlar</string>
-    <string name="folders">Koleksiyonlar</string>
+    <string name="folders">Etiketler</string>
     <string name="settings">Ayarlar</string>
     <string name="about">Hakkında</string>
     <string name="help_feedback">Yardım ve geri bildirim</string>
@@ -22,8 +22,8 @@
     <string name="no_notes_hint">Yazmaya başlamak için Yeni not seçeneğine dokunun.</string>
     <string name="no_search_results_title">Eşleşme yok</string>
     <string name="no_search_results_hint">Farklı bir arama deneyin.</string>
-    <string name="no_folder_notes_title">Bu koleksiyonda not yok</string>
-    <string name="no_folder_notes_hint">Buraya eklediğiniz notlar bu koleksiyonda görünür.</string>
+    <string name="no_folder_notes_title">Bu etikette not yok</string>
+    <string name="no_folder_notes_hint">Buraya eklediğiniz notlar bu etiketle görünür.</string>
     <string name="no_additional_text">Ek metin yok</string>
     <string name="just_now">Az önce</string>
     <string name="edited_label">%1$s düzenlendi</string>
@@ -35,9 +35,9 @@
     <string name="edit_note">Notu düzenle</string>
     <string name="save">Kaydet</string>
     <string name="delete_note">Notu sil</string>
-    <string name="move_to_folder">Koleksiyona taşı</string>
-    <string name="not_in_folder">Koleksiyonda değil</string>
-    <string name="folder_label">Koleksiyon: %1$s</string>
+    <string name="move_to_folder">Etikete taşı</string>
+    <string name="not_in_folder">Etiket yok</string>
+    <string name="folder_label">Etiket: %1$s</string>
     <string name="title_hint">Başlık</string>
     <string name="body_hint">Yazmaya başlayın…</string>
     <string name="empty_note">Bu not boş.</string>
@@ -45,9 +45,9 @@
     <string name="unsaved">Kaydedilmedi</string>
     <string name="saved">Kaydedildi</string>
     <string name="editor_meta">%1$s · %2$s</string>
-    <string name="remove_from_folder">Koleksiyondan çıkar</string>
+    <string name="remove_from_folder">Etiketi kaldır</string>
     <string name="note_info">Not bilgisi</string>
-    <string name="move_to_folder_empty">Henüz koleksiyon yok. Koleksiyonlar bölümünden bir tane oluşturun.</string>
+    <string name="move_to_folder_empty">Henüz etiket yok. Etiketler bölümünden bir tane oluşturun.</string>
 
     <string name="undo">Geri al</string>
     <string name="redo">Yinele</string>
@@ -66,25 +66,25 @@
     <string name="note_deleted">Not silindi</string>
     <string name="undo_action">Geri al</string>
 
-    <string name="new_folder">Yeni koleksiyon</string>
-    <string name="create_collection">Yeni koleksiyon oluştur</string>
-    <string name="rename_folder">Koleksiyonu yeniden adlandır</string>
-    <string name="delete_folder">Koleksiyonu sil</string>
-    <string name="folder_name">Koleksiyon adı</string>
-    <string name="folder_name_required">Bir koleksiyon adı girin.</string>
-    <string name="folder_name_duplicate">Bu ada sahip bir koleksiyon zaten var.</string>
+    <string name="new_folder">Yeni etiket</string>
+    <string name="create_collection">Yeni etiket oluştur</string>
+    <string name="rename_folder">Etiketi yeniden adlandır</string>
+    <string name="delete_folder">Etiketi sil</string>
+    <string name="folder_name">Etiket adı</string>
+    <string name="folder_name_required">Bir etiket adı girin.</string>
+    <string name="folder_name_duplicate">Bu ada sahip bir etiket zaten var.</string>
     <string name="create">Oluştur</string>
     <string name="rename">Yeniden adlandır</string>
     <string name="delete">Sil</string>
     <string name="cancel">İptal</string>
-    <string name="folder_delete_title">Koleksiyon silinsin mi?</string>
-    <string name="folder_delete_message">Bu koleksiyondaki notlar korunur ve Notlar bölümüne taşınır.</string>
-    <string name="folder_created">Koleksiyon oluşturuldu</string>
-    <string name="folder_renamed">Koleksiyon yeniden adlandırıldı</string>
-    <string name="folder_deleted">Koleksiyon silindi</string>
-    <string name="folders_empty_title">Henüz koleksiyon yok</string>
-    <string name="folders_empty_hint">Notlarınızı düzenlemek için bir koleksiyon oluşturun.</string>
-    <string name="manage_folders">Koleksiyonları yönet</string>
+    <string name="folder_delete_title">Etiket silinsin mi?</string>
+    <string name="folder_delete_message">Bu etiketteki notlar korunur ve Notlar bölümüne taşınır.</string>
+    <string name="folder_created">Etiket oluşturuldu</string>
+    <string name="folder_renamed">Etiket yeniden adlandırıldı</string>
+    <string name="folder_deleted">Etiket silindi</string>
+    <string name="folders_empty_title">Henüz etiket yok</string>
+    <string name="folders_empty_hint">Notlarınızı düzenlemek için bir etiket oluşturun.</string>
+    <string name="manage_folders">Etiketleri yönet</string>
 
     <string name="settings_title">Ayarlar</string>
     <string name="editor_section">Düzenleyici</string>
@@ -126,7 +126,7 @@
     <string name="language_option_system">Sistem varsayılanı</string>
     <string name="data_section">Veriler</string>
     <string name="export_backup">Yedeği dışa aktar</string>
-    <string name="export_backup_hint">Tüm notların ve koleksiyonların ZIP arşivini kaydedin.</string>
+    <string name="export_backup_hint">Tüm notların ve etiketlerin ZIP arşivini kaydedin.</string>
     <string name="import_backup">Yedeği içe aktar</string>
     <string name="import_backup_hint">Material Notes ZIP veya JSON yedeğinden geri yükleyin.</string>
     <string name="backup_file_name">material-notes-backup.zip</string>
@@ -134,7 +134,7 @@
     <string name="export_failed">Yedek dışa aktarılamadı.</string>
     <string name="import_failed">Bu yedek okunamadı.</string>
     <string name="import_confirm_title">Tüm notlar değiştirilsin mi?</string>
-    <string name="import_confirm_message">İçe aktarma, bu cihazdaki tüm notları ve koleksiyonları yedeğin içeriğiyle değiştirir.</string>
+    <string name="import_confirm_message">İçe aktarma, bu cihazdaki tüm notları ve etiketleri yedeğin içeriğiyle değiştirir.</string>
     <string name="import_done">Yedek içe aktarıldı.</string>
     <string name="replace">Değiştir</string>
     <string name="about_data_hint">Notlarınız bu cihazda kalır. Yedekler yalnızca sizin kaydettiğiniz yere gider.</string>

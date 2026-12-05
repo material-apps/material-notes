@@ -3,7 +3,7 @@
     <string name="app_name">नोट्स</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">नोट्स</string>
-    <string name="folders">संग्रह</string>
+    <string name="folders">लेबल</string>
     <string name="settings">सेटिंग्स</string>
     <string name="about">परिचय</string>
     <string name="help_feedback">सहायता और प्रतिक्रिया</string>
@@ -22,8 +22,8 @@
     <string name="no_notes_hint">लिखना शुरू करने के लिए नया नोट दबाएँ।</string>
     <string name="no_search_results_title">कोई मिलान नहीं</string>
     <string name="no_search_results_hint">कोई दूसरी खोज आज़माएँ।</string>
-    <string name="no_folder_notes_title">इस संग्रह में कोई नोट नहीं</string>
-    <string name="no_folder_notes_hint">यहाँ जोड़े गए नोट्स इस संग्रह में दिखाई देंगे।</string>
+    <string name="no_folder_notes_title">इस लेबल में कोई नोट नहीं</string>
+    <string name="no_folder_notes_hint">यहाँ जोड़े गए नोट्स इस लेबल के साथ दिखाई देंगे।</string>
     <string name="no_additional_text">कोई अतिरिक्त पाठ नहीं</string>
     <string name="just_now">अभी-अभी</string>
     <string name="edited_label">संपादित: %1$s</string>
@@ -35,9 +35,9 @@
     <string name="edit_note">नोट संपादित करें</string>
     <string name="save">सहेजें</string>
     <string name="delete_note">नोट हटाएँ</string>
-    <string name="move_to_folder">संग्रह में ले जाएँ</string>
-    <string name="not_in_folder">किसी संग्रह में नहीं</string>
-    <string name="folder_label">संग्रह: %1$s</string>
+    <string name="move_to_folder">लेबल में ले जाएँ</string>
+    <string name="not_in_folder">कोई लेबल नहीं</string>
+    <string name="folder_label">लेबल: %1$s</string>
     <string name="title_hint">शीर्षक</string>
     <string name="body_hint">लिखना शुरू करें…</string>
     <string name="empty_note">यह नोट खाली है।</string>
@@ -45,9 +45,9 @@
     <string name="unsaved">सहेजा नहीं गया</string>
     <string name="saved">सहेजा गया</string>
     <string name="editor_meta">%1$s · %2$s</string>
-    <string name="remove_from_folder">संग्रह से हटाएँ</string>
+    <string name="remove_from_folder">लेबल हटाएँ</string>
     <string name="note_info">नोट जानकारी</string>
-    <string name="move_to_folder_empty">अभी कोई संग्रह नहीं। संग्रह से एक बनाएँ।</string>
+    <string name="move_to_folder_empty">अभी कोई लेबल नहीं। लेबल से एक बनाएँ।</string>
 
     <string name="undo">पूर्ववत करें</string>
     <string name="redo">फिर से करें</string>
@@ -66,25 +66,25 @@
     <string name="note_deleted">नोट हटाया गया</string>
     <string name="undo_action">पूर्ववत करें</string>
 
-    <string name="new_folder">नया संग्रह</string>
-    <string name="create_collection">नया संग्रह बनाएँ</string>
-    <string name="rename_folder">संग्रह का नाम बदलें</string>
-    <string name="delete_folder">संग्रह हटाएँ</string>
-    <string name="folder_name">संग्रह का नाम</string>
-    <string name="folder_name_required">संग्रह का नाम दर्ज करें।</string>
-    <string name="folder_name_duplicate">इस नाम का संग्रह पहले से मौजूद है।</string>
+    <string name="new_folder">नया लेबल</string>
+    <string name="create_collection">नया लेबल बनाएँ</string>
+    <string name="rename_folder">लेबल का नाम बदलें</string>
+    <string name="delete_folder">लेबल हटाएँ</string>
+    <string name="folder_name">लेबल का नाम</string>
+    <string name="folder_name_required">लेबल का नाम दर्ज करें।</string>
+    <string name="folder_name_duplicate">इस नाम का लेबल पहले से मौजूद है।</string>
     <string name="create">बनाएँ</string>
     <string name="rename">नाम बदलें</string>
     <string name="delete">हटाएँ</string>
     <string name="cancel">रद्द करें</string>
-    <string name="folder_delete_title">संग्रह हटाएँ?</string>
-    <string name="folder_delete_message">इस संग्रह के नोट्स सुरक्षित रहेंगे और नोट्स में ले जाए जाएँगे।</string>
-    <string name="folder_created">संग्रह बनाया गया</string>
-    <string name="folder_renamed">संग्रह का नाम बदला गया</string>
-    <string name="folder_deleted">संग्रह हटाया गया</string>
-    <string name="folders_empty_title">अभी कोई संग्रह नहीं</string>
-    <string name="folders_empty_hint">अपने नोट्स व्यवस्थित करने के लिए एक संग्रह बनाएँ।</string>
-    <string name="manage_folders">संग्रह प्रबंधित करें</string>
+    <string name="folder_delete_title">लेबल हटाएँ?</string>
+    <string name="folder_delete_message">इस लेबल वाले नोट्स सुरक्षित रहेंगे और नोट्स में ले जाए जाएँगे।</string>
+    <string name="folder_created">लेबल बनाया गया</string>
+    <string name="folder_renamed">लेबल का नाम बदला गया</string>
+    <string name="folder_deleted">लेबल हटाया गया</string>
+    <string name="folders_empty_title">अभी कोई लेबल नहीं</string>
+    <string name="folders_empty_hint">अपने नोट्स व्यवस्थित करने के लिए एक लेबल बनाएँ।</string>
+    <string name="manage_folders">लेबल प्रबंधित करें</string>
 
     <string name="settings_title">सेटिंग्स</string>
     <string name="editor_section">एडिटर</string>
@@ -126,7 +126,7 @@
     <string name="language_option_system">सिस्टम डिफ़ॉल्ट</string>
     <string name="data_section">डेटा</string>
     <string name="export_backup">बैकअप निर्यात करें</string>
-    <string name="export_backup_hint">सभी नोट्स और संग्रहों का ZIP संग्रह सहेजें।</string>
+    <string name="export_backup_hint">सभी नोट्स और लेबल का ZIP आर्काइव सहेजें।</string>
     <string name="import_backup">बैकअप आयात करें</string>
     <string name="import_backup_hint">Material Notes के ZIP या JSON बैकअप से पुनर्स्थापित करें।</string>
     <string name="backup_file_name">material-notes-backup.zip</string>
@@ -134,7 +134,7 @@
     <string name="export_failed">बैकअप निर्यात नहीं हो सका।</string>
     <string name="import_failed">वह बैकअप पढ़ा नहीं जा सका।</string>
     <string name="import_confirm_title">सभी नोट्स बदलें?</string>
-    <string name="import_confirm_message">आयात करने पर इस डिवाइस के सभी नोट्स और संग्रह बैकअप की सामग्री से बदल दिए जाएँगे।</string>
+    <string name="import_confirm_message">आयात करने पर इस डिवाइस के सभी नोट्स और लेबल बैकअप की सामग्री से बदल दिए जाएँगे।</string>
     <string name="import_done">बैकअप आयात हो गया।</string>
     <string name="replace">बदलें</string>
     <string name="about_data_hint">आपके नोट्स इसी डिवाइस पर रहते हैं। बैकअप केवल वहीं जाते हैं जहाँ आप उन्हें सहेजते हैं।</string>

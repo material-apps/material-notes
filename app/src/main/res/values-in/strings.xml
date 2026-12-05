@@ -4,7 +4,7 @@
     <string name="app_name">Catatan</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Catatan</string>
-    <string name="folders">Koleksi</string>
+    <string name="folders">Label</string>
     <string name="settings">Setelan</string>
     <string name="about">Tentang</string>
     <string name="help_feedback">Bantuan &amp; masukan</string>
@@ -23,8 +23,8 @@
     <string name="no_notes_hint">Ketuk Catatan baru untuk mulai menulis.</string>
     <string name="no_search_results_title">Tidak ada kecocokan</string>
     <string name="no_search_results_hint">Coba pencarian lain.</string>
-    <string name="no_folder_notes_title">Tidak ada catatan di koleksi ini</string>
-    <string name="no_folder_notes_hint">Catatan yang Anda tambahkan di sini akan muncul di koleksi ini.</string>
+    <string name="no_folder_notes_title">Tidak ada catatan dengan label ini</string>
+    <string name="no_folder_notes_hint">Catatan yang Anda tambahkan di sini akan muncul dengan label ini.</string>
     <string name="no_additional_text">Tidak ada teks tambahan</string>
     <string name="just_now">Baru saja</string>
     <string name="edited_label">Diedit %1$s</string>
@@ -36,9 +36,9 @@
     <string name="edit_note">Edit catatan</string>
     <string name="save">Simpan</string>
     <string name="delete_note">Hapus catatan</string>
-    <string name="move_to_folder">Pindahkan ke koleksi</string>
-    <string name="not_in_folder">Tidak ada di koleksi</string>
-    <string name="folder_label">Koleksi: %1$s</string>
+    <string name="move_to_folder">Pindahkan ke label</string>
+    <string name="not_in_folder">Tanpa label</string>
+    <string name="folder_label">Label: %1$s</string>
     <string name="title_hint">Judul</string>
     <string name="body_hint">Mulai menulis…</string>
     <string name="empty_note">Catatan ini kosong.</string>
@@ -46,9 +46,9 @@
     <string name="unsaved">Belum disimpan</string>
     <string name="saved">Disimpan</string>
     <string name="editor_meta">%1$s · %2$s</string>
-    <string name="remove_from_folder">Hapus dari koleksi</string>
+    <string name="remove_from_folder">Hapus label</string>
     <string name="note_info">Info catatan</string>
-    <string name="move_to_folder_empty">Belum ada koleksi. Buat satu dari Koleksi.</string>
+    <string name="move_to_folder_empty">Belum ada label. Buat satu dari Label.</string>
 
     <string name="undo">Urungkan</string>
     <string name="redo">Ulangi</string>
@@ -67,25 +67,25 @@
     <string name="note_deleted">Catatan dihapus</string>
     <string name="undo_action">Urungkan</string>
 
-    <string name="new_folder">Koleksi baru</string>
-    <string name="create_collection">Buat koleksi baru</string>
-    <string name="rename_folder">Ganti nama koleksi</string>
-    <string name="delete_folder">Hapus koleksi</string>
-    <string name="folder_name">Nama koleksi</string>
-    <string name="folder_name_required">Masukkan nama koleksi.</string>
-    <string name="folder_name_duplicate">Koleksi dengan nama ini sudah ada.</string>
+    <string name="new_folder">Label baru</string>
+    <string name="create_collection">Buat label baru</string>
+    <string name="rename_folder">Ganti nama label</string>
+    <string name="delete_folder">Hapus label</string>
+    <string name="folder_name">Nama label</string>
+    <string name="folder_name_required">Masukkan nama label.</string>
+    <string name="folder_name_duplicate">Label dengan nama ini sudah ada.</string>
     <string name="create">Buat</string>
     <string name="rename">Ganti nama</string>
     <string name="delete">Hapus</string>
     <string name="cancel">Batal</string>
-    <string name="folder_delete_title">Hapus koleksi?</string>
-    <string name="folder_delete_message">Catatan di koleksi ini tetap disimpan dan dipindahkan ke Catatan.</string>
-    <string name="folder_created">Koleksi dibuat</string>
-    <string name="folder_renamed">Nama koleksi diubah</string>
-    <string name="folder_deleted">Koleksi dihapus</string>
-    <string name="folders_empty_title">Belum ada koleksi</string>
-    <string name="folders_empty_hint">Buat koleksi untuk mengatur catatan Anda.</string>
-    <string name="manage_folders">Kelola koleksi</string>
+    <string name="folder_delete_title">Hapus label?</string>
+    <string name="folder_delete_message">Catatan dengan label ini tetap disimpan dan dipindahkan ke Catatan.</string>
+    <string name="folder_created">Label dibuat</string>
+    <string name="folder_renamed">Nama label diubah</string>
+    <string name="folder_deleted">Label dihapus</string>
+    <string name="folders_empty_title">Belum ada label</string>
+    <string name="folders_empty_hint">Buat label untuk mengatur catatan Anda.</string>
+    <string name="manage_folders">Kelola label</string>
 
     <string name="settings_title">Setelan</string>
     <string name="editor_section">Editor</string>
@@ -127,7 +127,7 @@
     <string name="language_option_system">Bawaan sistem</string>
     <string name="data_section">Data</string>
     <string name="export_backup">Ekspor cadangan</string>
-    <string name="export_backup_hint">Simpan arsip ZIP semua catatan dan koleksi.</string>
+    <string name="export_backup_hint">Simpan arsip ZIP semua catatan dan label.</string>
     <string name="import_backup">Impor cadangan</string>
     <string name="import_backup_hint">Pulihkan dari cadangan ZIP atau JSON Material Notes.</string>
     <string name="backup_file_name">material-notes-backup.zip</string>
@@ -135,7 +135,7 @@
     <string name="export_failed">Tidak dapat mengekspor cadangan.</string>
     <string name="import_failed">Tidak dapat membaca cadangan itu.</string>
     <string name="import_confirm_title">Ganti semua catatan?</string>
-    <string name="import_confirm_message">Mengimpor akan mengganti setiap catatan dan koleksi di perangkat ini dengan isi cadangan.</string>
+    <string name="import_confirm_message">Mengimpor akan mengganti setiap catatan dan label di perangkat ini dengan isi cadangan.</string>
     <string name="import_done">Cadangan diimpor.</string>
     <string name="replace">Ganti</string>
     <string name="about_data_hint">Catatan Anda tetap di perangkat ini. Cadangan hanya disimpan di tempat yang Anda pilih.</string>

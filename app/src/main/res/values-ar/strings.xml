@@ -3,7 +3,7 @@
     <string name="app_name">ملاحظات</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">ملاحظات</string>
-    <string name="folders">المجموعات</string>
+    <string name="folders">التسميات</string>
     <string name="settings">الإعدادات</string>
     <string name="about">حول</string>
     <string name="help_feedback">المساعدة والتعليقات</string>
@@ -22,8 +22,8 @@
     <string name="no_notes_hint">اضغط على ملاحظة جديدة لبدء الكتابة.</string>
     <string name="no_search_results_title">لا توجد نتائج مطابقة</string>
     <string name="no_search_results_hint">جرّب بحثًا آخر.</string>
-    <string name="no_folder_notes_title">لا توجد ملاحظات في هذه المجموعة</string>
-    <string name="no_folder_notes_hint">تظهر الملاحظات التي تضيفها هنا في هذه المجموعة.</string>
+    <string name="no_folder_notes_title">لا توجد ملاحظات بهذه التسمية</string>
+    <string name="no_folder_notes_hint">تظهر الملاحظات التي تضيفها هنا بهذه التسمية.</string>
     <string name="no_additional_text">لا يوجد نص إضافي</string>
     <string name="just_now">الآن</string>
     <string name="edited_label">عُدّلت: %1$s</string>
@@ -35,9 +35,9 @@
     <string name="edit_note">تعديل الملاحظة</string>
     <string name="save">حفظ</string>
     <string name="delete_note">حذف الملاحظة</string>
-    <string name="move_to_folder">نقل إلى مجموعة</string>
-    <string name="not_in_folder">ليس في مجموعة</string>
-    <string name="folder_label">المجموعة: %1$s</string>
+    <string name="move_to_folder">نقل إلى تسمية</string>
+    <string name="not_in_folder">بدون تسمية</string>
+    <string name="folder_label">التسمية: %1$s</string>
     <string name="title_hint">العنوان</string>
     <string name="body_hint">ابدأ الكتابة…</string>
     <string name="empty_note">هذه الملاحظة فارغة.</string>
@@ -45,9 +45,9 @@
     <string name="unsaved">غير محفوظة</string>
     <string name="saved">محفوظة</string>
     <string name="editor_meta">%1$s · %2$s</string>
-    <string name="remove_from_folder">إزالة من المجموعة</string>
+    <string name="remove_from_folder">إزالة التسمية</string>
     <string name="note_info">معلومات الملاحظة</string>
-    <string name="move_to_folder_empty">لا توجد مجموعات بعد. أنشئ واحدة من المجموعات.</string>
+    <string name="move_to_folder_empty">لا توجد تسميات بعد. أنشئ واحدة من التسميات.</string>
 
     <string name="undo">تراجع</string>
     <string name="redo">إعادة</string>
@@ -66,25 +66,25 @@
     <string name="note_deleted">حُذفت الملاحظة</string>
     <string name="undo_action">تراجع</string>
 
-    <string name="new_folder">مجموعة جديدة</string>
-    <string name="create_collection">إنشاء مجموعة جديدة</string>
-    <string name="rename_folder">إعادة تسمية المجموعة</string>
-    <string name="delete_folder">حذف المجموعة</string>
-    <string name="folder_name">اسم المجموعة</string>
-    <string name="folder_name_required">أدخل اسمًا للمجموعة.</string>
-    <string name="folder_name_duplicate">توجد مجموعة بهذا الاسم بالفعل.</string>
+    <string name="new_folder">تسمية جديدة</string>
+    <string name="create_collection">إنشاء تسمية جديدة</string>
+    <string name="rename_folder">تغيير اسم التسمية</string>
+    <string name="delete_folder">حذف التسمية</string>
+    <string name="folder_name">اسم التسمية</string>
+    <string name="folder_name_required">أدخل اسمًا للتسمية.</string>
+    <string name="folder_name_duplicate">توجد تسمية بهذا الاسم بالفعل.</string>
     <string name="create">إنشاء</string>
     <string name="rename">إعادة تسمية</string>
     <string name="delete">حذف</string>
     <string name="cancel">إلغاء</string>
-    <string name="folder_delete_title">حذف المجموعة؟</string>
-    <string name="folder_delete_message">تُحفظ ملاحظات هذه المجموعة وتُنقل إلى ملاحظات.</string>
-    <string name="folder_created">أُنشئت المجموعة</string>
-    <string name="folder_renamed">أُعيدت تسمية المجموعة</string>
-    <string name="folder_deleted">حُذفت المجموعة</string>
-    <string name="folders_empty_title">لا توجد مجموعات بعد</string>
-    <string name="folders_empty_hint">أنشئ مجموعة لتنظيم ملاحظاتك.</string>
-    <string name="manage_folders">إدارة المجموعات</string>
+    <string name="folder_delete_title">حذف التسمية؟</string>
+    <string name="folder_delete_message">تُحفظ ملاحظات هذه التسمية وتُنقل إلى ملاحظات.</string>
+    <string name="folder_created">أُنشئت التسمية</string>
+    <string name="folder_renamed">غُيّر اسم التسمية</string>
+    <string name="folder_deleted">حُذفت التسمية</string>
+    <string name="folders_empty_title">لا توجد تسميات بعد</string>
+    <string name="folders_empty_hint">أنشئ تسمية لتنظيم ملاحظاتك.</string>
+    <string name="manage_folders">إدارة التسميات</string>
 
     <string name="settings_title">الإعدادات</string>
     <string name="editor_section">المحرر</string>
@@ -126,7 +126,7 @@
     <string name="language_option_system">افتراضي النظام</string>
     <string name="data_section">البيانات</string>
     <string name="export_backup">تصدير نسخة احتياطية</string>
-    <string name="export_backup_hint">احفظ أرشيف ZIP لكل الملاحظات والمجموعات.</string>
+    <string name="export_backup_hint">احفظ أرشيف ZIP لكل الملاحظات والتسميات.</string>
     <string name="import_backup">استيراد نسخة احتياطية</string>
     <string name="import_backup_hint">استعد من نسخة احتياطية ZIP أو JSON من Material Notes.</string>
     <string name="backup_file_name">material-notes-backup.zip</string>
@@ -134,7 +134,7 @@
     <string name="export_failed">تعذّر تصدير النسخة الاحتياطية.</string>
     <string name="import_failed">تعذّرت قراءة تلك النسخة الاحتياطية.</string>
     <string name="import_confirm_title">استبدال كل الملاحظات؟</string>
-    <string name="import_confirm_message">يؤدي الاستيراد إلى استبدال كل الملاحظات والمجموعات على هذا الجهاز بمحتوى النسخة الاحتياطية.</string>
+    <string name="import_confirm_message">يؤدي الاستيراد إلى استبدال كل الملاحظات والتسميات على هذا الجهاز بمحتوى النسخة الاحتياطية.</string>
     <string name="import_done">تم استيراد النسخة الاحتياطية.</string>
     <string name="replace">استبدال</string>
     <string name="about_data_hint">تبقى ملاحظاتك على هذا الجهاز. لا تُحفظ النسخ الاحتياطية إلا حيث تحفظها.</string>

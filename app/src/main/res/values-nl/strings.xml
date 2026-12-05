@@ -3,7 +3,7 @@
     <string name="app_name">Notities</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Notities</string>
-    <string name="folders">Collecties</string>
+    <string name="folders">Labels</string>
     <string name="settings">Instellingen</string>
     <string name="about">Over</string>
     <string name="help_feedback">Help en feedback</string>
@@ -22,8 +22,8 @@
     <string name="no_notes_hint">Tik op Nieuwe notitie om te beginnen met schrijven.</string>
     <string name="no_search_results_title">Geen resultaten</string>
     <string name="no_search_results_hint">Probeer een andere zoekopdracht.</string>
-    <string name="no_folder_notes_title">Geen notities in deze collectie</string>
-    <string name="no_folder_notes_hint">Notities die je hier toevoegt, verschijnen in deze collectie.</string>
+    <string name="no_folder_notes_title">Geen notities met dit label</string>
+    <string name="no_folder_notes_hint">Notities die je hier toevoegt, verschijnen met dit label.</string>
     <string name="no_additional_text">Geen extra tekst</string>
     <string name="just_now">Zojuist</string>
     <string name="edited_label">Bewerkt %1$s</string>
@@ -35,9 +35,9 @@
     <string name="edit_note">Notitie bewerken</string>
     <string name="save">Opslaan</string>
     <string name="delete_note">Notitie verwijderen</string>
-    <string name="move_to_folder">Naar collectie verplaatsen</string>
-    <string name="not_in_folder">Niet in een collectie</string>
-    <string name="folder_label">Collectie: %1$s</string>
+    <string name="move_to_folder">Naar label verplaatsen</string>
+    <string name="not_in_folder">Geen label</string>
+    <string name="folder_label">Label: %1$s</string>
     <string name="title_hint">Titel</string>
     <string name="body_hint">Begin met schrijven…</string>
     <string name="empty_note">Deze notitie is leeg.</string>
@@ -45,9 +45,9 @@
     <string name="unsaved">Niet opgeslagen</string>
     <string name="saved">Opgeslagen</string>
     <string name="editor_meta">%1$s · %2$s</string>
-    <string name="remove_from_folder">Uit collectie verwijderen</string>
+    <string name="remove_from_folder">Label verwijderen</string>
     <string name="note_info">Notitie-info</string>
-    <string name="move_to_folder_empty">Nog geen collecties. Maak er een aan via Collecties.</string>
+    <string name="move_to_folder_empty">Nog geen labels. Maak er een aan via Labels.</string>
 
     <string name="undo">Ongedaan maken</string>
     <string name="redo">Opnieuw</string>
@@ -66,25 +66,25 @@
     <string name="note_deleted">Notitie verwijderd</string>
     <string name="undo_action">Ongedaan maken</string>
 
-    <string name="new_folder">Nieuwe collectie</string>
-    <string name="create_collection">Nieuwe collectie maken</string>
-    <string name="rename_folder">Collectie hernoemen</string>
-    <string name="delete_folder">Collectie verwijderen</string>
-    <string name="folder_name">Naam van collectie</string>
-    <string name="folder_name_required">Voer een naam voor de collectie in.</string>
-    <string name="folder_name_duplicate">Er bestaat al een collectie met deze naam.</string>
+    <string name="new_folder">Nieuw label</string>
+    <string name="create_collection">Nieuw label maken</string>
+    <string name="rename_folder">Label hernoemen</string>
+    <string name="delete_folder">Label verwijderen</string>
+    <string name="folder_name">Naam van label</string>
+    <string name="folder_name_required">Voer een naam voor het label in.</string>
+    <string name="folder_name_duplicate">Er bestaat al een label met deze naam.</string>
     <string name="create">Maken</string>
     <string name="rename">Hernoemen</string>
     <string name="delete">Verwijderen</string>
     <string name="cancel">Annuleren</string>
-    <string name="folder_delete_title">Collectie verwijderen?</string>
-    <string name="folder_delete_message">Notities in deze collectie blijven bewaard en worden naar Notities verplaatst.</string>
-    <string name="folder_created">Collectie gemaakt</string>
-    <string name="folder_renamed">Collectie hernoemd</string>
-    <string name="folder_deleted">Collectie verwijderd</string>
-    <string name="folders_empty_title">Nog geen collecties</string>
-    <string name="folders_empty_hint">Maak een collectie om je notities te organiseren.</string>
-    <string name="manage_folders">Collecties beheren</string>
+    <string name="folder_delete_title">Label verwijderen?</string>
+    <string name="folder_delete_message">Notities met dit label blijven bewaard en worden naar Notities verplaatst.</string>
+    <string name="folder_created">Label gemaakt</string>
+    <string name="folder_renamed">Label hernoemd</string>
+    <string name="folder_deleted">Label verwijderd</string>
+    <string name="folders_empty_title">Nog geen labels</string>
+    <string name="folders_empty_hint">Maak een label om je notities te organiseren.</string>
+    <string name="manage_folders">Labels beheren</string>
 
     <string name="settings_title">Instellingen</string>
     <string name="editor_section">Editor</string>
@@ -126,7 +126,7 @@
     <string name="language_option_system">Systeemstandaard</string>
     <string name="data_section">Gegevens</string>
     <string name="export_backup">Back-up exporteren</string>
-    <string name="export_backup_hint">Sla een ZIP-archief op met alle notities en collecties.</string>
+    <string name="export_backup_hint">Sla een ZIP-archief op met alle notities en labels.</string>
     <string name="import_backup">Back-up importeren</string>
     <string name="import_backup_hint">Herstel een Material Notes ZIP- of JSON-back-up.</string>
     <string name="backup_file_name">material-notes-backup.zip</string>
@@ -134,7 +134,7 @@
     <string name="export_failed">Kan de back-up niet exporteren.</string>
     <string name="import_failed">Kan die back-up niet lezen.</string>
     <string name="import_confirm_title">Alle notities vervangen?</string>
-    <string name="import_confirm_message">Bij importeren worden alle notities en collecties op dit apparaat vervangen door de inhoud van de back-up.</string>
+    <string name="import_confirm_message">Bij importeren worden alle notities en labels op dit apparaat vervangen door de inhoud van de back-up.</string>
     <string name="import_done">Back-up geïmporteerd.</string>
     <string name="replace">Vervangen</string>
     <string name="about_data_hint">Je notities blijven op dit apparaat. Back-ups gaan alleen naar de plek waar je ze opslaat.</string>

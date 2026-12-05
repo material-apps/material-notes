@@ -3,7 +3,7 @@
     <string name="app_name">笔记</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">笔记</string>
-    <string name="folders">收藏</string>
+    <string name="folders">标签</string>
     <string name="settings">设置</string>
     <string name="about">关于</string>
     <string name="help_feedback">帮助与反馈</string>
@@ -22,8 +22,8 @@
     <string name="no_notes_hint">点按“新建笔记”开始书写。</string>
     <string name="no_search_results_title">无匹配结果</string>
     <string name="no_search_results_hint">试试其他搜索词。</string>
-    <string name="no_folder_notes_title">此收藏中暂无笔记</string>
-    <string name="no_folder_notes_hint">在此添加的笔记会显示在这个收藏中。</string>
+    <string name="no_folder_notes_title">此标签中暂无笔记</string>
+    <string name="no_folder_notes_hint">在此添加的笔记会显示在这个标签中。</string>
     <string name="no_additional_text">没有其他文字</string>
     <string name="just_now">刚刚</string>
     <string name="edited_label">编辑于 %1$s</string>
@@ -35,9 +35,9 @@
     <string name="edit_note">编辑笔记</string>
     <string name="save">保存</string>
     <string name="delete_note">删除笔记</string>
-    <string name="move_to_folder">移至收藏</string>
-    <string name="not_in_folder">不在任何收藏中</string>
-    <string name="folder_label">收藏：%1$s</string>
+    <string name="move_to_folder">移至标签</string>
+    <string name="not_in_folder">无标签</string>
+    <string name="folder_label">标签：%1$s</string>
     <string name="title_hint">标题</string>
     <string name="body_hint">开始书写…</string>
     <string name="empty_note">这条笔记是空的。</string>
@@ -45,9 +45,9 @@
     <string name="unsaved">未保存</string>
     <string name="saved">已保存</string>
     <string name="editor_meta">%1$s · %2$s</string>
-    <string name="remove_from_folder">从收藏中移除</string>
+    <string name="remove_from_folder">移除标签</string>
     <string name="note_info">笔记信息</string>
-    <string name="move_to_folder_empty">还没有收藏。请在“收藏”中创建一个。</string>
+    <string name="move_to_folder_empty">还没有标签。请在“标签”中创建一个。</string>
 
     <string name="undo">撤销</string>
     <string name="redo">重做</string>
@@ -66,25 +66,25 @@
     <string name="note_deleted">笔记已删除</string>
     <string name="undo_action">撤销</string>
 
-    <string name="new_folder">新建收藏</string>
-    <string name="create_collection">新建收藏</string>
-    <string name="rename_folder">重命名收藏</string>
-    <string name="delete_folder">删除收藏</string>
-    <string name="folder_name">收藏名称</string>
-    <string name="folder_name_required">请输入收藏名称。</string>
-    <string name="folder_name_duplicate">已存在同名收藏。</string>
+    <string name="new_folder">新建标签</string>
+    <string name="create_collection">新建标签</string>
+    <string name="rename_folder">重命名标签</string>
+    <string name="delete_folder">删除标签</string>
+    <string name="folder_name">标签名称</string>
+    <string name="folder_name_required">请输入标签名称。</string>
+    <string name="folder_name_duplicate">已存在同名标签。</string>
     <string name="create">创建</string>
     <string name="rename">重命名</string>
     <string name="delete">删除</string>
     <string name="cancel">取消</string>
-    <string name="folder_delete_title">删除收藏？</string>
-    <string name="folder_delete_message">此收藏中的笔记会保留并移至“笔记”。</string>
-    <string name="folder_created">收藏已创建</string>
-    <string name="folder_renamed">收藏已重命名</string>
-    <string name="folder_deleted">收藏已删除</string>
-    <string name="folders_empty_title">还没有收藏</string>
-    <string name="folders_empty_hint">创建收藏以整理你的笔记。</string>
-    <string name="manage_folders">管理收藏</string>
+    <string name="folder_delete_title">删除标签？</string>
+    <string name="folder_delete_message">此标签中的笔记会保留并移至“笔记”。</string>
+    <string name="folder_created">标签已创建</string>
+    <string name="folder_renamed">标签已重命名</string>
+    <string name="folder_deleted">标签已删除</string>
+    <string name="folders_empty_title">还没有标签</string>
+    <string name="folders_empty_hint">创建标签以整理你的笔记。</string>
+    <string name="manage_folders">管理标签</string>
 
     <string name="settings_title">设置</string>
     <string name="editor_section">编辑器</string>
@@ -126,7 +126,7 @@
     <string name="language_option_system">系统默认</string>
     <string name="data_section">数据</string>
     <string name="export_backup">导出备份</string>
-    <string name="export_backup_hint">将所有笔记和收藏保存为 ZIP 压缩包。</string>
+    <string name="export_backup_hint">将所有笔记和标签保存为 ZIP 压缩包。</string>
     <string name="import_backup">导入备份</string>
     <string name="import_backup_hint">从 Material Notes 的 ZIP 或 JSON 备份恢复。</string>
     <string name="backup_file_name">material-notes-backup.zip</string>
@@ -134,7 +134,7 @@
     <string name="export_failed">无法导出备份。</string>
     <string name="import_failed">无法读取该备份。</string>
     <string name="import_confirm_title">替换所有笔记？</string>
-    <string name="import_confirm_message">导入会使用备份内容替换此设备上的所有笔记和收藏。</string>
+    <string name="import_confirm_message">导入会使用备份内容替换此设备上的所有笔记和标签。</string>
     <string name="import_done">备份已导入。</string>
     <string name="replace">替换</string>
     <string name="about_data_hint">你的笔记只保留在此设备上。备份只会保存到你选择的位置。</string>
