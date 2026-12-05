@@ -1,8 +1,184 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  TODO(values-ar): translate Material Notes into Arabic.
-  Empty on purpose: until real translations land, Android falls back to
-  values/strings.xml (English). Move keys here as they are translated; do not paste
-  English back in as if it were a translation.
--->
-<resources />
+<resources>
+    <string name="app_name">ملاحظات</string>
+    <string name="drawer_title">Material Notes</string>
+    <string name="all_notes">ملاحظات</string>
+    <string name="folders">المجموعات</string>
+    <string name="settings">الإعدادات</string>
+    <string name="about">حول</string>
+    <string name="help_feedback">المساعدة والتعليقات</string>
+    <string name="edit">تعديل</string>
+
+    <string name="new_note">ملاحظة جديدة</string>
+    <string name="open_menu">فتح القائمة</string>
+    <string name="search_notes">البحث في الملاحظات</string>
+    <string name="clear_search">مسح البحث</string>
+    <string name="close_search">إغلاق البحث</string>
+    <string name="view_show_single_column">إظهار عمود واحد</string>
+    <string name="view_show_two_columns">إظهار عمودين</string>
+
+    <string name="untitled">بلا عنوان</string>
+    <string name="no_notes_title">لا توجد ملاحظات بعد</string>
+    <string name="no_notes_hint">اضغط على ملاحظة جديدة لبدء الكتابة.</string>
+    <string name="no_search_results_title">لا توجد نتائج مطابقة</string>
+    <string name="no_search_results_hint">جرّب بحثًا آخر.</string>
+    <string name="no_folder_notes_title">لا توجد ملاحظات في هذه المجموعة</string>
+    <string name="no_folder_notes_hint">تظهر الملاحظات التي تضيفها هنا في هذه المجموعة.</string>
+    <string name="no_additional_text">لا يوجد نص إضافي</string>
+    <string name="just_now">الآن</string>
+    <string name="edited_label">عُدّلت: %1$s</string>
+    <string name="created_label">أُنشئت: %1$s</string>
+    <string name="in_folder">في %1$s</string>
+
+    <string name="editor_title">ملاحظة</string>
+    <string name="back">رجوع</string>
+    <string name="edit_note">تعديل الملاحظة</string>
+    <string name="save">حفظ</string>
+    <string name="delete_note">حذف الملاحظة</string>
+    <string name="move_to_folder">نقل إلى مجموعة</string>
+    <string name="not_in_folder">ليس في مجموعة</string>
+    <string name="folder_label">المجموعة: %1$s</string>
+    <string name="title_hint">العنوان</string>
+    <string name="body_hint">ابدأ الكتابة…</string>
+    <string name="empty_note">هذه الملاحظة فارغة.</string>
+    <string name="draft">مسودة</string>
+    <string name="unsaved">غير محفوظة</string>
+    <string name="saved">محفوظة</string>
+    <string name="editor_meta">%1$s · %2$s</string>
+    <string name="remove_from_folder">إزالة من المجموعة</string>
+    <string name="move_to_folder_empty">لا توجد مجموعات بعد. أنشئ واحدة من المجموعات.</string>
+
+    <string name="undo">تراجع</string>
+    <string name="redo">إعادة</string>
+    <string name="bold">عريض</string>
+    <string name="italic">مائل</string>
+    <string name="strikethrough">يتوسطه خط</string>
+    <string name="heading_1">عنوان 1</string>
+    <string name="heading_2">عنوان 2</string>
+    <string name="bullet_list">قائمة نقطية</string>
+    <string name="numbered_list">قائمة مرقمة</string>
+    <string name="checklist">قائمة مهام</string>
+    <string name="quote">اقتباس</string>
+    <string name="hide_keyboard">إخفاء لوحة المفاتيح</string>
+    <string name="note_deleted">حُذفت الملاحظة</string>
+    <string name="undo_action">تراجع</string>
+
+    <string name="new_folder">مجموعة جديدة</string>
+    <string name="create_collection">إنشاء مجموعة جديدة</string>
+    <string name="rename_folder">إعادة تسمية المجموعة</string>
+    <string name="delete_folder">حذف المجموعة</string>
+    <string name="folder_name">اسم المجموعة</string>
+    <string name="folder_name_required">أدخل اسمًا للمجموعة.</string>
+    <string name="folder_name_duplicate">توجد مجموعة بهذا الاسم بالفعل.</string>
+    <string name="create">إنشاء</string>
+    <string name="rename">إعادة تسمية</string>
+    <string name="delete">حذف</string>
+    <string name="cancel">إلغاء</string>
+    <string name="folder_delete_title">حذف المجموعة؟</string>
+    <string name="folder_delete_message">تُحفظ ملاحظات هذه المجموعة وتُنقل إلى ملاحظات.</string>
+    <string name="folder_created">أُنشئت المجموعة</string>
+    <string name="folder_renamed">أُعيدت تسمية المجموعة</string>
+    <string name="folder_deleted">حُذفت المجموعة</string>
+    <string name="folders_empty_title">لا توجد مجموعات بعد</string>
+    <string name="folders_empty_hint">أنشئ مجموعة لتنظيم ملاحظاتك.</string>
+    <string name="manage_folders">إدارة المجموعات</string>
+
+    <string name="settings_title">الإعدادات</string>
+    <string name="editor_section">المحرر</string>
+    <string name="text_size">حجم النص</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="sort_notes">ترتيب الملاحظات</string>
+    <string name="sort_by">الترتيب حسب</string>
+    <string name="sort_custom_default">مخصص (افتراضي)</string>
+    <string name="sort_created">تاريخ الإنشاء</string>
+    <string name="sort_modified">تاريخ التعديل</string>
+    <string name="appearance_section">المظهر العام</string>
+    <string name="theme">المظهر</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="dynamic_color_title">Material You</string>
+    <string name="dynamic_color_subtitle">استخدم ألوانًا تكيفية من خلفية الشاشة (Android 12+).</string>
+    <string name="theme_color_title">لون المظهر</string>
+    <string name="theme_color_subtitle">يُستخدم عندما يكون Material You مغلقًا.</string>
+    <string name="theme_color_disabled">أوقف Material You لاختيار لون.</string>
+    <string name="color_yellow">أصفر</string>
+    <string name="color_purple">بنفسجي</string>
+    <string name="color_blue">أزرق</string>
+    <string name="color_cyan">سماوي</string>
+    <string name="color_teal">أخضر مزرق</string>
+    <string name="color_green">أخضر</string>
+    <string name="color_lime">ليموني</string>
+    <string name="color_amber">كهرماني</string>
+    <string name="color_orange">برتقالي</string>
+    <string name="color_red">أحمر</string>
+    <string name="color_pink">وردي</string>
+    <string name="color_monochrome">أحادي اللون</string>
+    <string name="language_section">اللغة</string>
+    <string name="app_language">لغة التطبيق</string>
+    <string name="language_title">اللغة</string>
+    <string name="language_hint">اختر اللغة المستخدمة في هذا التطبيق.</string>
+    <string name="data_section">البيانات</string>
+    <string name="export_backup">تصدير نسخة احتياطية</string>
+    <string name="export_backup_hint">احفظ أرشيف ZIP لكل الملاحظات والمجموعات.</string>
+    <string name="import_backup">استيراد نسخة احتياطية</string>
+    <string name="import_backup_hint">استعد من نسخة احتياطية ZIP أو JSON من Material Notes.</string>
+    <string name="backup_file_name">material-notes-backup.zip</string>
+    <string name="export_done">تم تصدير النسخة الاحتياطية.</string>
+    <string name="export_failed">تعذّر تصدير النسخة الاحتياطية.</string>
+    <string name="import_failed">تعذّرت قراءة تلك النسخة الاحتياطية.</string>
+    <string name="import_confirm_title">استبدال كل الملاحظات؟</string>
+    <string name="import_confirm_message">يؤدي الاستيراد إلى استبدال كل الملاحظات والمجموعات على هذا الجهاز بمحتوى النسخة الاحتياطية.</string>
+    <string name="import_done">تم استيراد النسخة الاحتياطية.</string>
+    <string name="replace">استبدال</string>
+    <string name="about_data_hint">تبقى ملاحظاتك على هذا الجهاز. لا تُحفظ النسخ الاحتياطية إلا حيث تحفظها.</string>
+
+    <string name="about_title">حول</string>
+    <string name="about_tagline">مساحة صغيرة وخاصة لملاحظاتك.</string>
+    <string name="version_label">الإصدار %1$s</string>
+    <string name="license_section">الترخيص</string>
+    <string name="license_name">GNU General Public License v3.0</string>
+    <string name="license_summary">هذا التطبيق برنامج حر. يمكنك استخدامه ودراسته ومشاركته وتعديله وفقًا لشروط GPL-3.0.</string>
+    <string name="privacy_section">الخصوصية</string>
+    <string name="privacy_no_permissions">لا توجد أذونات، بما في ذلك عدم الوصول إلى الإنترنت.</string>
+    <string name="privacy_local">تبقى الملاحظات والإعدادات في مساحة التخزين الخاصة بهذا التطبيق.</string>
+    <string name="privacy_no_tracking">لا حسابات أو إعلانات أو تحليلات أو تتبّع.</string>
+    <string name="privacy_backup">لا تُنشأ النسخ الاحتياطية إلا عند تصديرها.</string>
+    <string name="copyright">© 2026 Material Apps</string>
+
+    <string name="storage_load_error">تعذّر تحميل ملاحظاتك.</string>
+    <string name="storage_save_error">تعذّر حفظ ملاحظاتك.</string>
+
+    <plurals name="note_count">
+        <item quantity="zero">%d ملاحظة</item>
+        <item quantity="one">%d ملاحظة</item>
+        <item quantity="two">%d ملاحظتان</item>
+        <item quantity="few">%d ملاحظات</item>
+        <item quantity="many">%d ملاحظة</item>
+        <item quantity="other">%d ملاحظة</item>
+    </plurals>
+    <plurals name="search_result_count">
+        <item quantity="zero">%d نتيجة</item>
+        <item quantity="one">%d نتيجة</item>
+        <item quantity="two">%d نتيجتان</item>
+        <item quantity="few">%d نتائج</item>
+        <item quantity="many">%d نتيجة</item>
+        <item quantity="other">%d نتيجة</item>
+    </plurals>
+    <plurals name="word_count">
+        <item quantity="zero">%d كلمة</item>
+        <item quantity="one">%d كلمة</item>
+        <item quantity="two">%d كلمتان</item>
+        <item quantity="few">%d كلمات</item>
+        <item quantity="many">%d كلمة</item>
+        <item quantity="other">%d كلمة</item>
+    </plurals>
+    <plurals name="folder_note_count">
+        <item quantity="zero">%d ملاحظة</item>
+        <item quantity="one">%d ملاحظة</item>
+        <item quantity="two">%d ملاحظتان</item>
+        <item quantity="few">%d ملاحظات</item>
+        <item quantity="many">%d ملاحظة</item>
+        <item quantity="other">%d ملاحظة</item>
+    </plurals>
+</resources>

@@ -1,8 +1,168 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  TODO(values-hi): translate Material Notes into Hindi.
-  Empty on purpose: until real translations land, Android falls back to
-  values/strings.xml (English). Move keys here as they are translated; do not paste
-  English back in as if it were a translation.
--->
-<resources />
+<resources>
+    <string name="app_name">नोट्स</string>
+    <string name="drawer_title">Material Notes</string>
+    <string name="all_notes">नोट्स</string>
+    <string name="folders">संग्रह</string>
+    <string name="settings">सेटिंग्स</string>
+    <string name="about">परिचय</string>
+    <string name="help_feedback">सहायता और प्रतिक्रिया</string>
+    <string name="edit">संपादित करें</string>
+
+    <string name="new_note">नया नोट</string>
+    <string name="open_menu">मेन्यू खोलें</string>
+    <string name="search_notes">नोट्स खोजें</string>
+    <string name="clear_search">खोज साफ़ करें</string>
+    <string name="close_search">खोज बंद करें</string>
+    <string name="view_show_single_column">एक कॉलम दिखाएँ</string>
+    <string name="view_show_two_columns">दो कॉलम दिखाएँ</string>
+
+    <string name="untitled">बिना शीर्षक</string>
+    <string name="no_notes_title">अभी कोई नोट नहीं</string>
+    <string name="no_notes_hint">लिखना शुरू करने के लिए नया नोट दबाएँ।</string>
+    <string name="no_search_results_title">कोई मिलान नहीं</string>
+    <string name="no_search_results_hint">कोई दूसरी खोज आज़माएँ।</string>
+    <string name="no_folder_notes_title">इस संग्रह में कोई नोट नहीं</string>
+    <string name="no_folder_notes_hint">यहाँ जोड़े गए नोट्स इस संग्रह में दिखाई देंगे।</string>
+    <string name="no_additional_text">कोई अतिरिक्त पाठ नहीं</string>
+    <string name="just_now">अभी-अभी</string>
+    <string name="edited_label">संपादित: %1$s</string>
+    <string name="created_label">बनाया गया: %1$s</string>
+    <string name="in_folder">%1$s में</string>
+
+    <string name="editor_title">नोट</string>
+    <string name="back">वापस</string>
+    <string name="edit_note">नोट संपादित करें</string>
+    <string name="save">सहेजें</string>
+    <string name="delete_note">नोट हटाएँ</string>
+    <string name="move_to_folder">संग्रह में ले जाएँ</string>
+    <string name="not_in_folder">किसी संग्रह में नहीं</string>
+    <string name="folder_label">संग्रह: %1$s</string>
+    <string name="title_hint">शीर्षक</string>
+    <string name="body_hint">लिखना शुरू करें…</string>
+    <string name="empty_note">यह नोट खाली है।</string>
+    <string name="draft">ड्राफ़्ट</string>
+    <string name="unsaved">सहेजा नहीं गया</string>
+    <string name="saved">सहेजा गया</string>
+    <string name="editor_meta">%1$s · %2$s</string>
+    <string name="remove_from_folder">संग्रह से हटाएँ</string>
+    <string name="move_to_folder_empty">अभी कोई संग्रह नहीं। संग्रह से एक बनाएँ।</string>
+
+    <string name="undo">पूर्ववत करें</string>
+    <string name="redo">फिर से करें</string>
+    <string name="bold">बोल्ड</string>
+    <string name="italic">इटैलिक</string>
+    <string name="strikethrough">स्ट्राइकथ्रू</string>
+    <string name="heading_1">शीर्षक 1</string>
+    <string name="heading_2">शीर्षक 2</string>
+    <string name="bullet_list">बुलेट सूची</string>
+    <string name="numbered_list">क्रमांकित सूची</string>
+    <string name="checklist">चेकलिस्ट</string>
+    <string name="quote">उद्धरण</string>
+    <string name="hide_keyboard">कीबोर्ड छिपाएँ</string>
+    <string name="note_deleted">नोट हटाया गया</string>
+    <string name="undo_action">पूर्ववत करें</string>
+
+    <string name="new_folder">नया संग्रह</string>
+    <string name="create_collection">नया संग्रह बनाएँ</string>
+    <string name="rename_folder">संग्रह का नाम बदलें</string>
+    <string name="delete_folder">संग्रह हटाएँ</string>
+    <string name="folder_name">संग्रह का नाम</string>
+    <string name="folder_name_required">संग्रह का नाम दर्ज करें।</string>
+    <string name="folder_name_duplicate">इस नाम का संग्रह पहले से मौजूद है।</string>
+    <string name="create">बनाएँ</string>
+    <string name="rename">नाम बदलें</string>
+    <string name="delete">हटाएँ</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="folder_delete_title">संग्रह हटाएँ?</string>
+    <string name="folder_delete_message">इस संग्रह के नोट्स सुरक्षित रहेंगे और नोट्स में ले जाए जाएँगे।</string>
+    <string name="folder_created">संग्रह बनाया गया</string>
+    <string name="folder_renamed">संग्रह का नाम बदला गया</string>
+    <string name="folder_deleted">संग्रह हटाया गया</string>
+    <string name="folders_empty_title">अभी कोई संग्रह नहीं</string>
+    <string name="folders_empty_hint">अपने नोट्स व्यवस्थित करने के लिए एक संग्रह बनाएँ।</string>
+    <string name="manage_folders">संग्रह प्रबंधित करें</string>
+
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="editor_section">एडिटर</string>
+    <string name="text_size">टेक्स्ट आकार</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="sort_notes">नोट्स क्रमबद्ध करें</string>
+    <string name="sort_by">इसके अनुसार</string>
+    <string name="sort_custom_default">कस्टम (डिफ़ॉल्ट)</string>
+    <string name="sort_created">बनाने की तारीख</string>
+    <string name="sort_modified">बदलने की तारीख</string>
+    <string name="appearance_section">रूप-रंग</string>
+    <string name="theme">थीम</string>
+    <string name="theme_system">सिस्टम</string>
+    <string name="theme_light">हल्का</string>
+    <string name="theme_dark">गहरा</string>
+    <string name="dynamic_color_title">Material You</string>
+    <string name="dynamic_color_subtitle">अपने वॉलपेपर से अनुकूली रंग उपयोग करें (Android 12+)।</string>
+    <string name="theme_color_title">थीम रंग</string>
+    <string name="theme_color_subtitle">जब Material You बंद हो तब उपयोग होता है।</string>
+    <string name="theme_color_disabled">रंग चुनने के लिए Material You बंद करें।</string>
+    <string name="color_yellow">पीला</string>
+    <string name="color_purple">बैंगनी</string>
+    <string name="color_blue">नीला</string>
+    <string name="color_cyan">सियान</string>
+    <string name="color_teal">टील</string>
+    <string name="color_green">हरा</string>
+    <string name="color_lime">लाइम</string>
+    <string name="color_amber">एम्बर</string>
+    <string name="color_orange">नारंगी</string>
+    <string name="color_red">लाल</string>
+    <string name="color_pink">गुलाबी</string>
+    <string name="color_monochrome">मोनोक्रोम</string>
+    <string name="language_section">भाषा</string>
+    <string name="app_language">ऐप भाषा</string>
+    <string name="language_title">भाषा</string>
+    <string name="language_hint">इस ऐप में उपयोग होने वाली भाषा चुनें।</string>
+    <string name="data_section">डेटा</string>
+    <string name="export_backup">बैकअप निर्यात करें</string>
+    <string name="export_backup_hint">सभी नोट्स और संग्रहों का ZIP संग्रह सहेजें।</string>
+    <string name="import_backup">बैकअप आयात करें</string>
+    <string name="import_backup_hint">Material Notes के ZIP या JSON बैकअप से पुनर्स्थापित करें।</string>
+    <string name="backup_file_name">material-notes-backup.zip</string>
+    <string name="export_done">बैकअप निर्यात हो गया।</string>
+    <string name="export_failed">बैकअप निर्यात नहीं हो सका।</string>
+    <string name="import_failed">वह बैकअप पढ़ा नहीं जा सका।</string>
+    <string name="import_confirm_title">सभी नोट्स बदलें?</string>
+    <string name="import_confirm_message">आयात करने पर इस डिवाइस के सभी नोट्स और संग्रह बैकअप की सामग्री से बदल दिए जाएँगे।</string>
+    <string name="import_done">बैकअप आयात हो गया।</string>
+    <string name="replace">बदलें</string>
+    <string name="about_data_hint">आपके नोट्स इसी डिवाइस पर रहते हैं। बैकअप केवल वहीं जाते हैं जहाँ आप उन्हें सहेजते हैं।</string>
+
+    <string name="about_title">परिचय</string>
+    <string name="about_tagline">आपके नोट्स के लिए एक छोटी, निजी जगह।</string>
+    <string name="version_label">संस्करण %1$s</string>
+    <string name="license_section">लाइसेंस</string>
+    <string name="license_name">GNU General Public License v3.0</string>
+    <string name="license_summary">यह ऐप मुफ़्त सॉफ़्टवेयर है। आप GPL-3.0 की शर्तों के अंतर्गत इसे उपयोग, अध्ययन, साझा और संशोधित कर सकते हैं।</string>
+    <string name="privacy_section">गोपनीयता</string>
+    <string name="privacy_no_permissions">कोई अनुमति नहीं, इंटरनेट पहुँच भी नहीं।</string>
+    <string name="privacy_local">नोट्स और सेटिंग्स इस ऐप के निजी संग्रहण में रहते हैं।</string>
+    <string name="privacy_no_tracking">कोई खाता, विज्ञापन, विश्लेषण या ट्रैकिंग नहीं।</string>
+    <string name="privacy_backup">बैकअप केवल तब बनाए जाते हैं जब आप उन्हें निर्यात करते हैं।</string>
+    <string name="copyright">© 2026 Material Apps</string>
+
+    <string name="storage_load_error">आपके नोट्स लोड नहीं हो सके।</string>
+    <string name="storage_save_error">आपके नोट्स सहेजे नहीं जा सके।</string>
+
+    <plurals name="note_count">
+        <item quantity="one">%d नोट</item>
+        <item quantity="other">%d नोट्स</item>
+    </plurals>
+    <plurals name="search_result_count">
+        <item quantity="one">%d परिणाम</item>
+        <item quantity="other">%d परिणाम</item>
+    </plurals>
+    <plurals name="word_count">
+        <item quantity="one">%d शब्द</item>
+        <item quantity="other">%d शब्द</item>
+    </plurals>
+    <plurals name="folder_note_count">
+        <item quantity="one">%d नोट</item>
+        <item quantity="other">%d नोट्स</item>
+    </plurals>
+</resources>
