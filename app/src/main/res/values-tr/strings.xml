@@ -1,8 +1,168 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  TODO(values-tr): translate Material Notes into Turkish.
-  Empty on purpose: until real translations land, Android falls back to
-  values/strings.xml (English). Move keys here as they are translated; do not paste
-  English back in as if it were a translation.
--->
-<resources />
+<resources>
+    <string name="app_name">Notlar</string>
+    <string name="drawer_title">Material Notes</string>
+    <string name="all_notes">Notlar</string>
+    <string name="folders">Koleksiyonlar</string>
+    <string name="settings">Ayarlar</string>
+    <string name="about">Hakkında</string>
+    <string name="help_feedback">Yardım ve geri bildirim</string>
+    <string name="edit">Düzenle</string>
+
+    <string name="new_note">Yeni not</string>
+    <string name="open_menu">Menüyü aç</string>
+    <string name="search_notes">Notlarda ara</string>
+    <string name="clear_search">Aramayı temizle</string>
+    <string name="close_search">Aramayı kapat</string>
+    <string name="view_show_single_column">Tek sütun göster</string>
+    <string name="view_show_two_columns">İki sütun göster</string>
+
+    <string name="untitled">Başlıksız</string>
+    <string name="no_notes_title">Henüz not yok</string>
+    <string name="no_notes_hint">Yazmaya başlamak için Yeni not seçeneğine dokunun.</string>
+    <string name="no_search_results_title">Eşleşme yok</string>
+    <string name="no_search_results_hint">Farklı bir arama deneyin.</string>
+    <string name="no_folder_notes_title">Bu koleksiyonda not yok</string>
+    <string name="no_folder_notes_hint">Buraya eklediğiniz notlar bu koleksiyonda görünür.</string>
+    <string name="no_additional_text">Ek metin yok</string>
+    <string name="just_now">Az önce</string>
+    <string name="edited_label">%1$s düzenlendi</string>
+    <string name="created_label">%1$s oluşturuldu</string>
+    <string name="in_folder">%1$s içinde</string>
+
+    <string name="editor_title">Not</string>
+    <string name="back">Geri</string>
+    <string name="edit_note">Notu düzenle</string>
+    <string name="save">Kaydet</string>
+    <string name="delete_note">Notu sil</string>
+    <string name="move_to_folder">Koleksiyona taşı</string>
+    <string name="not_in_folder">Koleksiyonda değil</string>
+    <string name="folder_label">Koleksiyon: %1$s</string>
+    <string name="title_hint">Başlık</string>
+    <string name="body_hint">Yazmaya başlayın…</string>
+    <string name="empty_note">Bu not boş.</string>
+    <string name="draft">Taslak</string>
+    <string name="unsaved">Kaydedilmedi</string>
+    <string name="saved">Kaydedildi</string>
+    <string name="editor_meta">%1$s · %2$s</string>
+    <string name="remove_from_folder">Koleksiyondan çıkar</string>
+    <string name="move_to_folder_empty">Henüz koleksiyon yok. Koleksiyonlar bölümünden bir tane oluşturun.</string>
+
+    <string name="undo">Geri al</string>
+    <string name="redo">Yinele</string>
+    <string name="bold">Kalın</string>
+    <string name="italic">İtalik</string>
+    <string name="strikethrough">Üstü çizili</string>
+    <string name="heading_1">Başlık 1</string>
+    <string name="heading_2">Başlık 2</string>
+    <string name="bullet_list">Madde işaretli liste</string>
+    <string name="numbered_list">Numaralı liste</string>
+    <string name="checklist">Kontrol listesi</string>
+    <string name="quote">Alıntı</string>
+    <string name="hide_keyboard">Klavyeyi gizle</string>
+    <string name="note_deleted">Not silindi</string>
+    <string name="undo_action">Geri al</string>
+
+    <string name="new_folder">Yeni koleksiyon</string>
+    <string name="create_collection">Yeni koleksiyon oluştur</string>
+    <string name="rename_folder">Koleksiyonu yeniden adlandır</string>
+    <string name="delete_folder">Koleksiyonu sil</string>
+    <string name="folder_name">Koleksiyon adı</string>
+    <string name="folder_name_required">Bir koleksiyon adı girin.</string>
+    <string name="folder_name_duplicate">Bu ada sahip bir koleksiyon zaten var.</string>
+    <string name="create">Oluştur</string>
+    <string name="rename">Yeniden adlandır</string>
+    <string name="delete">Sil</string>
+    <string name="cancel">İptal</string>
+    <string name="folder_delete_title">Koleksiyon silinsin mi?</string>
+    <string name="folder_delete_message">Bu koleksiyondaki notlar korunur ve Notlar bölümüne taşınır.</string>
+    <string name="folder_created">Koleksiyon oluşturuldu</string>
+    <string name="folder_renamed">Koleksiyon yeniden adlandırıldı</string>
+    <string name="folder_deleted">Koleksiyon silindi</string>
+    <string name="folders_empty_title">Henüz koleksiyon yok</string>
+    <string name="folders_empty_hint">Notlarınızı düzenlemek için bir koleksiyon oluşturun.</string>
+    <string name="manage_folders">Koleksiyonları yönet</string>
+
+    <string name="settings_title">Ayarlar</string>
+    <string name="editor_section">Düzenleyici</string>
+    <string name="text_size">Metin boyutu</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="sort_notes">Notları sırala</string>
+    <string name="sort_by">Sıralama ölçütü</string>
+    <string name="sort_custom_default">Özel (varsayılan)</string>
+    <string name="sort_created">Oluşturma tarihi</string>
+    <string name="sort_modified">Değiştirme tarihi</string>
+    <string name="appearance_section">Görünüm</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="dynamic_color_title">Material You</string>
+    <string name="dynamic_color_subtitle">Duvar kağıdınızdan uyarlanabilir renkler kullanın (Android 12+).</string>
+    <string name="theme_color_title">Tema rengi</string>
+    <string name="theme_color_subtitle">Material You kapalıyken kullanılır.</string>
+    <string name="theme_color_disabled">Renk seçmek için Material You seçeneğini kapatın.</string>
+    <string name="color_yellow">Sarı</string>
+    <string name="color_purple">Mor</string>
+    <string name="color_blue">Mavi</string>
+    <string name="color_cyan">Camgöbeği</string>
+    <string name="color_teal">Turkuaz</string>
+    <string name="color_green">Yeşil</string>
+    <string name="color_lime">Misket limonu</string>
+    <string name="color_amber">Kehribar</string>
+    <string name="color_orange">Turuncu</string>
+    <string name="color_red">Kırmızı</string>
+    <string name="color_pink">Pembe</string>
+    <string name="color_monochrome">Tek renkli</string>
+    <string name="language_section">Dil</string>
+    <string name="app_language">Uygulama dili</string>
+    <string name="language_title">Dil</string>
+    <string name="language_hint">Bu uygulamada kullanılacak dili seçin.</string>
+    <string name="data_section">Veriler</string>
+    <string name="export_backup">Yedeği dışa aktar</string>
+    <string name="export_backup_hint">Tüm notların ve koleksiyonların ZIP arşivini kaydedin.</string>
+    <string name="import_backup">Yedeği içe aktar</string>
+    <string name="import_backup_hint">Material Notes ZIP veya JSON yedeğinden geri yükleyin.</string>
+    <string name="backup_file_name">material-notes-backup.zip</string>
+    <string name="export_done">Yedek dışa aktarıldı.</string>
+    <string name="export_failed">Yedek dışa aktarılamadı.</string>
+    <string name="import_failed">Bu yedek okunamadı.</string>
+    <string name="import_confirm_title">Tüm notlar değiştirilsin mi?</string>
+    <string name="import_confirm_message">İçe aktarma, bu cihazdaki tüm notları ve koleksiyonları yedeğin içeriğiyle değiştirir.</string>
+    <string name="import_done">Yedek içe aktarıldı.</string>
+    <string name="replace">Değiştir</string>
+    <string name="about_data_hint">Notlarınız bu cihazda kalır. Yedekler yalnızca sizin kaydettiğiniz yere gider.</string>
+
+    <string name="about_title">Hakkında</string>
+    <string name="about_tagline">Notlarınız için küçük, özel bir yer.</string>
+    <string name="version_label">Sürüm %1$s</string>
+    <string name="license_section">Lisans</string>
+    <string name="license_name">GNU General Public License v3.0</string>
+    <string name="license_summary">Bu uygulama özgür yazılımdır. GPL-3.0 koşulları altında kullanabilir, inceleyebilir, paylaşabilir ve değiştirebilirsiniz.</string>
+    <string name="privacy_section">Gizlilik</string>
+    <string name="privacy_no_permissions">İzin yok, internet erişimi de yok.</string>
+    <string name="privacy_local">Notlar ve ayarlar bu uygulamanın özel depolama alanında kalır.</string>
+    <string name="privacy_no_tracking">Hesap, reklam, analiz veya izleme yok.</string>
+    <string name="privacy_backup">Yedekler yalnızca siz dışa aktardığınızda oluşturulur.</string>
+    <string name="copyright">© 2026 Material Apps</string>
+
+    <string name="storage_load_error">Notlarınız yüklenemedi.</string>
+    <string name="storage_save_error">Notlarınız kaydedilemedi.</string>
+
+    <plurals name="note_count">
+        <item quantity="one">%d not</item>
+        <item quantity="other">%d not</item>
+    </plurals>
+    <plurals name="search_result_count">
+        <item quantity="one">%d sonuç</item>
+        <item quantity="other">%d sonuç</item>
+    </plurals>
+    <plurals name="word_count">
+        <item quantity="one">%d kelime</item>
+        <item quantity="other">%d kelime</item>
+    </plurals>
+    <plurals name="folder_note_count">
+        <item quantity="one">%d not</item>
+        <item quantity="other">%d not</item>
+    </plurals>
+</resources>

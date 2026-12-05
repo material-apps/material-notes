@@ -1,8 +1,168 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  TODO(values-pt): translate Material Notes into Portuguese.
-  Empty on purpose: until real translations land, Android falls back to
-  values/strings.xml (English). Move keys here as they are translated; do not paste
-  English back in as if it were a translation.
--->
-<resources />
+<resources>
+    <string name="app_name">Notas</string>
+    <string name="drawer_title">Material Notes</string>
+    <string name="all_notes">Notas</string>
+    <string name="folders">Coleções</string>
+    <string name="settings">Configurações</string>
+    <string name="about">Sobre</string>
+    <string name="help_feedback">Ajuda e feedback</string>
+    <string name="edit">Editar</string>
+
+    <string name="new_note">Nova nota</string>
+    <string name="open_menu">Abrir menu</string>
+    <string name="search_notes">Pesquisar notas</string>
+    <string name="clear_search">Limpar pesquisa</string>
+    <string name="close_search">Fechar pesquisa</string>
+    <string name="view_show_single_column">Mostrar uma coluna</string>
+    <string name="view_show_two_columns">Mostrar duas colunas</string>
+
+    <string name="untitled">Sem título</string>
+    <string name="no_notes_title">Nenhuma nota ainda</string>
+    <string name="no_notes_hint">Toque em Nova nota para começar a escrever.</string>
+    <string name="no_search_results_title">Nenhum resultado</string>
+    <string name="no_search_results_hint">Tente outra pesquisa.</string>
+    <string name="no_folder_notes_title">Nenhuma nota nesta coleção</string>
+    <string name="no_folder_notes_hint">As notas que você adicionar aqui aparecem nesta coleção.</string>
+    <string name="no_additional_text">Sem texto adicional</string>
+    <string name="just_now">Agora mesmo</string>
+    <string name="edited_label">Editada %1$s</string>
+    <string name="created_label">Criada %1$s</string>
+    <string name="in_folder">Em %1$s</string>
+
+    <string name="editor_title">Nota</string>
+    <string name="back">Voltar</string>
+    <string name="edit_note">Editar nota</string>
+    <string name="save">Salvar</string>
+    <string name="delete_note">Excluir nota</string>
+    <string name="move_to_folder">Mover para coleção</string>
+    <string name="not_in_folder">Fora de uma coleção</string>
+    <string name="folder_label">Coleção: %1$s</string>
+    <string name="title_hint">Título</string>
+    <string name="body_hint">Comece a escrever…</string>
+    <string name="empty_note">Esta nota está vazia.</string>
+    <string name="draft">Rascunho</string>
+    <string name="unsaved">Não salva</string>
+    <string name="saved">Salva</string>
+    <string name="editor_meta">%1$s · %2$s</string>
+    <string name="remove_from_folder">Remover da coleção</string>
+    <string name="move_to_folder_empty">Nenhuma coleção ainda. Crie uma em Coleções.</string>
+
+    <string name="undo">Desfazer</string>
+    <string name="redo">Refazer</string>
+    <string name="bold">Negrito</string>
+    <string name="italic">Itálico</string>
+    <string name="strikethrough">Tachado</string>
+    <string name="heading_1">Título 1</string>
+    <string name="heading_2">Título 2</string>
+    <string name="bullet_list">Lista com marcadores</string>
+    <string name="numbered_list">Lista numerada</string>
+    <string name="checklist">Lista de verificação</string>
+    <string name="quote">Citação</string>
+    <string name="hide_keyboard">Ocultar teclado</string>
+    <string name="note_deleted">Nota excluída</string>
+    <string name="undo_action">Desfazer</string>
+
+    <string name="new_folder">Nova coleção</string>
+    <string name="create_collection">Criar nova coleção</string>
+    <string name="rename_folder">Renomear coleção</string>
+    <string name="delete_folder">Excluir coleção</string>
+    <string name="folder_name">Nome da coleção</string>
+    <string name="folder_name_required">Digite um nome para a coleção.</string>
+    <string name="folder_name_duplicate">Já existe uma coleção com este nome.</string>
+    <string name="create">Criar</string>
+    <string name="rename">Renomear</string>
+    <string name="delete">Excluir</string>
+    <string name="cancel">Cancelar</string>
+    <string name="folder_delete_title">Excluir coleção?</string>
+    <string name="folder_delete_message">As notas desta coleção são mantidas e movidas para Notas.</string>
+    <string name="folder_created">Coleção criada</string>
+    <string name="folder_renamed">Coleção renomeada</string>
+    <string name="folder_deleted">Coleção excluída</string>
+    <string name="folders_empty_title">Nenhuma coleção ainda</string>
+    <string name="folders_empty_hint">Crie uma coleção para organizar suas notas.</string>
+    <string name="manage_folders">Gerenciar coleções</string>
+
+    <string name="settings_title">Configurações</string>
+    <string name="editor_section">Editor</string>
+    <string name="text_size">Tamanho do texto</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="sort_notes">Ordenar notas</string>
+    <string name="sort_by">Ordenar por</string>
+    <string name="sort_custom_default">Personalizado (padrão)</string>
+    <string name="sort_created">Data de criação</string>
+    <string name="sort_modified">Data de modificação</string>
+    <string name="appearance_section">Aparência</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="dynamic_color_title">Material You</string>
+    <string name="dynamic_color_subtitle">Use cores adaptáveis do seu papel de parede (Android 12+).</string>
+    <string name="theme_color_title">Cor do tema</string>
+    <string name="theme_color_subtitle">Usada quando o Material You está desativado.</string>
+    <string name="theme_color_disabled">Desative o Material You para escolher uma cor.</string>
+    <string name="color_yellow">Amarelo</string>
+    <string name="color_purple">Roxo</string>
+    <string name="color_blue">Azul</string>
+    <string name="color_cyan">Ciano</string>
+    <string name="color_teal">Verde-azulado</string>
+    <string name="color_green">Verde</string>
+    <string name="color_lime">Verde-limão</string>
+    <string name="color_amber">Âmbar</string>
+    <string name="color_orange">Laranja</string>
+    <string name="color_red">Vermelho</string>
+    <string name="color_pink">Rosa</string>
+    <string name="color_monochrome">Monocromático</string>
+    <string name="language_section">Idioma</string>
+    <string name="app_language">Idioma do app</string>
+    <string name="language_title">Idioma</string>
+    <string name="language_hint">Escolha o idioma usado neste app.</string>
+    <string name="data_section">Dados</string>
+    <string name="export_backup">Exportar backup</string>
+    <string name="export_backup_hint">Salve um arquivo ZIP com todas as notas e coleções.</string>
+    <string name="import_backup">Importar backup</string>
+    <string name="import_backup_hint">Restaure de um backup ZIP ou JSON do Material Notes.</string>
+    <string name="backup_file_name">material-notes-backup.zip</string>
+    <string name="export_done">Backup exportado.</string>
+    <string name="export_failed">Não foi possível exportar o backup.</string>
+    <string name="import_failed">Não foi possível ler esse backup.</string>
+    <string name="import_confirm_title">Substituir todas as notas?</string>
+    <string name="import_confirm_message">A importação substitui todas as notas e coleções deste dispositivo pelo conteúdo do backup.</string>
+    <string name="import_done">Backup importado.</string>
+    <string name="replace">Substituir</string>
+    <string name="about_data_hint">Suas notas ficam neste dispositivo. Os backups vão apenas para onde você os salva.</string>
+
+    <string name="about_title">Sobre</string>
+    <string name="about_tagline">Um lugar pequeno e privado para suas notas.</string>
+    <string name="version_label">Versão %1$s</string>
+    <string name="license_section">Licença</string>
+    <string name="license_name">GNU General Public License v3.0</string>
+    <string name="license_summary">Este app é software livre. Você pode usá-lo, estudá-lo, compartilhá-lo e modificá-lo sob os termos da GPL-3.0.</string>
+    <string name="privacy_section">Privacidade</string>
+    <string name="privacy_no_permissions">Nenhuma permissão, incluindo sem acesso à internet.</string>
+    <string name="privacy_local">Notas e configurações ficam no armazenamento privado deste app.</string>
+    <string name="privacy_no_tracking">Sem contas, anúncios, análises ou rastreamento.</string>
+    <string name="privacy_backup">Backups são criados apenas quando você os exporta.</string>
+    <string name="copyright">© 2026 Material Apps</string>
+
+    <string name="storage_load_error">Não foi possível carregar suas notas.</string>
+    <string name="storage_save_error">Não foi possível salvar suas notas.</string>
+
+    <plurals name="note_count">
+        <item quantity="one">%d nota</item>
+        <item quantity="other">%d notas</item>
+    </plurals>
+    <plurals name="search_result_count">
+        <item quantity="one">%d resultado</item>
+        <item quantity="other">%d resultados</item>
+    </plurals>
+    <plurals name="word_count">
+        <item quantity="one">%d palavra</item>
+        <item quantity="other">%d palavras</item>
+    </plurals>
+    <plurals name="folder_note_count">
+        <item quantity="one">%d nota</item>
+        <item quantity="other">%d notas</item>
+    </plurals>
+</resources>

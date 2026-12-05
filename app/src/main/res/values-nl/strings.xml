@@ -1,8 +1,168 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  TODO(values-nl): translate Material Notes into Dutch.
-  Empty on purpose: until real translations land, Android falls back to
-  values/strings.xml (English). Move keys here as they are translated; do not paste
-  English back in as if it were a translation.
--->
-<resources />
+<resources>
+    <string name="app_name">Notities</string>
+    <string name="drawer_title">Material Notes</string>
+    <string name="all_notes">Notities</string>
+    <string name="folders">Collecties</string>
+    <string name="settings">Instellingen</string>
+    <string name="about">Over</string>
+    <string name="help_feedback">Help en feedback</string>
+    <string name="edit">Bewerken</string>
+
+    <string name="new_note">Nieuwe notitie</string>
+    <string name="open_menu">Menu openen</string>
+    <string name="search_notes">Notities zoeken</string>
+    <string name="clear_search">Zoekopdracht wissen</string>
+    <string name="close_search">Zoeken sluiten</string>
+    <string name="view_show_single_column">Eén kolom tonen</string>
+    <string name="view_show_two_columns">Twee kolommen tonen</string>
+
+    <string name="untitled">Zonder titel</string>
+    <string name="no_notes_title">Nog geen notities</string>
+    <string name="no_notes_hint">Tik op Nieuwe notitie om te beginnen met schrijven.</string>
+    <string name="no_search_results_title">Geen resultaten</string>
+    <string name="no_search_results_hint">Probeer een andere zoekopdracht.</string>
+    <string name="no_folder_notes_title">Geen notities in deze collectie</string>
+    <string name="no_folder_notes_hint">Notities die je hier toevoegt, verschijnen in deze collectie.</string>
+    <string name="no_additional_text">Geen extra tekst</string>
+    <string name="just_now">Zojuist</string>
+    <string name="edited_label">Bewerkt %1$s</string>
+    <string name="created_label">Aangemaakt %1$s</string>
+    <string name="in_folder">In %1$s</string>
+
+    <string name="editor_title">Notitie</string>
+    <string name="back">Terug</string>
+    <string name="edit_note">Notitie bewerken</string>
+    <string name="save">Opslaan</string>
+    <string name="delete_note">Notitie verwijderen</string>
+    <string name="move_to_folder">Naar collectie verplaatsen</string>
+    <string name="not_in_folder">Niet in een collectie</string>
+    <string name="folder_label">Collectie: %1$s</string>
+    <string name="title_hint">Titel</string>
+    <string name="body_hint">Begin met schrijven…</string>
+    <string name="empty_note">Deze notitie is leeg.</string>
+    <string name="draft">Concept</string>
+    <string name="unsaved">Niet opgeslagen</string>
+    <string name="saved">Opgeslagen</string>
+    <string name="editor_meta">%1$s · %2$s</string>
+    <string name="remove_from_folder">Uit collectie verwijderen</string>
+    <string name="move_to_folder_empty">Nog geen collecties. Maak er een aan via Collecties.</string>
+
+    <string name="undo">Ongedaan maken</string>
+    <string name="redo">Opnieuw</string>
+    <string name="bold">Vet</string>
+    <string name="italic">Cursief</string>
+    <string name="strikethrough">Doorhalen</string>
+    <string name="heading_1">Kop 1</string>
+    <string name="heading_2">Kop 2</string>
+    <string name="bullet_list">Opsomming</string>
+    <string name="numbered_list">Genummerde lijst</string>
+    <string name="checklist">Checklist</string>
+    <string name="quote">Citaat</string>
+    <string name="hide_keyboard">Toetsenbord verbergen</string>
+    <string name="note_deleted">Notitie verwijderd</string>
+    <string name="undo_action">Ongedaan maken</string>
+
+    <string name="new_folder">Nieuwe collectie</string>
+    <string name="create_collection">Nieuwe collectie maken</string>
+    <string name="rename_folder">Collectie hernoemen</string>
+    <string name="delete_folder">Collectie verwijderen</string>
+    <string name="folder_name">Naam van collectie</string>
+    <string name="folder_name_required">Voer een naam voor de collectie in.</string>
+    <string name="folder_name_duplicate">Er bestaat al een collectie met deze naam.</string>
+    <string name="create">Maken</string>
+    <string name="rename">Hernoemen</string>
+    <string name="delete">Verwijderen</string>
+    <string name="cancel">Annuleren</string>
+    <string name="folder_delete_title">Collectie verwijderen?</string>
+    <string name="folder_delete_message">Notities in deze collectie blijven bewaard en worden naar Notities verplaatst.</string>
+    <string name="folder_created">Collectie gemaakt</string>
+    <string name="folder_renamed">Collectie hernoemd</string>
+    <string name="folder_deleted">Collectie verwijderd</string>
+    <string name="folders_empty_title">Nog geen collecties</string>
+    <string name="folders_empty_hint">Maak een collectie om je notities te organiseren.</string>
+    <string name="manage_folders">Collecties beheren</string>
+
+    <string name="settings_title">Instellingen</string>
+    <string name="editor_section">Editor</string>
+    <string name="text_size">Tekstgrootte</string>
+    <string name="sp_value">%1$d sp</string>
+    <string name="sort_notes">Notities sorteren</string>
+    <string name="sort_by">Sorteren op</string>
+    <string name="sort_custom_default">Aangepast (standaard)</string>
+    <string name="sort_created">Aanmaakdatum</string>
+    <string name="sort_modified">Wijzigingsdatum</string>
+    <string name="appearance_section">Weergave</string>
+    <string name="theme">Thema</string>
+    <string name="theme_system">Systeem</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
+    <string name="dynamic_color_title">Material You</string>
+    <string name="dynamic_color_subtitle">Gebruik adaptieve kleuren van je achtergrond (Android 12+).</string>
+    <string name="theme_color_title">Themakleur</string>
+    <string name="theme_color_subtitle">Wordt gebruikt als Material You uit staat.</string>
+    <string name="theme_color_disabled">Zet Material You uit om een kleur te kiezen.</string>
+    <string name="color_yellow">Geel</string>
+    <string name="color_purple">Paars</string>
+    <string name="color_blue">Blauw</string>
+    <string name="color_cyan">Cyaan</string>
+    <string name="color_teal">Blauwgroen</string>
+    <string name="color_green">Groen</string>
+    <string name="color_lime">Limoengroen</string>
+    <string name="color_amber">Amber</string>
+    <string name="color_orange">Oranje</string>
+    <string name="color_red">Rood</string>
+    <string name="color_pink">Roze</string>
+    <string name="color_monochrome">Monochroom</string>
+    <string name="language_section">Taal</string>
+    <string name="app_language">App-taal</string>
+    <string name="language_title">Taal</string>
+    <string name="language_hint">Kies de taal die in deze app wordt gebruikt.</string>
+    <string name="data_section">Gegevens</string>
+    <string name="export_backup">Back-up exporteren</string>
+    <string name="export_backup_hint">Sla een ZIP-archief op met alle notities en collecties.</string>
+    <string name="import_backup">Back-up importeren</string>
+    <string name="import_backup_hint">Herstel een Material Notes ZIP- of JSON-back-up.</string>
+    <string name="backup_file_name">material-notes-backup.zip</string>
+    <string name="export_done">Back-up geëxporteerd.</string>
+    <string name="export_failed">Kan de back-up niet exporteren.</string>
+    <string name="import_failed">Kan die back-up niet lezen.</string>
+    <string name="import_confirm_title">Alle notities vervangen?</string>
+    <string name="import_confirm_message">Bij importeren worden alle notities en collecties op dit apparaat vervangen door de inhoud van de back-up.</string>
+    <string name="import_done">Back-up geïmporteerd.</string>
+    <string name="replace">Vervangen</string>
+    <string name="about_data_hint">Je notities blijven op dit apparaat. Back-ups gaan alleen naar de plek waar je ze opslaat.</string>
+
+    <string name="about_title">Over</string>
+    <string name="about_tagline">Een kleine, privéplek voor je notities.</string>
+    <string name="version_label">Versie %1$s</string>
+    <string name="license_section">Licentie</string>
+    <string name="license_name">GNU General Public License v3.0</string>
+    <string name="license_summary">Deze app is vrije software. Je mag hem gebruiken, bestuderen, delen en aanpassen onder de voorwaarden van de GPL-3.0.</string>
+    <string name="privacy_section">Privacy</string>
+    <string name="privacy_no_permissions">Geen machtigingen, ook geen internettoegang.</string>
+    <string name="privacy_local">Notities en instellingen blijven in de privéopslag van deze app.</string>
+    <string name="privacy_no_tracking">Geen accounts, advertenties, analyses of tracking.</string>
+    <string name="privacy_backup">Back-ups worden alleen gemaakt als je ze exporteert.</string>
+    <string name="copyright">© 2026 Material Apps</string>
+
+    <string name="storage_load_error">Kan je notities niet laden.</string>
+    <string name="storage_save_error">Kan je notities niet opslaan.</string>
+
+    <plurals name="note_count">
+        <item quantity="one">%d notitie</item>
+        <item quantity="other">%d notities</item>
+    </plurals>
+    <plurals name="search_result_count">
+        <item quantity="one">%d resultaat</item>
+        <item quantity="other">%d resultaten</item>
+    </plurals>
+    <plurals name="word_count">
+        <item quantity="one">%d woord</item>
+        <item quantity="other">%d woorden</item>
+    </plurals>
+    <plurals name="folder_note_count">
+        <item quantity="one">%d notitie</item>
+        <item quantity="other">%d notities</item>
+    </plurals>
+</resources>
