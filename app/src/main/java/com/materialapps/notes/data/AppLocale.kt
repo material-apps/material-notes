@@ -74,7 +74,11 @@ object AppLocale {
      * fall back to English.
      */
     fun normalize(tag: String?): String {
-        val language = tag?.substringBefore('-')?.lowercase(Locale.ROOT).orEmpty()
+        val raw = tag?.substringBefore('-')?.lowercase(Locale.ROOT).orEmpty()
+        // Android/Java canonicalize Indonesian to the legacy "in" code. Alias it back to the
+        // BCP-47 "id" tag used by SUPPORTED_TAGS and localeConfig, otherwise the picker falls
+        // through to English. "in" is the only legacy code that maps onto a supported language.
+        val language = if (raw == "in") "id" else raw
         if (language == "zh") {
             val lower = tag.orEmpty().lowercase(Locale.ROOT)
             val traditional = lower.contains("hant") ||

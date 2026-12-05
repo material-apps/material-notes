@@ -165,9 +165,9 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             SettingsSection(title = stringResource(R.string.editor_section)) {
-                // Segmented cards: only the group's outer corners are rounded, and an 8dp gap
+                // Segmented cards: only the group's outer corners are rounded, and a 4dp gap
                 // separates the rows instead of dividers.
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     SettingsCard(position = SettingsCardPosition.Top) {
                         TextSizeRow(
                             value = viewModel.textSizeSp,
@@ -196,7 +196,7 @@ fun SettingsScreen(
             }
 
             SettingsSection(title = stringResource(R.string.appearance_section)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     SettingsCard(position = SettingsCardPosition.Top) {
                         SettingsRow(
                             title = stringResource(R.string.theme),
@@ -258,7 +258,7 @@ fun SettingsScreen(
             }
 
             SettingsSection(title = stringResource(R.string.data_section)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     SettingsCard(position = SettingsCardPosition.Top) {
                         SettingsRow(
                             title = stringResource(R.string.export_backup),
@@ -301,7 +301,7 @@ fun SettingsScreen(
     }
 
     when (dialog) {
-        "sort" -> ChoiceDialog(
+        "sort" -> ChoiceSheet(
             title = stringResource(R.string.sort_by),
             options = listOf(
                 stringResource(R.string.sort_custom_default) to SettingsPrefs.SORT_CUSTOM,
@@ -316,7 +316,7 @@ fun SettingsScreen(
             },
         )
 
-        "theme" -> ChoiceDialog(
+        "theme" -> ChoiceSheet(
             title = stringResource(R.string.theme),
             options = listOf(
                 stringResource(R.string.theme_system) to ThemeMode.SYSTEM,
@@ -331,7 +331,7 @@ fun SettingsScreen(
             },
         )
 
-        "language" -> ChoiceDialog(
+        "language" -> ChoiceSheet(
             title = stringResource(R.string.language_title),
             options = LanguageOptions.map { stringResource(it.nameRes) to it.tag },
             selected = viewModel.appLocale,
@@ -481,7 +481,7 @@ private fun ThemeColorSheet(
                 text = stringResource(R.string.theme_color_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp),
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp),
             )
             Text(
                 text = stringResource(R.string.theme_color_subtitle),
@@ -491,7 +491,7 @@ private fun ThemeColorSheet(
                     start = 24.dp,
                     end = 24.dp,
                     top = 4.dp,
-                    bottom = 8.dp,
+                    bottom = 12.dp,
                 ),
             )
             SeedColorOptions.chunked(4).forEach { rowOptions ->

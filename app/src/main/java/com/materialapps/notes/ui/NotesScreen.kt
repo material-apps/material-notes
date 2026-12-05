@@ -33,7 +33,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -44,10 +43,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -67,7 +64,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -82,20 +78,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.materialapps.notes.R
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.full
 import com.materialapps.notes.model.Note
 import com.materialapps.notes.notesCardColor
 import com.materialapps.notes.notesPageColor
-import com.materialapps.notes.notesSheetColor
-import com.materialapps.notes.sheetTop
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -273,7 +265,13 @@ fun NotesScreen(
     }
 
     if (showSortSheet) {
-        SortSheet(
+        ChoiceSheet(
+            title = stringResource(R.string.sort_by),
+            options = listOf(
+                stringResource(R.string.sort_custom_default) to SettingsPrefs.SORT_CUSTOM,
+                stringResource(R.string.sort_created) to SettingsPrefs.SORT_CREATED,
+                stringResource(R.string.sort_modified) to SettingsPrefs.SORT_MODIFIED,
+            ),
             selected = viewModel.sortOrder,
             onSelect = {
                 viewModel.updateSortOrder(it)
@@ -658,128 +656,6 @@ private fun PressFreeIconButton(
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(24.dp),
-        )
-    }
-}
-
-@Composable
-private fun SortSheet(
-    selected: String,
-    onSelect: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        // M3 extra-large top corners (28dp); the bottom stays flush with the window.
-        // No drag handle, so the title gets its own 12dp top padding instead of sitting
-        // tight under the edge.
-        shape = MaterialTheme.shapes.sheetTop,
-        dragHandle = null,
-        containerColor = notesSheetColor(),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(bottom = 12.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.sort_by),
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontSize = 20.sp,
-                    lineHeight = 28.sp,
-                    fontWeight = FontWeight.Medium,
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
-            )
-            HorizontalDivider(
-                thickness = Dp.Hairline,
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                SortSheetRow(
-                    label = stringResource(R.string.sort_custom_default),
-                    selected = selected == SettingsPrefs.SORT_CUSTOM,
-                    onClick = { onSelect(SettingsPrefs.SORT_CUSTOM) },
-                )
-                SortSheetRow(
-                    label = stringResource(R.string.sort_created),
-                    selected = selected == SettingsPrefs.SORT_CREATED,
-                    onClick = { onSelect(SettingsPrefs.SORT_CREATED) },
-                )
-                SortSheetRow(
-                    label = stringResource(R.string.sort_modified),
-                    selected = selected == SettingsPrefs.SORT_MODIFIED,
-                    onClick = { onSelect(SettingsPrefs.SORT_MODIFIED) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SortSheetRow(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    // Leading column: 16dp inner padding, 24dp check, 16dp gap. Unselected rows use the
-    // same 56dp leading offset so both text columns start at the same X.
-    val leadingPadding = if (selected) 16.dp else 56.dp
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .height(48.dp)
-            .clip(MaterialTheme.shapes.full)
-            .background(
-                if (selected) {
-                    // Selected container role: tonal emphasis that stays legible on the sheet
-                    // in both themes.
-                    MaterialTheme.colorScheme.secondaryContainer
-                } else {
-                    Color.Transparent
-                },
-            )
-            .selectable(
-                selected = selected,
-                onClick = onClick,
-                role = Role.RadioButton,
-            )
-            .padding(start = leadingPadding, end = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (selected) {
-            Icon(
-                painter = painterResource(R.drawable.ic_check),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(24.dp),
-            )
-            Spacer(Modifier.width(16.dp))
-        }
-        Text(
-            text = label,
-            style = if (selected) {
-                MaterialTheme.typography.bodyLargeEmphasized
-            } else {
-                MaterialTheme.typography.bodyLarge
-            },
-            color = if (selected) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }

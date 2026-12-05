@@ -32,13 +32,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -499,56 +496,28 @@ fun EditorScreen(
     }
 
     if (showFolderPicker) {
-        AlertDialog(
-            onDismissRequest = { showFolderPicker = false },
-            shape = MaterialTheme.shapes.extraLarge,
-            title = { Text(stringResource(R.string.move_to_folder)) },
-            text = {
-                Column(
-                    modifier = Modifier
-                        .heightIn(max = 360.dp)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    if (viewModel.folders.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.move_to_folder_empty),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    viewModel.folders.forEach { folder ->
-                        FolderChoiceRow(
-                            label = folder.name,
-                            selected = folderId == folder.id,
-                            onClick = {
-                                if (folderId != folder.id) {
-                                    folderId = folder.id
-                                    markChanged()
-                                }
-                                showFolderPicker = false
-                            },
-                        )
-                    }
-                    if (folderId.isNotEmpty()) {
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                        )
-                        FolderChoiceRow(
-                            label = stringResource(R.string.remove_from_folder),
-                            selected = false,
-                            onClick = {
-                                folderId = ""
-                                markChanged()
-                                showFolderPicker = false
-                            },
-                        )
-                    }
+        ChoiceSheet(
+            title = stringResource(R.string.move_to_folder),
+            options = viewModel.folders.map { it.name to it.id },
+            selected = folderId,
+            onDismiss = { showFolderPicker = false },
+            onSelect = { id ->
+                if (folderId != id) {
+                    folderId = id
+                    markChanged()
                 }
+                showFolderPicker = false
             },
-            confirmButton = {
-                TextButton(onClick = { showFolderPicker = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
+            emptyText = stringResource(R.string.move_to_folder_empty),
+            extraActionLabel = if (folderId.isNotEmpty()) {
+                stringResource(R.string.remove_from_folder)
+            } else {
+                null
+            },
+            onExtraAction = {
+                folderId = ""
+                markChanged()
+                showFolderPicker = false
             },
         )
     }
@@ -752,37 +721,6 @@ private fun FormatIconButton(
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
-        )
-    }
-}
-
-@Composable
-private fun FolderChoiceRow(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .selectable(
-                selected = selected,
-                role = Role.RadioButton,
-                onClick = onClick,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 12.dp),
         )
     }
 }
