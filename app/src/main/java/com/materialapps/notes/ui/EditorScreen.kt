@@ -63,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -149,7 +150,7 @@ fun EditorScreen(
     var showFolderPicker by remember { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
     var showFormatting by rememberSaveable { mutableStateOf(false) }
-    var menuExpanded by remember { mutableStateOf(false) }
+    var isWriting by rememberSaveable(id) { mutableStateOf(existing == null) }
     var revision by remember { mutableIntStateOf(0) }
     var lastBody by rememberSaveable(id) { mutableStateOf(body.text.toString()) }
     var wordCount by remember { mutableIntStateOf(countWords(body.text)) }
@@ -305,10 +306,29 @@ fun EditorScreen(
         containerColor = notesPageColor(),
         topBar = {
             EditorTopRow(
+                isWriting = isWriting,
+                canUndo = body.undoState.canUndo,
+                canRedo = body.undoState.canRedo,
                 onBack = { close() },
+                onUndo = {
+                    body.undoState.undo()
+                    markChanged()
+                },
+                onRedo = {
+                    body.undoState.redo()
+                    markChanged()
+                },
+                onDone = {
+                    save()
+                    keyboard?.hide()
+                    focusManager.clearFocus()
+                    isWriting = false
+                },
                 onPin = { onShowMessage(featureUnavailable) },
                 onLabel = { showFolderPicker = true },
-                onArchive = { onShowMessage(featureUnavailable) },
+                onInfo = { showInfo = true },
+                onDelete = { deleteNoteNow() },
+                onHideKeyboard = { keyboard?.hide() },
             )
         },
         bottomBar = {
@@ -363,57 +383,6 @@ fun EditorScreen(
                         }
                     }
                     Spacer(Modifier.weight(1f))
-                    EditorCircleButton(
-                        iconRes = R.drawable.ic_undo,
-                        description = stringResource(R.string.undo),
-                        enabled = body.undoState.canUndo,
-                        onClick = {
-                            body.undoState.undo()
-                            markChanged()
-                        },
-                    )
-                    EditorCircleButton(
-                        iconRes = R.drawable.ic_redo,
-                        description = stringResource(R.string.redo),
-                        enabled = body.undoState.canRedo,
-                        onClick = {
-                            body.undoState.redo()
-                            markChanged()
-                        },
-                    )
-                    Box {
-                        EditorCircleButton(
-                            iconRes = R.drawable.ic_more_vert,
-                            description = stringResource(R.string.more_options),
-                            onClick = { menuExpanded = true },
-                        )
-                        DropdownMenu(
-                            expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false },
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.note_info)) },
-                                onClick = {
-                                    menuExpanded = false
-                                    showInfo = true
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.delete_note)) },
-                                onClick = {
-                                    menuExpanded = false
-                                    deleteNoteNow()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.hide_keyboard)) },
-                                onClick = {
-                                    menuExpanded = false
-                                    keyboard?.hide()
-                                },
-                            )
-                        }
-                    }
                 }
             }
         },
@@ -430,7 +399,9 @@ fun EditorScreen(
                     title = it
                     markChanged()
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { if (it.isFocused) isWriting = true },
                 textStyle = MaterialTheme.typography.headlineMedium.copy(
                     color = MaterialTheme.colorScheme.onSurface,
                 ),
@@ -476,7 +447,8 @@ fun EditorScreen(
                     placeholder = stringResource(R.string.editor_title),
                     modifier = Modifier
                         .fillMaxSize()
-                        .focusRequester(bodyFocus),
+                        .focusRequester(bodyFocus)
+                        .onFocusChanged { if (it.isFocused) isWriting = true },
                 )
             }
         }
@@ -548,11 +520,21 @@ fun EditorScreen(
 
 @Composable
 private fun EditorTopRow(
+    isWriting: Boolean,
+    canUndo: Boolean,
+    canRedo: Boolean,
     onBack: () -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onDone: () -> Unit,
     onPin: () -> Unit,
     onLabel: () -> Unit,
-    onArchive: () -> Unit,
+    onInfo: () -> Unit,
+    onDelete: () -> Unit,
+    onHideKeyboard: () -> Unit,
 ) {
+    var menuExpanded by remember { mutableStateOf(false) }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -560,52 +542,157 @@ private fun EditorTopRow(
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_back),
-                contentDescription = stringResource(R.string.back),
-            )
+        if (isWriting) {
+            EditorPill {
+                EditorPillIconButton(
+                    iconRes = R.drawable.ic_undo,
+                    description = stringResource(R.string.undo),
+                    enabled = canUndo,
+                    onClick = onUndo,
+                )
+                EditorPillIconButton(
+                    iconRes = R.drawable.ic_redo,
+                    description = stringResource(R.string.redo),
+                    enabled = canRedo,
+                    onClick = onRedo,
+                )
+            }
+        } else {
+            IconButton(onClick = onBack) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_back),
+                    contentDescription = stringResource(R.string.back),
+                )
+            }
         }
         Spacer(Modifier.weight(1f))
-        EditorSquareButton(
-            iconRes = R.drawable.ic_push_pin,
-            description = stringResource(R.string.pin_note),
-            onClick = onPin,
-        )
-        EditorSquareButton(
-            iconRes = R.drawable.ic_label,
-            description = stringResource(R.string.move_to_folder),
-            onClick = onLabel,
-        )
-        EditorSquareButton(
-            iconRes = R.drawable.ic_archive,
-            description = stringResource(R.string.archive_note),
-            onClick = onArchive,
+        if (isWriting) {
+            EditorPill {
+                EditorMoreButton(
+                    expanded = menuExpanded,
+                    onExpandedChange = { menuExpanded = it },
+                    onInfo = onInfo,
+                    onDelete = onDelete,
+                    onHideKeyboard = onHideKeyboard,
+                )
+            }
+            Spacer(Modifier.size(8.dp))
+            Surface(
+                onClick = onDone,
+                modifier = Modifier.size(48.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_check),
+                        contentDescription = stringResource(R.string.save),
+                    )
+                }
+            }
+        } else {
+            EditorPill {
+                EditorPillIconButton(
+                    iconRes = R.drawable.ic_push_pin,
+                    description = stringResource(R.string.pin_note),
+                    onClick = onPin,
+                )
+                EditorPillIconButton(
+                    iconRes = R.drawable.ic_label,
+                    description = stringResource(R.string.move_to_folder),
+                    onClick = onLabel,
+                )
+                EditorMoreButton(
+                    expanded = menuExpanded,
+                    onExpandedChange = { menuExpanded = it },
+                    onInfo = onInfo,
+                    onDelete = onDelete,
+                    onHideKeyboard = onHideKeyboard,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditorPill(content: @Composable () -> Unit) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun EditorPillIconButton(
+    iconRes: Int,
+    description: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(48.dp)
+            .alpha(if (enabled) 1f else 0.38f),
+        enabled = enabled,
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = description,
+            modifier = Modifier.size(24.dp),
         )
     }
 }
 
 @Composable
-private fun EditorSquareButton(
-    iconRes: Int,
-    description: String,
-    onClick: () -> Unit,
+private fun EditorMoreButton(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onInfo: () -> Unit,
+    onDelete: () -> Unit,
+    onHideKeyboard: () -> Unit,
 ) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.size(48.dp),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
+    Box {
+        EditorPillIconButton(
+            iconRes = R.drawable.ic_more_vert,
+            description = stringResource(R.string.more_options),
+            onClick = { onExpandedChange(true) },
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { onExpandedChange(false) },
         ) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = description,
-                modifier = Modifier.size(24.dp),
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.note_info)) },
+                onClick = {
+                    onExpandedChange(false)
+                    onInfo()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.delete_note)) },
+                onClick = {
+                    onExpandedChange(false)
+                    onDelete()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.hide_keyboard)) },
+                onClick = {
+                    onExpandedChange(false)
+                    onHideKeyboard()
+                },
             )
         }
     }
