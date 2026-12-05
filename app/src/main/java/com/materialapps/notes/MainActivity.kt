@@ -98,6 +98,10 @@ class MainActivity : ComponentActivity() {
                         android.graphics.Color.TRANSPARENT,
                         android.graphics.Color.TRANSPARENT,
                     ) { dark },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT,
+                    ) { dark },
                 )
             }
             NotesTheme(
@@ -196,8 +200,8 @@ private fun NotesApp(viewModel: NotesViewModel) {
         // animating in), so a drag can dismiss it, but a closed drawer has no edge-swipe target.
         // The menu button remains the only way in.
         gesturesEnabled = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open,
-        // M3 modal scrim: 40% over the scrim role. The stock default is lighter.
-        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f),
+        // M3 modal scrim: 32% over the scrim role. The stock default is lighter.
+        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f),
         drawerContent = {
             NotesDrawer(
                 viewModel = viewModel,
@@ -320,7 +324,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
                         MaterialTheme.colorScheme.inverseSurface
                     },
                     contentColor = if (storageError) {
-                        MaterialTheme.colorScheme.error
+                        MaterialTheme.colorScheme.onErrorContainer
                     } else {
                         MaterialTheme.colorScheme.inverseOnSurface
                     },
@@ -474,7 +478,7 @@ private fun NotesDrawer(
 
                 Spacer(Modifier.height(8.dp))
                 HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outline,
+                    color = MaterialTheme.colorScheme.outlineVariant,
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
                 Spacer(Modifier.height(8.dp))

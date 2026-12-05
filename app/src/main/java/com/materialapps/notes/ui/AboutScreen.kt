@@ -29,6 +29,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.materialapps.notes.R
+import com.materialapps.notes.notesBarColor
+import com.materialapps.notes.notesCardColor
+import com.materialapps.notes.notesPageColor
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
@@ -36,7 +39,7 @@ fun AboutScreen(onBack: () -> Unit) {
     val version = remember(context) { appVersion(context) }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = notesPageColor(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.about_title)) },
@@ -49,7 +52,7 @@ fun AboutScreen(onBack: () -> Unit) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    containerColor = notesBarColor(),
                 ),
             )
         },
@@ -66,7 +69,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = stringResource(R.string.about_tagline),
@@ -87,7 +90,7 @@ fun AboutScreen(onBack: () -> Unit) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                color = notesCardColor(),
             ) {
                 Column(Modifier.padding(20.dp)) {
                     Text(
@@ -113,7 +116,7 @@ fun AboutScreen(onBack: () -> Unit) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                color = notesCardColor(),
             ) {
                 Column(Modifier.padding(20.dp)) {
                     Text(

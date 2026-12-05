@@ -69,6 +69,9 @@ import com.materialapps.notes.R
 import com.materialapps.notes.data.Backup
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.data.ThemeMode
+import com.materialapps.notes.notesBarColor
+import com.materialapps.notes.notesCardColor
+import com.materialapps.notes.notesPageColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -135,7 +138,7 @@ fun SettingsScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = notesPageColor(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_title)) },
@@ -148,7 +151,7 @@ fun SettingsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    containerColor = notesBarColor(),
                 ),
             )
         },
@@ -390,7 +393,7 @@ private fun SettingsCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        color = notesCardColor(),
     ) {
         Column(content = content)
     }

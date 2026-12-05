@@ -95,6 +95,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.materialapps.notes.R
 import com.materialapps.notes.model.Note
+import com.materialapps.notes.notesBarColor
+import com.materialapps.notes.notesPageColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -312,14 +314,14 @@ fun EditorScreen(
     val bodyStyle = MaterialTheme.typography.bodyLarge.copy(
         fontSize = viewModel.textSizeSp.sp,
         lineHeight = (viewModel.textSizeSp + 6).sp,
-        color = MaterialTheme.colorScheme.onBackground,
+        color = MaterialTheme.colorScheme.onSurface,
     )
 
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .imePadding(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = notesPageColor(),
         topBar = {
             TopAppBar(
                 navigationIcon = {
@@ -366,7 +368,7 @@ fun EditorScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    containerColor = notesBarColor(),
                 ),
             )
         },
@@ -398,7 +400,7 @@ fun EditorScreen(
                         .fillMaxWidth()
                         .focusRequester(titleFocus),
                     textStyle = MaterialTheme.typography.headlineMedium.copy(
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = MaterialTheme.colorScheme.onSurface,
                     ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     singleLine = true,
@@ -423,7 +425,7 @@ fun EditorScreen(
                 Text(
                     text = title.ifBlank { stringResource(R.string.untitled) },
                     style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
@@ -798,7 +800,7 @@ private fun NoteBodyField(
     placeholder: String,
     modifier: Modifier = Modifier,
 ) {
-    val textColor = MaterialTheme.colorScheme.onBackground
+    val textColor = MaterialTheme.colorScheme.onSurface
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
     val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     val primary = MaterialTheme.colorScheme.primary

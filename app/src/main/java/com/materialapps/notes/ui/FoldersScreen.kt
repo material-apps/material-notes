@@ -36,6 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.materialapps.notes.R
 import com.materialapps.notes.model.Folder
+import com.materialapps.notes.notesBarColor
+import com.materialapps.notes.notesCardColor
+import com.materialapps.notes.notesPageColor
 
 @Composable
 fun FoldersScreen(
@@ -53,7 +56,7 @@ fun FoldersScreen(
     val folderDeletedMessage = stringResource(R.string.folder_deleted)
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = notesPageColor(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.folders)) },
@@ -74,7 +77,7 @@ fun FoldersScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    containerColor = notesBarColor(),
                 ),
             )
         },
@@ -114,7 +117,7 @@ fun FoldersScreen(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.extraLarge,
                             colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                containerColor = notesCardColor(),
                             ),
                         ) {
                             Row(

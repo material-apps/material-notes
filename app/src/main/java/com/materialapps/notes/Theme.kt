@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -275,4 +276,52 @@ fun NotesTheme(
         typography = NotesTypography,
         content = content,
     )
+}
+
+/**
+ * True when the active scheme is dark. Compares the surface luminance instead of any single
+ * role so the same check covers seed-based, monochrome, and Dynamic Color schemes.
+ */
+@Composable
+fun isNotesDarkScheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+
+/**
+ * Page background: the base surface in dark mode (containers sit above it) and the low
+ * container tone in light mode, which keeps the established light layout unchanged.
+ */
+@Composable
+fun notesPageColor(): Color = if (isNotesDarkScheme()) {
+    MaterialTheme.colorScheme.surface
+} else {
+    MaterialTheme.colorScheme.surfaceContainerLow
+}
+
+/**
+ * Card and search-pill surface: a high container tone in dark mode for tonal separation from
+ * the page, and the lowest container tone in light mode as before.
+ */
+@Composable
+fun notesCardColor(): Color = if (isNotesDarkScheme()) {
+    MaterialTheme.colorScheme.surfaceContainerHigh
+} else {
+    MaterialTheme.colorScheme.surfaceContainerLowest
+}
+
+/** Bottom-sheet surface: high container in dark mode, lowest container in light mode. */
+@Composable
+fun notesSheetColor(): Color = if (isNotesDarkScheme()) {
+    MaterialTheme.colorScheme.surfaceContainerHigh
+} else {
+    MaterialTheme.colorScheme.surfaceContainerLowest
+}
+
+/**
+ * Top app bar surface: one tonal step above the dark page so the bar separates from content,
+ * and the low container tone in light mode as before.
+ */
+@Composable
+fun notesBarColor(): Color = if (isNotesDarkScheme()) {
+    MaterialTheme.colorScheme.surfaceContainer
+} else {
+    MaterialTheme.colorScheme.surfaceContainerLow
 }

@@ -92,6 +92,9 @@ import com.materialapps.notes.R
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.full
 import com.materialapps.notes.model.Note
+import com.materialapps.notes.notesCardColor
+import com.materialapps.notes.notesPageColor
+import com.materialapps.notes.notesSheetColor
 import com.materialapps.notes.sheetTop
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -169,7 +172,7 @@ fun NotesScreen(
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = notesPageColor(),
             topBar = {
                 NotesTopBar(
                     viewMode = viewModel.viewMode,
@@ -299,7 +302,7 @@ private fun CapsuleSearchMorph(
     content: @Composable () -> Unit,
 ) {
     val surface = MaterialTheme.colorScheme.surfaceContainerLow
-    val pillSurface = MaterialTheme.colorScheme.surfaceContainerLowest
+    val pillSurface = notesCardColor()
     val shapes = MaterialTheme.shapes
     val density = LocalDensity.current
     // Calm Expressive rect halfway through the expansion: the 20dp large-increased token.
@@ -579,10 +582,10 @@ private fun SearchPill(
             .clip(MaterialTheme.shapes.full)
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
+                color = MaterialTheme.colorScheme.outline,
                 shape = MaterialTheme.shapes.full,
             )
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .background(notesCardColor())
             .clickable(
                 onClickLabel = searchLabel,
                 role = Role.Button,
@@ -674,7 +677,7 @@ private fun SortSheet(
         // tight under the edge.
         shape = MaterialTheme.shapes.sheetTop,
         dragHandle = null,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        containerColor = notesSheetColor(),
     ) {
         Column(
             modifier = Modifier
@@ -739,9 +742,9 @@ private fun SortSheetRow(
             .clip(MaterialTheme.shapes.full)
             .background(
                 if (selected) {
-                    // Fixed roles stay the same in light and dark; the selected pill reads as
-                    // a consistent highlight against the sheet in both themes.
-                    MaterialTheme.colorScheme.primaryFixed
+                    // Selected container role: tonal emphasis that stays legible on the sheet
+                    // in both themes.
+                    MaterialTheme.colorScheme.secondaryContainer
                 } else {
                     Color.Transparent
                 },
@@ -758,7 +761,7 @@ private fun SortSheetRow(
             Icon(
                 painter = painterResource(R.drawable.ic_check),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryFixed,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(24.dp),
             )
             Spacer(Modifier.width(16.dp))
@@ -771,7 +774,7 @@ private fun SortSheetRow(
                 MaterialTheme.typography.bodyLarge
             },
             color = if (selected) {
-                MaterialTheme.colorScheme.onPrimaryFixed
+                MaterialTheme.colorScheme.onSecondaryContainer
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
@@ -848,7 +851,7 @@ private fun NoteCard(
             ),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            containerColor = notesCardColor(),
         ),
     ) {
         Column(Modifier.padding(20.dp)) {
