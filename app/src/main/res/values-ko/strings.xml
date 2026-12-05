@@ -176,4 +176,7 @@
     <string name="pin">고정</string>
     <string name="label">라벨</string>
     <string name="find_in_page">페이지에서 찾기</string>
+    <string name="add_to_note">메모에 추가</string>
+    <string name="image">이미지</string>
+    <string name="background_color">배경색</string>
 </resources>

@@ -316,6 +316,47 @@ fun notesSheetColor(): Color = if (isNotesDarkScheme()) {
     MaterialTheme.colorScheme.surfaceContainerLowest
 }
 
+/** Container, primary content, and muted content roles for a note's persistent tint. */
+data class NotePalette(
+    val container: Color,
+    val content: Color,
+    val muted: Color,
+)
+
+/**
+ * Per-note HCT tint expressed as Material container roles. The default tint falls back to the
+ * existing page or card helpers so untinted notes keep their established surfaces.
+ */
+@Composable
+fun notePalette(tint: String, page: Boolean): NotePalette {
+    val scheme = MaterialTheme.colorScheme
+    return when (tint) {
+        "primary" -> NotePalette(
+            container = scheme.primaryContainer,
+            content = scheme.onPrimaryContainer,
+            muted = scheme.onPrimaryContainer.copy(alpha = 0.72f),
+        )
+
+        "secondary" -> NotePalette(
+            container = scheme.secondaryContainer,
+            content = scheme.onSecondaryContainer,
+            muted = scheme.onSecondaryContainer.copy(alpha = 0.72f),
+        )
+
+        "tertiary" -> NotePalette(
+            container = scheme.tertiaryContainer,
+            content = scheme.onTertiaryContainer,
+            muted = scheme.onTertiaryContainer.copy(alpha = 0.72f),
+        )
+
+        else -> NotePalette(
+            container = if (page) notesPageColor() else notesCardColor(),
+            content = scheme.onSurface,
+            muted = scheme.onSurfaceVariant,
+        )
+    }
+}
+
 /**
  * Top app bar surface: one tonal step above the dark page so the bar separates from content,
  * and the low container tone in light mode as before.

@@ -177,4 +177,7 @@
     <string name="pin">Sematkan</string>
     <string name="label">Label</string>
     <string name="find_in_page">Cari di halaman</string>
+    <string name="add_to_note">Tambahkan ke catatan</string>
+    <string name="image">Gambar</string>
+    <string name="background_color">Warna latar</string>
 </resources>

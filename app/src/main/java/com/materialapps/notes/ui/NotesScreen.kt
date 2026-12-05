@@ -88,6 +88,7 @@ import com.materialapps.notes.full
 import com.materialapps.notes.model.Note
 import com.materialapps.notes.notesCardColor
 import com.materialapps.notes.notesPageColor
+import com.materialapps.notes.notePalette
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -710,6 +711,7 @@ private fun NoteCard(
 ) {
     val context = LocalContext.current
     val folderName = viewModel.folderName(note.folderId)
+    val palette = notePalette(note.tint, page = false)
     val dateLabel = if (viewModel.sortOrder == SettingsPrefs.SORT_CREATED) {
         stringResource(R.string.created_label, relativeTime(context, note.createdAt))
     } else {
@@ -727,7 +729,8 @@ private fun NoteCard(
             ),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = notesCardColor(),
+            containerColor = palette.container,
+            contentColor = palette.content,
         ),
     ) {
         Column(Modifier.padding(20.dp)) {
@@ -735,7 +738,7 @@ private fun NoteCard(
                 Text(
                     text = note.title.ifBlank { stringResource(R.string.untitled) },
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = palette.content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -743,7 +746,7 @@ private fun NoteCard(
                 Text(
                     text = dateLabel,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = palette.muted,
                     maxLines = 1,
                     modifier = Modifier.padding(start = 12.dp),
                 )
@@ -753,7 +756,7 @@ private fun NoteCard(
                     stringResource(R.string.no_additional_text)
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = palette.muted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 8.dp),
@@ -762,7 +765,7 @@ private fun NoteCard(
                 Text(
                     text = stringResource(R.string.in_folder, folderName),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = palette.content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 12.dp),

@@ -181,4 +181,7 @@
     <string name="pin">Fixar</string>
     <string name="label">Etiquetar</string>
     <string name="find_in_page">Localizar na página</string>
+    <string name="add_to_note">Adicionar à nota</string>
+    <string name="image">Imagem</string>
+    <string name="background_color">Cor de fundo</string>
 </resources>

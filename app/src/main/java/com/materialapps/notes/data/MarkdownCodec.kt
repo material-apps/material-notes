@@ -37,6 +37,7 @@ object MarkdownCodec {
             append("created: ").append(note.createdAt).append('\n')
             append("updated: ").append(note.updatedAt).append('\n')
             append("folder: ").append(quote(note.folderId)).append('\n')
+            append("tint: ").append(note.tint).append('\n')
             append("---\n")
             append(body)
         }
@@ -74,6 +75,7 @@ object MarkdownCodec {
             updatedAt = meta["updated"]?.toLongOrNull() ?: now,
             spans = parsed.second,
             folderId = unquote(meta["folder"].orEmpty()),
+            tint = meta["tint"].orEmpty(),
         )
     }
 

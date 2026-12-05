@@ -176,4 +176,7 @@
     <string name="pin">釘選</string>
     <string name="label">標籤</string>
     <string name="find_in_page">在頁面中尋找</string>
+    <string name="add_to_note">加入筆記</string>
+    <string name="image">圖片</string>
+    <string name="background_color">背景顏色</string>
 </resources>

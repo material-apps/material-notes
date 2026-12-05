@@ -10,6 +10,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -113,6 +114,7 @@ import com.materialapps.notes.model.Note
 import com.materialapps.notes.notesCardColor
 import com.materialapps.notes.notesPageColor
 import com.materialapps.notes.notesSheetColor
+import com.materialapps.notes.notePalette
 import com.materialapps.notes.sheetTop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -156,6 +158,7 @@ fun EditorScreen(
     var folderId by rememberSaveable(id) {
         mutableStateOf(existing?.folderId ?: viewModel.newNoteFolderId)
     }
+    var tint by rememberSaveable(id) { mutableStateOf(existing?.tint.orEmpty()) }
     val body = rememberSaveable(id, saver = RichTextStateSaver) {
         createRichTextState(
             existing?.body.orEmpty(),
@@ -167,6 +170,8 @@ fun EditorScreen(
     var deleted by remember { mutableStateOf(false) }
     var showFolderPicker by remember { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
+    var showAddSheet by remember { mutableStateOf(false) }
+    var showColorSheet by remember { mutableStateOf(false) }
     var showFormatting by rememberSaveable { mutableStateOf(false) }
     var isWriting by rememberSaveable(id) { mutableStateOf(existing == null) }
     var revision by remember { mutableIntStateOf(0) }
@@ -260,7 +265,8 @@ fun EditorScreen(
             current.title == cleanTitle &&
             current.body == text &&
             current.spans == spans &&
-            current.folderId == folderId
+            current.folderId == folderId &&
+            current.tint == tint
         ) {
             saved = true
             dirty = false
@@ -275,6 +281,7 @@ fun EditorScreen(
                 updatedAt = System.currentTimeMillis(),
                 spans = spans,
                 folderId = folderId,
+                tint = tint,
             ),
         )
         saved = true
@@ -298,6 +305,7 @@ fun EditorScreen(
             updatedAt = System.currentTimeMillis(),
             spans = serializeSpans(body),
             folderId = folderId,
+            tint = tint,
         )
         val wasSaved = saved
         deleted = true
@@ -372,10 +380,11 @@ fun EditorScreen(
         }
     }
 
+    val palette = notePalette(tint, page = true)
     val bodyStyle = MaterialTheme.typography.bodyLarge.copy(
         fontSize = viewModel.textSizeSp.sp,
         lineHeight = (viewModel.textSizeSp + 6).sp,
-        color = MaterialTheme.colorScheme.onSurface,
+        color = palette.content,
     )
 
     Box(Modifier.fillMaxSize()) {
@@ -383,12 +392,13 @@ fun EditorScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .imePadding(),
-            containerColor = notesPageColor(),
+            containerColor = palette.container,
             topBar = {
             EditorTopRow(
                 isWriting = isWriting,
                 canUndo = body.undoState.canUndo,
                 canRedo = body.undoState.canRedo,
+                contentColor = palette.content,
                 onBack = { close() },
                 onUndo = {
                     body.undoState.undo()
@@ -418,7 +428,10 @@ fun EditorScreen(
         },
         bottomBar = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                AnimatedVisibility(visible = showFormatting) {
+                LaunchedEffect(isWriting) {
+                    if (!isWriting) showFormatting = false
+                }
+                AnimatedVisibility(visible = showFormatting && isWriting) {
                     EditorToolbar(
                         state = body,
                         onFormat = { applyFormat(it) },
@@ -435,22 +448,30 @@ fun EditorScreen(
                 ) {
                     EditorCircleButton(
                         iconRes = R.drawable.ic_add,
-                        description = stringResource(R.string.checklist),
-                        onClick = { applyFormat { togglePrefix(body, PrefixKind.CHECK) } },
+                        description = stringResource(R.string.add_to_note),
+                        enabled = isWriting,
+                        onClick = { showAddSheet = true },
+                    )
+                    EditorCircleButton(
+                        iconRes = R.drawable.ic_palette,
+                        description = stringResource(R.string.background_color),
+                        onClick = { showColorSheet = true },
                     )
                     val formatting = stringResource(R.string.formatting)
                     Surface(
-                        onClick = { showFormatting = !showFormatting },
+                        onClick = { if (isWriting) showFormatting = !showFormatting },
                         modifier = Modifier
                             .size(48.dp)
+                            .alpha(if (isWriting) 1f else 0.38f)
                             .semantics { contentDescription = formatting },
+                        enabled = isWriting,
                         shape = CircleShape,
-                        color = if (showFormatting) {
+                        color = if (showFormatting && isWriting) {
                             MaterialTheme.colorScheme.secondaryContainer
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHigh
                         },
-                        contentColor = if (showFormatting) {
+                        contentColor = if (showFormatting && isWriting) {
                             MaterialTheme.colorScheme.onSecondaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurface
@@ -492,9 +513,9 @@ fun EditorScreen(
                         .fillMaxWidth()
                         .onFocusChanged { if (it.isFocused) isWriting = true },
                     textStyle = MaterialTheme.typography.headlineMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = palette.content,
                     ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    cursorBrush = SolidColor(palette.content),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     keyboardActions = KeyboardActions(
@@ -506,9 +527,7 @@ fun EditorScreen(
                                 Text(
                                     text = stringResource(R.string.title_hint),
                                     style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                        alpha = 0.6f,
-                                    ),
+                                    color = palette.muted,
                                 )
                             }
                             inner()
@@ -534,6 +553,9 @@ fun EditorScreen(
                             markChanged()
                         },
                         placeholder = stringResource(R.string.editor_title),
+                        textColor = palette.content,
+                        mutedColor = palette.muted,
+                        containerColor = palette.container,
                         modifier = Modifier
                             .fillMaxSize()
                             .focusRequester(bodyFocus)
@@ -681,6 +703,172 @@ fun EditorScreen(
             },
         )
     }
+
+    if (showAddSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showAddSheet = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = MaterialTheme.shapes.sheetTop,
+            dragHandle = null,
+            containerColor = notesSheetColor(),
+        ) {
+            Text(
+                text = stringResource(R.string.add_to_note),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(
+                    start = 24.dp,
+                    end = 24.dp,
+                    top = 24.dp,
+                    bottom = 8.dp,
+                ),
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(bottom = 8.dp),
+            ) {
+                AddActionRow(
+                    iconRes = R.drawable.ic_image,
+                    label = stringResource(R.string.image),
+                    onClick = {
+                        showAddSheet = false
+                        onShowMessage(featureUnavailable)
+                    },
+                )
+                AddActionRow(
+                    iconRes = R.drawable.ic_checklist,
+                    label = stringResource(R.string.checklist),
+                    onClick = {
+                        showAddSheet = false
+                        applyFormat { togglePrefix(body, PrefixKind.CHECK) }
+                    },
+                )
+            }
+        }
+    }
+
+    if (showColorSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showColorSheet = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = MaterialTheme.shapes.sheetTop,
+            dragHandle = null,
+            containerColor = notesSheetColor(),
+        ) {
+            Text(
+                text = stringResource(R.string.background_color),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(
+                    start = 24.dp,
+                    end = 24.dp,
+                    top = 24.dp,
+                    bottom = 8.dp,
+                ),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf("", "primary", "secondary", "tertiary").forEach { value ->
+                    TintSwatch(
+                        tint = value,
+                        selected = tint == value,
+                        onSelect = {
+                            tint = value
+                            markChanged()
+                            showColorSheet = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddActionRow(
+    iconRes: Int,
+    label: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.size(16.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@Composable
+private fun TintSwatch(
+    tint: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val container = when (tint) {
+        "primary" -> scheme.primaryContainer
+        "secondary" -> scheme.secondaryContainer
+        "tertiary" -> scheme.tertiaryContainer
+        else -> notesPageColor()
+    }
+    val content = when (tint) {
+        "primary" -> scheme.onPrimaryContainer
+        "secondary" -> scheme.onSecondaryContainer
+        "tertiary" -> scheme.onTertiaryContainer
+        else -> scheme.onSurface
+    }
+    val description = stringResource(R.string.background_color)
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(container)
+            .then(
+                if (selected) {
+                    Modifier.border(2.dp, content, CircleShape)
+                } else {
+                    Modifier
+                },
+            )
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onSelect,
+            )
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Icon(
+                painter = painterResource(R.drawable.ic_check),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = content,
+            )
+        }
+    }
 }
 
 @Composable
@@ -688,6 +876,7 @@ private fun EditorTopRow(
     isWriting: Boolean,
     canUndo: Boolean,
     canRedo: Boolean,
+    contentColor: Color,
     onBack: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
@@ -708,6 +897,7 @@ private fun EditorTopRow(
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_back),
                 contentDescription = stringResource(R.string.back),
+                tint = contentColor,
             )
         }
         Spacer(Modifier.weight(1f))
@@ -904,7 +1094,7 @@ private fun NoteActionsPanel(
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp, vertical = 16.dp),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NoteActionTile(
                             iconRes = R.drawable.ic_push_pin,
                             label = stringResource(R.string.pin),
@@ -1257,12 +1447,11 @@ private fun NoteBodyField(
     onTextLayout: (TextLayoutResult?) -> Unit,
     onToggleCheck: (Int, Int) -> Unit,
     placeholder: String,
+    textColor: Color,
+    mutedColor: Color,
+    containerColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    val textColor = MaterialTheme.colorScheme.onSurface
-    val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-    val primary = MaterialTheme.colorScheme.primary
     val input = remember { listContinuationTransformation() }
     val output = remember { checkboxOutputTransformation() }
 
@@ -1329,7 +1518,7 @@ private fun NoteBodyField(
         outputTransformation = output,
         onTextLayout = { onTextLayout(it()) },
         scrollState = scrollState,
-        cursorBrush = SolidColor(primary),
+        cursorBrush = SolidColor(textColor),
         decorator = TextFieldDecorator { inner ->
             Box {
                 if (state.text.isEmpty()) {

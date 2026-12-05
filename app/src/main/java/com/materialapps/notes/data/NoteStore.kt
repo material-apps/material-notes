@@ -114,6 +114,7 @@ object NoteStore {
                     updatedAt = item.optLong("updatedAt"),
                     spans = decodeLegacySpans(item.optJSONArray("spans"), body.length),
                     folderId = item.optString("folderId"),
+                    tint = item.optString("tint"),
                 ),
             )
         }

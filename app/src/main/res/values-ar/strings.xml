@@ -201,4 +201,7 @@
     <string name="pin">تثبيت</string>
     <string name="label">تسمية</string>
     <string name="find_in_page">بحث في الصفحة</string>
+    <string name="add_to_note">إضافة إلى الملاحظة</string>
+    <string name="image">صورة</string>
+    <string name="background_color">لون الخلفية</string>
 </resources>
