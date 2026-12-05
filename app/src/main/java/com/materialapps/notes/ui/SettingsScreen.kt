@@ -159,73 +159,63 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             SettingsSection(title = stringResource(R.string.editor_section)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SettingsCard {
-                        TextSizeRow(
-                            value = viewModel.textSizeSp,
-                            onValueChange = { viewModel.setTextSize(it) },
-                        )
-                    }
-                    SettingsCard {
-                        SettingsRow(
-                            title = stringResource(R.string.sort_notes),
-                            value = when (viewModel.sortOrder) {
-                                SettingsPrefs.SORT_CREATED -> stringResource(R.string.sort_created)
-                                SettingsPrefs.SORT_MODIFIED -> stringResource(R.string.sort_modified)
-                                else -> stringResource(R.string.sort_custom_default)
-                            },
-                            onClick = { dialog = "sort" },
-                        )
-                    }
-                    SettingsCard {
-                        SettingsRow(
-                            title = stringResource(R.string.folders),
-                            value = stringResource(R.string.manage_folders),
-                            onClick = onFolders,
-                        )
-                    }
+                // One grouped card per section: only the group's outer corners are rounded;
+                // rows inside share the surface and have square inner corners.
+                SettingsCard {
+                    TextSizeRow(
+                        value = viewModel.textSizeSp,
+                        onValueChange = { viewModel.setTextSize(it) },
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.sort_notes),
+                        value = when (viewModel.sortOrder) {
+                            SettingsPrefs.SORT_CREATED -> stringResource(R.string.sort_created)
+                            SettingsPrefs.SORT_MODIFIED -> stringResource(R.string.sort_modified)
+                            else -> stringResource(R.string.sort_custom_default)
+                        },
+                        onClick = { dialog = "sort" },
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.folders),
+                        value = stringResource(R.string.manage_folders),
+                        onClick = onFolders,
+                    )
                 }
             }
 
             SettingsSection(title = stringResource(R.string.appearance_section)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SettingsCard {
-                        SettingsRow(
-                            title = stringResource(R.string.theme),
-                            value = when (viewModel.themeMode) {
-                                ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
-                                ThemeMode.LIGHT -> stringResource(R.string.theme_light)
-                                ThemeMode.DARK -> stringResource(R.string.theme_dark)
-                            },
-                            onClick = { dialog = "theme" },
-                        )
+                SettingsCard {
+                    SettingsRow(
+                        title = stringResource(R.string.theme),
+                        value = when (viewModel.themeMode) {
+                            ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+                            ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+                            ThemeMode.DARK -> stringResource(R.string.theme_dark)
+                        },
+                        onClick = { dialog = "theme" },
+                    )
+                    val selectedColor = Color(viewModel.seedColor)
+                    val selectedOption = SeedColorOptions.firstOrNull { it.color == selectedColor }
+                    val selectedName = if (selectedOption == null) {
+                        null
+                    } else {
+                        stringResource(selectedOption.nameRes)
                     }
-                    SettingsCard {
-                        val selectedColor = Color(viewModel.seedColor)
-                        val selectedOption = SeedColorOptions.firstOrNull { it.color == selectedColor }
-                        val selectedName = if (selectedOption == null) {
-                            null
-                        } else {
-                            stringResource(selectedOption.nameRes)
-                        }
-                        SettingsRow(
-                            title = stringResource(R.string.theme_color_title),
-                            supporting = stringResource(R.string.theme_color_subtitle),
-                            value = selectedName,
-                            onClick = { showColorSheet = true },
-                            trailing = {
-                                SeedSwatch(color = selectedColor, size = 24.dp)
-                            },
-                        )
-                    }
-                    SettingsCard {
-                        SettingsSwitchRow(
-                            title = stringResource(R.string.dynamic_color_title),
-                            supporting = stringResource(R.string.dynamic_color_subtitle),
-                            checked = viewModel.dynamicColor,
-                            onCheckedChange = { viewModel.updateDynamicColor(it) },
-                        )
-                    }
+                    SettingsRow(
+                        title = stringResource(R.string.theme_color_title),
+                        supporting = stringResource(R.string.theme_color_subtitle),
+                        value = selectedName,
+                        onClick = { showColorSheet = true },
+                        trailing = {
+                            SeedSwatch(color = selectedColor, size = 24.dp)
+                        },
+                    )
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.dynamic_color_title),
+                        supporting = stringResource(R.string.dynamic_color_subtitle),
+                        checked = viewModel.dynamicColor,
+                        onCheckedChange = { viewModel.updateDynamicColor(it) },
+                    )
                 }
             }
 
@@ -241,36 +231,30 @@ fun SettingsScreen(
             }
 
             SettingsSection(title = stringResource(R.string.data_section)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SettingsCard {
-                        SettingsRow(
-                            title = stringResource(R.string.export_backup),
-                            supporting = stringResource(R.string.export_backup_hint),
-                            onClick = { exportLauncher.launch(backupFileName) },
-                        )
-                    }
-                    SettingsCard {
-                        SettingsRow(
-                            title = stringResource(R.string.import_backup),
-                            supporting = stringResource(R.string.import_backup_hint),
-                            onClick = {
-                                importLauncher.launch(
-                                    arrayOf(
-                                        "application/zip",
-                                        "application/json",
-                                        "text/plain",
-                                        "application/octet-stream",
-                                    ),
-                                )
-                            },
-                        )
-                    }
-                    SettingsCard {
-                        SettingsRow(
-                            title = stringResource(R.string.about),
-                            onClick = onAbout,
-                        )
-                    }
+                SettingsCard {
+                    SettingsRow(
+                        title = stringResource(R.string.export_backup),
+                        supporting = stringResource(R.string.export_backup_hint),
+                        onClick = { exportLauncher.launch(backupFileName) },
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.import_backup),
+                        supporting = stringResource(R.string.import_backup_hint),
+                        onClick = {
+                            importLauncher.launch(
+                                arrayOf(
+                                    "application/zip",
+                                    "application/json",
+                                    "text/plain",
+                                    "application/octet-stream",
+                                ),
+                            )
+                        },
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.about),
+                        onClick = onAbout,
+                    )
                 }
             }
 
