@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.materialapps.notes.R
+import com.materialapps.notes.data.AppLocale
 import com.materialapps.notes.data.Backup
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.data.ThemeMode
@@ -403,6 +404,7 @@ private data class LanguageOption(val tag: String, @StringRes val nameRes: Int)
 
 /** The 15 locales from DESIGN.md. Names stay in their own language. */
 private val LanguageOptions = listOf(
+    LanguageOption(AppLocale.SYSTEM_TAG, R.string.language_option_system),
     LanguageOption("en", R.string.language_option_en),
     LanguageOption("id", R.string.language_option_id),
     LanguageOption("de", R.string.language_option_de),

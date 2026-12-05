@@ -86,6 +86,8 @@
     <string name="settings_title">सेटिंग्स</string>
     <string name="editor_section">एडिटर</string>
     <string name="text_size">टेक्स्ट आकार</string>
+    <string name="text_size_preview_title">नमूना</string>
+    <string name="text_size_preview_body">यह टेक्स्ट आकार का पूर्वावलोकन दिखाने के लिए एक नमूना पाठ है।</string>
     <string name="sp_value">%1$d sp</string>
     <string name="sort_notes">नोट्स क्रमबद्ध करें</string>
     <string name="sort_by">इसके अनुसार</string>
@@ -118,6 +120,7 @@
     <string name="app_language">ऐप भाषा</string>
     <string name="language_title">भाषा</string>
     <string name="language_hint">इस ऐप में उपयोग होने वाली भाषा चुनें।</string>
+    <string name="language_option_system">सिस्टम डिफ़ॉल्ट</string>
     <string name="data_section">डेटा</string>
     <string name="export_backup">बैकअप निर्यात करें</string>
     <string name="export_backup_hint">सभी नोट्स और संग्रहों का ZIP संग्रह सहेजें।</string>

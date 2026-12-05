@@ -92,12 +92,12 @@ object SettingsPrefs {
         prefs(context).edit { putInt(KEY_SEED_COLOR, color) }
     }
 
-    fun appLocale(context: Context): String = AppLocale.normalize(
-        prefs(context).getString(KEY_APP_LOCALE, AppLocale.DEFAULT_TAG),
+    fun appLocale(context: Context): String = AppLocale.normalizeStored(
+        prefs(context).getString(KEY_APP_LOCALE, AppLocale.SYSTEM_TAG),
     )
 
     fun setAppLocale(context: Context, tag: String) {
-        prefs(context).edit { putString(KEY_APP_LOCALE, AppLocale.normalize(tag)) }
+        prefs(context).edit { putString(KEY_APP_LOCALE, AppLocale.normalizeStored(tag)) }
     }
 
     fun resolveDark(context: Context): Boolean = when (themeMode(context)) {

@@ -86,6 +86,8 @@
     <string name="settings_title">الإعدادات</string>
     <string name="editor_section">المحرر</string>
     <string name="text_size">حجم النص</string>
+    <string name="text_size_preview_title">نص تجريبي</string>
+    <string name="text_size_preview_body">هذا نص تجريبي لمعاينة حجم الخط. يمكنك تعديل هذا النص لاحقًا.</string>
     <string name="sp_value">%1$d sp</string>
     <string name="sort_notes">ترتيب الملاحظات</string>
     <string name="sort_by">الترتيب حسب</string>
@@ -118,6 +120,7 @@
     <string name="app_language">لغة التطبيق</string>
     <string name="language_title">اللغة</string>
     <string name="language_hint">اختر اللغة المستخدمة في هذا التطبيق.</string>
+    <string name="language_option_system">افتراضي النظام</string>
     <string name="data_section">البيانات</string>
     <string name="export_backup">تصدير نسخة احتياطية</string>
     <string name="export_backup_hint">احفظ أرشيف ZIP لكل الملاحظات والمجموعات.</string>

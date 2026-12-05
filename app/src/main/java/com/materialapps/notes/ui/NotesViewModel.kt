@@ -69,7 +69,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     var seedColor by mutableStateOf(SettingsPrefs.seedColor(application))
         private set
 
-    var appLocale by mutableStateOf(AppLocale.currentTag(application))
+    var appLocale by mutableStateOf(AppLocale.selectedTag(application))
         private set
 
     var newNoteFolderId by mutableStateOf("")
@@ -283,7 +283,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateAppLocale(tag: String) {
-        val value = AppLocale.normalize(tag)
+        val value = AppLocale.normalizeStored(tag)
         AppLocale.select(getApplication(), value)
         appLocale = value
     }

@@ -93,8 +93,8 @@
     <string name="settings_title">Settings</string>
     <string name="editor_section">Editor</string>
     <string name="text_size">Text size</string>
-    <string name="text_size_preview_title" translatable="false">Lorem ipsum</string>
-    <string name="text_size_preview_body" translatable="false">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante.</string>
+    <string name="text_size_preview_title">Lorem ipsum</string>
+    <string name="text_size_preview_body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante.</string>
     <string name="sp_value">%1$d sp</string>
     <string name="sort_notes">Sort notes</string>
     <string name="sort_by">Sort by</string>
@@ -127,6 +127,7 @@
     <string name="app_language">App language</string>
     <string name="language_title">Language</string>
     <string name="language_hint">Choose the language used in this app.</string>
+    <string name="language_option_system">System default</string>
     <string name="language_option_en" translatable="false">English</string>
     <string name="language_option_id" translatable="false">Indonesia</string>
     <string name="language_option_de" translatable="false">Deutsch</string>

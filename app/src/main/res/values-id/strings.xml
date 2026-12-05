@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Android may resolve Indonesian under the legacy "in" qualifier; keep values-in and values-id in sync. -->
 <resources>
     <string name="app_name">Catatan</string>
     <string name="drawer_title">Material Notes</string>
@@ -86,6 +87,8 @@
     <string name="settings_title">Setelan</string>
     <string name="editor_section">Editor</string>
     <string name="text_size">Ukuran teks</string>
+    <string name="text_size_preview_title">Lorem ipsum</string>
+    <string name="text_size_preview_body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante.</string>
     <string name="sp_value">%1$d sp</string>
     <string name="sort_notes">Urutkan catatan</string>
     <string name="sort_by">Urutkan menurut</string>
@@ -118,6 +121,7 @@
     <string name="app_language">Bahasa aplikasi</string>
     <string name="language_title">Bahasa</string>
     <string name="language_hint">Pilih bahasa yang digunakan di aplikasi ini.</string>
+    <string name="language_option_system">Bawaan sistem</string>
     <string name="data_section">Data</string>
     <string name="export_backup">Ekspor cadangan</string>
     <string name="export_backup_hint">Simpan arsip ZIP semua catatan dan koleksi.</string>

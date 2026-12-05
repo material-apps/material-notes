@@ -86,6 +86,8 @@
     <string name="settings_title">Ayarlar</string>
     <string name="editor_section">Düzenleyici</string>
     <string name="text_size">Metin boyutu</string>
+    <string name="text_size_preview_title">Lorem ipsum</string>
+    <string name="text_size_preview_body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante.</string>
     <string name="sp_value">%1$d sp</string>
     <string name="sort_notes">Notları sırala</string>
     <string name="sort_by">Sıralama ölçütü</string>
@@ -118,6 +120,7 @@
     <string name="app_language">Uygulama dili</string>
     <string name="language_title">Dil</string>
     <string name="language_hint">Bu uygulamada kullanılacak dili seçin.</string>
+    <string name="language_option_system">Sistem varsayılanı</string>
     <string name="data_section">Veriler</string>
     <string name="export_backup">Yedeği dışa aktar</string>
     <string name="export_backup_hint">Tüm notların ve koleksiyonların ZIP arşivini kaydedin.</string>

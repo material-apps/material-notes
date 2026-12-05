@@ -10,13 +10,17 @@ import java.util.Locale
 /**
  * In-app language selection.
  *
- * The tags mirror `res/xml/locales_config.xml`. Android 13+ persists the choice in the
- * platform [LocaleManager]; older releases persist it in [SettingsPrefs] and apply it by
- * wrapping the activity base context. No AppCompat dependency is needed.
+ * The tags mirror `res/xml/locales_config.xml`. [SYSTEM_TAG] follows the device language;
+ * an explicit tag overrides it. Android 13+ persists the choice in the platform
+ * [LocaleManager]; older releases persist it in [SettingsPrefs] and apply it by wrapping
+ * the activity base context. No AppCompat dependency is needed.
  */
 object AppLocale {
 
-    /** English is the source locale and the default for all 15 supported languages. */
+    /** Stored value that means "follow the system language". */
+    const val SYSTEM_TAG = "system"
+
+    /** English is the source locale and the fallback for unsupported languages. */
     const val DEFAULT_TAG = "en"
 
     /** DESIGN.md order: English first, then the other 14 supported locales. */
@@ -24,6 +28,9 @@ object AppLocale {
         "en", "id", "de", "es", "it", "pt", "fr", "ja",
         "zh-CN", "hi", "ar", "tr", "nl", "zh-TW", "ko",
     )
+
+    /** Stored mode for the picker: [SYSTEM_TAG] or one of [SUPPORTED_TAGS]. */
+    fun selectedTag(context: Context): String = SettingsPrefs.appLocale(context)
 
     /** Resolves the active tag, preferring the platform choice on Android 13+. */
     fun currentTag(context: Context): String {
@@ -35,18 +42,25 @@ object AppLocale {
                 ?.toLanguageTag()
             if (!tag.isNullOrBlank()) return normalize(tag)
         }
-        return SettingsPrefs.appLocale(context)
+        val stored = SettingsPrefs.appLocale(context)
+        return if (stored == SYSTEM_TAG) normalize(systemTag()) else stored
     }
 
-    /** Persists [tag] and applies it immediately. */
+    /** Persists [tag] (or [SYSTEM_TAG]) and applies it immediately. */
     fun select(context: Context, tag: String) {
-        val clean = normalize(tag)
+        val clean = normalizeStored(tag)
         SettingsPrefs.setAppLocale(context, clean)
+        val effective = if (clean == SYSTEM_TAG) normalize(systemTag()) else clean
         // Keep platform formatters (DateUtils, NumberFormat) on the same language as the UI.
-        Locale.setDefault(Locale.forLanguageTag(clean))
+        Locale.setDefault(Locale.forLanguageTag(effective))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.getSystemService(LocaleManager::class.java)
-                ?.applicationLocales = LocaleList.forLanguageTags(clean)
+                ?.applicationLocales =
+                if (clean == SYSTEM_TAG) {
+                    LocaleList.getEmptyLocaleList()
+                } else {
+                    LocaleList.forLanguageTags(clean)
+                }
         }
     }
 
@@ -56,16 +70,30 @@ object AppLocale {
      * level the process default locale is aligned so date/number formatters match the UI.
      */
     fun wrap(context: Context): Context {
-        val tag = currentTag(context)
-        val locale = Locale.forLanguageTag(tag)
-        Locale.setDefault(locale)
+        val stored = SettingsPrefs.appLocale(context)
+        if (stored == SYSTEM_TAG) {
+            Locale.setDefault(Locale.forLanguageTag(normalize(systemTag())))
+            return context
+        }
 
+        val locale = Locale.forLanguageTag(stored)
+        Locale.setDefault(locale)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return context
 
         val configuration = Configuration(context.resources.configuration)
         configuration.setLocale(locale)
         configuration.setLayoutDirection(locale)
         return context.createConfigurationContext(configuration)
+    }
+
+    /** Stored tags keep [SYSTEM_TAG]; anything else is mapped to a supported locale. */
+    fun normalizeStored(tag: String?): String =
+        if (tag == SYSTEM_TAG) SYSTEM_TAG else normalize(tag)
+
+    /** First language in the device locale list, falling back to [DEFAULT_TAG]. */
+    private fun systemTag(): String {
+        val locales = LocaleList.getDefault()
+        return if (locales.isEmpty) DEFAULT_TAG else locales[0].toLanguageTag()
     }
 
     /**

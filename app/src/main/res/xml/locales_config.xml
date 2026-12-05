@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- English is the source of truth. The other 14 locales are structural skeletons:
-         values-*/strings.xml stay empty until real translations land, so Android falls
-         back to English instead of showing machine-translated text. -->
+    <!-- English is the source of truth. All 14 non-English locales are translated.
+         values-in mirrors values-id for Android's legacy Indonesian qualifier. -->
     <locale android:name="en" />
     <locale android:name="id" />
     <locale android:name="de" />

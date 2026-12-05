@@ -86,6 +86,8 @@
     <string name="settings_title">Einstellungen</string>
     <string name="editor_section">Editor</string>
     <string name="text_size">Textgröße</string>
+    <string name="text_size_preview_title">Lorem ipsum</string>
+    <string name="text_size_preview_body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante.</string>
     <string name="sp_value">%1$d sp</string>
     <string name="sort_notes">Notizen sortieren</string>
     <string name="sort_by">Sortieren nach</string>
@@ -118,6 +120,7 @@
     <string name="app_language">App-Sprache</string>
     <string name="language_title">Sprache</string>
     <string name="language_hint">Wähle die Sprache für diese App.</string>
+    <string name="language_option_system">Systemstandard</string>
     <string name="data_section">Daten</string>
     <string name="export_backup">Backup exportieren</string>
     <string name="export_backup_hint">Speichere ein ZIP-Archiv aller Notizen und Sammlungen.</string>

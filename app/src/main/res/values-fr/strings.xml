@@ -86,6 +86,8 @@
     <string name="settings_title">Paramètres</string>
     <string name="editor_section">Éditeur</string>
     <string name="text_size">Taille du texte</string>
+    <string name="text_size_preview_title">Lorem ipsum</string>
+    <string name="text_size_preview_body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante.</string>
     <string name="sp_value">%1$d sp</string>
     <string name="sort_notes">Trier les notes</string>
     <string name="sort_by">Trier par</string>
@@ -118,6 +120,7 @@
     <string name="app_language">Langue de l’application</string>
     <string name="language_title">Langue</string>
     <string name="language_hint">Choisissez la langue de cette application.</string>
+    <string name="language_option_system">Par défaut du système</string>
     <string name="data_section">Données</string>
     <string name="export_backup">Exporter une sauvegarde</string>
     <string name="export_backup_hint">Enregistrez une archive ZIP de toutes les notes et collections.</string>
