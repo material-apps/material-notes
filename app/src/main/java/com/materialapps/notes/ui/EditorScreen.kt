@@ -701,7 +701,6 @@ fun EditorScreen(
                     markChanged()
                     save()
                 },
-                pinned = pinned,
                 onLabel = { showLabelPicker = true },
                 onMore = {
                     keyboard?.hide()

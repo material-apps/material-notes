@@ -633,7 +633,7 @@ fun clampPrefixSelection(state: TextFieldState) {
     val start = clamp(selection.start)
     val end = clamp(selection.max)
     if (start != selection.start || end != selection.max) {
-        state.edit { selection = TextRange(start, end) }
+        state.edit { this.selection = TextRange(start, end) }
     }
 }
 
