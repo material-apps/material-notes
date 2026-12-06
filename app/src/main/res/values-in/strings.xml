@@ -129,6 +129,7 @@
     <string name="color_red">Merah</string>
     <string name="color_pink">Merah muda</string>
     <string name="color_monochrome">Monokrom</string>
+    <string name="color_none">Tanpa warna</string>
     <string name="language_section">Bahasa</string>
     <string name="app_language">Bahasa aplikasi</string>
     <string name="language_title">Bahasa</string>

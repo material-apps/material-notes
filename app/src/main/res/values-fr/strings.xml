@@ -128,6 +128,7 @@
     <string name="color_red">Rouge</string>
     <string name="color_pink">Rose</string>
     <string name="color_monochrome">Monochrome</string>
+    <string name="color_none">Aucune couleur</string>
     <string name="language_section">Langue</string>
     <string name="app_language">Langue de l’application</string>
     <string name="language_title">Langue</string>

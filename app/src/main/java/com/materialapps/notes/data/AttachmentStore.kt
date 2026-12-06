@@ -115,6 +115,23 @@ object AttachmentStore {
         }
     }
 
+    /** Width / height of a stored image from its header, without decoding pixels. */
+    fun aspect(context: Context, relativePath: String): Float? {
+        val target = file(context, relativePath) ?: return null
+        return try {
+            if (!target.isFile) return null
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(target.absolutePath, bounds)
+            if (bounds.outWidth > 0 && bounds.outHeight > 0) {
+                bounds.outWidth.toFloat() / bounds.outHeight
+            } else {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     fun delete(context: Context, relativePath: String) {
         try {
             val target = file(context, relativePath) ?: return

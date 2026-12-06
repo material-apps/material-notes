@@ -128,6 +128,7 @@
     <string name="color_red">Rood</string>
     <string name="color_pink">Roze</string>
     <string name="color_monochrome">Monochroom</string>
+    <string name="color_none">Geen kleur</string>
     <string name="language_section">Taal</string>
     <string name="app_language">App-taal</string>
     <string name="language_title">Taal</string>

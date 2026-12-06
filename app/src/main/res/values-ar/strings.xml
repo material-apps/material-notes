@@ -128,6 +128,7 @@
     <string name="color_red">أحمر</string>
     <string name="color_pink">وردي</string>
     <string name="color_monochrome">أحادي اللون</string>
+    <string name="color_none">بدون لون</string>
     <string name="language_section">اللغة</string>
     <string name="app_language">لغة التطبيق</string>
     <string name="language_title">اللغة</string>

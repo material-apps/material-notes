@@ -139,6 +139,7 @@
     <string name="color_red">Red</string>
     <string name="color_pink">Pink</string>
     <string name="color_monochrome">Monochrome</string>
+    <string name="color_none">No color</string>
     <string name="language_section">Language</string>
     <string name="app_language">App language</string>
     <string name="language_title">Language</string>

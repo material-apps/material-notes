@@ -128,6 +128,7 @@
     <string name="color_red">レッド</string>
     <string name="color_pink">ピンク</string>
     <string name="color_monochrome">モノクロ</string>
+    <string name="color_none">色なし</string>
     <string name="language_section">言語</string>
     <string name="app_language">アプリの言語</string>
     <string name="language_title">言語</string>

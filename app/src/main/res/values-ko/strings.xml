@@ -128,6 +128,7 @@
     <string name="color_red">빨강</string>
     <string name="color_pink">분홍</string>
     <string name="color_monochrome">모노크롬</string>
+    <string name="color_none">색 없음</string>
     <string name="language_section">언어</string>
     <string name="app_language">앱 언어</string>
     <string name="language_title">언어</string>

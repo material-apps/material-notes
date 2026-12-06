@@ -3,6 +3,7 @@
 package com.materialapps.notes.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +28,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +77,26 @@ fun SeedSwatch(color: Color, size: Dp) {
     )
 }
 
+/** A hollow swatch with a slash, meaning "follow the app theme / no note color". */
+@Composable
+private fun NoColorSwatch(diameter: Dp) {
+    val fill = MaterialTheme.colorScheme.surfaceVariant
+    val outline = MaterialTheme.colorScheme.outline
+    val slash = MaterialTheme.colorScheme.onSurfaceVariant
+    Canvas(Modifier.size(diameter)) {
+        drawCircle(fill)
+        drawCircle(outline, style = Stroke(width = 1.dp.toPx()))
+        val extent = size.minDimension
+        drawLine(
+            color = slash,
+            start = Offset(extent * 0.28f, extent * 0.72f),
+            end = Offset(extent * 0.72f, extent * 0.28f),
+            strokeWidth = 2.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
 /**
  * One seed-color bottom sheet for both app and note themes. The presets scroll horizontally
  * as a single row of the shared [SeedColorOptions] palette.
@@ -82,7 +106,10 @@ fun ThemeColorSheet(
     title: String,
     subtitle: String?,
     selected: Color?,
+    defaultSelected: Boolean = false,
+    defaultLabel: String? = null,
     onSelect: (Color) -> Unit,
+    onDefault: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -121,6 +148,48 @@ fun ThemeColorSheet(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (defaultLabel != null && onDefault != null) {
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .width(64.dp)
+                                .selectable(
+                                    selected = defaultSelected,
+                                    role = Role.RadioButton,
+                                    onClick = { onDefault?.invoke() },
+                                )
+                                .padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .then(
+                                        if (defaultSelected) {
+                                            Modifier.border(
+                                                width = 2.dp,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                shape = CircleShape,
+                                            )
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                NoColorSwatch(36.dp)
+                            }
+                            Text(
+                                text = defaultLabel,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                        }
+                    }
+                }
                 items(SeedColorOptions) { option ->
                     val isSelected = selected == option.color
                     Column(

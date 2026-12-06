@@ -128,6 +128,7 @@
     <string name="color_red">Kırmızı</string>
     <string name="color_pink">Pembe</string>
     <string name="color_monochrome">Tek renkli</string>
+    <string name="color_none">Renk yok</string>
     <string name="language_section">Dil</string>
     <string name="app_language">Uygulama dili</string>
     <string name="language_title">Dil</string>

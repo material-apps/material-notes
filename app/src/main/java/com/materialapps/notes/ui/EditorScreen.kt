@@ -21,9 +21,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -62,6 +65,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -980,8 +984,15 @@ fun EditorScreen(
             title = stringResource(R.string.note_theme),
             subtitle = null,
             selected = noteSeedColor(tint),
+            defaultSelected = noteSeedColor(tint) == null,
+            defaultLabel = stringResource(R.string.color_none),
             onSelect = { color ->
                 tint = noteSeedString(color)
+                markChanged()
+                showColorSheet = false
+            },
+            onDefault = {
+                tint = ""
                 markChanged()
                 showColorSheet = false
             },
@@ -1027,109 +1038,48 @@ private fun NotePhotoCollage(
     onOpen: (String) -> Unit,
 ) {
     if (images.isEmpty()) return
-    val gap = 4.dp
-    when (images.size) {
-        1 -> CollageTile(
-            context = context,
-            path = images[0],
-            onOpen = onOpen,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp),
-        )
-        2 -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-            images.forEach { path ->
-                CollageTile(
-                    context = context,
-                    path = path,
-                    onOpen = onOpen,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(170.dp),
-                )
-            }
+    val paths = images.toList()
+    val aspects by produceState<Map<String, Float>>(emptyMap(), paths) {
+        value = withContext(Dispatchers.IO) {
+            paths.associateWith { AttachmentStore.aspect(context, it) ?: 1f }
         }
-        3 -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-            CollageTile(
-                context = context,
-                path = images[0],
-                onOpen = onOpen,
-                modifier = Modifier
-                    .weight(2f)
-                    .height(210.dp),
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(gap),
-            ) {
-                CollageTile(
-                    context = context,
-                    path = images[1],
-                    onOpen = onOpen,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(103.dp),
-                )
-                CollageTile(
-                    context = context,
-                    path = images[2],
-                    onOpen = onOpen,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(103.dp),
-                )
-            }
-        }
-        4 -> Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                images.take(2).forEach { path ->
-                    CollageTile(
-                        context = context,
-                        path = path,
-                        onOpen = onOpen,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(120.dp),
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                images.drop(2).forEach { path ->
-                    CollageTile(
-                        context = context,
-                        path = path,
-                        onOpen = onOpen,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(120.dp),
-                    )
-                }
-            }
-        }
-        else -> Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            // Keep the 2-up tile size and add rows instead of packing tiles tighter.
-            images.chunked(2).forEach { row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(gap),
-                ) {
+    }
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val gap = 4.dp
+        val fullWidth = maxWidth
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            var start = 0
+            balancedRowSizes(paths.size).forEach { count ->
+                val row = paths.subList(start, start + count)
+                start += count
+                val totalAspect = row.sumOf { (aspects[it] ?: 1f).toDouble() }.toFloat()
+                val usable = fullWidth - gap * (count - 1)
+                val height = usable / totalAspect
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                     row.forEach { path ->
+                        val ratio = (aspects[path] ?: 1f) / totalAspect
                         CollageTile(
                             context = context,
                             path = path,
                             onOpen = onOpen,
                             modifier = Modifier
-                                .weight(1f)
-                                .height(120.dp),
+                                .width(usable * ratio)
+                                .height(height),
                         )
-                    }
-                    repeat(2 - row.size) {
-                        Spacer(Modifier.weight(1f))
                     }
                 }
             }
         }
     }
+}
+
+/** Splits [count] images into rows of at most 3, as evenly as possible (4 -> 2+2, 7 -> 3+2+2). */
+private fun balancedRowSizes(count: Int): List<Int> {
+    if (count <= 0) return emptyList()
+    val rows = (count + 2) / 3
+    val base = count / rows
+    val extra = count % rows
+    return List(rows) { index -> base + if (index < extra) 1 else 0 }
 }
 
 @Composable
@@ -1148,22 +1098,21 @@ private fun CollageTile(
     Box(
         modifier = modifier
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                shape = shape,
-            )
             .clickable { onOpen(path) },
     ) {
-        bitmap?.let {
+        val image = bitmap
+        if (image != null) {
             Image(
-                bitmap = it.asImageBitmap(),
+                bitmap = image.asImageBitmap(),
                 contentDescription = null,
-                contentScale = ContentScale.Fit,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(6.dp),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             )
         }
     }
@@ -1181,10 +1130,21 @@ private fun FullImageViewer(
         initialPage = initialIndex,
         pageCount = { images.size },
     )
+    var scale by remember { mutableFloatStateOf(1f) }
+    var pan by remember { mutableStateOf(Offset.Zero) }
+    val transformState = rememberTransformableState { zoomChange, panChange, _ ->
+        val next = (scale * zoomChange).coerceIn(1f, 5f)
+        scale = next
+        pan = if (next <= 1f) Offset.Zero else pan + panChange
+    }
     LaunchedEffect(images.size) {
         if (images.isNotEmpty() && pagerState.currentPage > images.lastIndex) {
             pagerState.scrollToPage(images.lastIndex)
         }
+    }
+    LaunchedEffect(pagerState.currentPage) {
+        scale = 1f
+        pan = Offset.Zero
     }
     val backLabel = stringResource(R.string.back)
     val deleteLabel = stringResource(R.string.delete)
@@ -1201,9 +1161,10 @@ private fun FullImageViewer(
         ) {
             HorizontalPager(
                 state = pagerState,
+                userScrollEnabled = scale <= 1.001f,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = 64.dp),
+                    .padding(top = 72.dp),
             ) { page ->
                 val path = images.getOrNull(page) ?: return@HorizontalPager
                 val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
@@ -1218,40 +1179,69 @@ private fun FullImageViewer(
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(16.dp),
+                            .padding(16.dp)
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                                translationX = pan.x
+                                translationY = pan.y
+                            }
+                            .transformable(
+                                state = transformState,
+                                canPan = { scale > 1f },
+                            )
+                            .pointerInput(path) {
+                                detectTapGestures(
+                                    onDoubleTap = {
+                                        if (scale > 1f) {
+                                            scale = 1f
+                                            pan = Offset.Zero
+                                        } else {
+                                            scale = 2.5f
+                                        }
+                                    },
+                                )
+                            },
                     )
                 }
             }
-            Row(
+            Surface(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
-                IconButton(onClick = onDismiss) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_back),
-                        contentDescription = backLabel,
-                        tint = Color.White,
-                    )
-                }
-                Spacer(Modifier.weight(1f))
-                if (total > 0) {
-                    Text(
-                        text = "${current + 1} / $total",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Color.White,
-                    )
-                }
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = { onDelete(current) }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_delete),
-                        contentDescription = deleteLabel,
-                        tint = Color.White,
-                    )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = onDismiss) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = backLabel,
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (total > 0) {
+                        Text(
+                            text = "${current + 1} / $total",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    IconButton(onClick = { onDelete(current) }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_delete),
+                            contentDescription = deleteLabel,
+                        )
+                    }
                 }
             }
         }

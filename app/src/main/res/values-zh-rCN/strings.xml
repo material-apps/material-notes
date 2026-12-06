@@ -128,6 +128,7 @@
     <string name="color_red">红色</string>
     <string name="color_pink">粉色</string>
     <string name="color_monochrome">单色</string>
+    <string name="color_none">无颜色</string>
     <string name="language_section">语言</string>
     <string name="app_language">应用语言</string>
     <string name="language_title">语言</string>
