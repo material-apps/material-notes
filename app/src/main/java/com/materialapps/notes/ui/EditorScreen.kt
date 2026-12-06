@@ -36,8 +36,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -316,6 +316,17 @@ fun EditorScreen(
         saved = true
         dirty = false
         return true
+    }
+
+    fun removeImage(path: String) {
+        images.remove(path)
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                AttachmentStore.delete(context, path)
+            }
+        }
+        markChanged()
+        save()
     }
 
     fun close() {
@@ -601,8 +612,14 @@ fun EditorScreen(
                     EditorCircleButton(
                         iconRes = R.drawable.ic_photo_camera,
                         description = stringResource(R.string.add_image),
-                        enabled = isWriting,
-                        onClick = { showImageSheet = true },
+                        onClick = {
+                            if (!isWriting) {
+                                isWriting = true
+                                placeCursorAt(body, body.text.length)
+                                bodyFocus.requestFocus()
+                            }
+                            showImageSheet = true
+                        },
                     )
                     EditorCircleButton(
                         iconRes = R.drawable.ic_palette,
@@ -611,19 +628,26 @@ fun EditorScreen(
                     )
                     val formatting = stringResource(R.string.formatting)
                     Surface(
-                        onClick = { if (isWriting) showFormatting = !showFormatting },
+                        onClick = {
+                            if (!isWriting) {
+                                isWriting = true
+                                placeCursorAt(body, body.text.length)
+                                bodyFocus.requestFocus()
+                                showFormatting = true
+                            } else {
+                                showFormatting = !showFormatting
+                            }
+                        },
                         modifier = Modifier
                             .size(48.dp)
-                            .alpha(if (isWriting) 1f else 0.38f)
                             .semantics { contentDescription = formatting },
-                        enabled = isWriting,
                         shape = CircleShape,
-                        color = if (showFormatting && isWriting) {
+                        color = if (showFormatting) {
                             MaterialTheme.colorScheme.secondaryContainer
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHigh
                         },
-                        contentColor = if (showFormatting && isWriting) {
+                        contentColor = if (showFormatting) {
                             MaterialTheme.colorScheme.onSecondaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurface
@@ -656,6 +680,17 @@ fun EditorScreen(
                     .verticalScroll(contentScroll)
                     .padding(start = 20.dp, end = 20.dp, top = 24.dp),
             ) {
+                if (images.isNotEmpty()) {
+                    NoteImageHeader(
+                        context = context,
+                        images = images,
+                        isWriting = isWriting,
+                        onOpen = { fullImage = it },
+                        onRemove = { removeImage(it) },
+                    )
+                    Spacer(Modifier.height(20.dp))
+                }
+
                 BasicTextField(
                     value = title,
                     onValueChange = {
@@ -716,43 +751,7 @@ fun EditorScreen(
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(160.dp)
-                        .clickable {
-                            placeCursorAt(body, body.text.length)
-                            bodyFocus.requestFocus()
-                        },
-                )
-
-                if (images.isNotEmpty()) {
-                    LazyRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp)
-                            .height(96.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        itemsIndexed(images) { _, path ->
-                            NoteImageThumbnail(
-                                context = context,
-                                path = path,
-                                onRemove = {
-                                    images.remove(path)
-                                    scope.launch {
-                                        withContext(Dispatchers.IO) {
-                                            AttachmentStore.delete(context, path)
-                                        }
-                                    }
-                                    markChanged()
-                                    save()
-                                },
-                                onOpen = { fullImage = path },
-                            )
-                        }
-                    }
-                }
+                Spacer(Modifier.height(24.dp))
             }
 
         }
@@ -1024,50 +1023,129 @@ private fun AddActionRow(
 }
 
 @Composable
-private fun NoteImageThumbnail(
+private fun NoteImageHeader(
     context: Context,
-    path: String,
-    onRemove: () -> Unit,
-    onOpen: () -> Unit,
+    images: List<String>,
+    isWriting: Boolean,
+    onOpen: (String) -> Unit,
+    onRemove: (String) -> Unit,
 ) {
-    val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
-        value = withContext(Dispatchers.IO) {
-            AttachmentStore.load(context, path, 512)
+    val pagerState = rememberPagerState(pageCount = { images.size })
+    val removeLabel = stringResource(R.string.remove_image)
+    LaunchedEffect(images.size) {
+        val lastIndex = images.lastIndex.coerceAtLeast(0)
+        if (pagerState.currentPage > lastIndex) {
+            pagerState.scrollToPage(lastIndex)
         }
     }
-    val removeLabel = stringResource(R.string.remove_image)
-    Box(
-        modifier = Modifier
-            .size(96.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .clickable(onClick = onOpen),
-    ) {
-        bitmap?.let {
-            Image(
-                bitmap = it.asImageBitmap(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        Box(
+    Box(modifier = Modifier.fillMaxWidth()) {
+        HorizontalPager(
+            state = pagerState,
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(4.dp)
-                .size(28.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .clickable(onClick = onRemove)
-                .semantics { contentDescription = removeLabel },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_close),
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
+                .fillMaxWidth()
+                .height(200.dp),
+            pageSpacing = 8.dp,
+        ) { page ->
+            if (page !in images.indices) return@HorizontalPager
+            val path = images[page]
+            val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
+                value = withContext(Dispatchers.IO) {
+                    AttachmentStore.load(context, path, 1024)
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(24.dp),
+                    )
+                    .clickable { onOpen(path) },
+            ) {
+                bitmap?.let {
+                    Image(
+                        bitmap = it.asImageBitmap(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+        }
+        if (images.size > 1) {
+            val current = pagerState.currentPage.coerceIn(0, images.lastIndex)
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 12.dp, top = 12.dp),
+                shape = CircleShape,
+                color = Color.Black.copy(alpha = 0.55f),
+                contentColor = Color.White,
+            ) {
+                Text(
+                    text = "${current + 1}/${images.size}",
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+            }
+        }
+        if (isWriting) {
+            val current = pagerState.currentPage.coerceIn(0, images.lastIndex)
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(12.dp)
+                    .size(32.dp)
+                    .clickable { onRemove(images[current]) },
+                shape = CircleShape,
+                color = Color.Black.copy(alpha = 0.55f),
+                contentColor = Color.White,
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = removeLabel,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+        if (images.size > 1) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 12.dp),
+                shape = CircleShape,
+                color = Color.Black.copy(alpha = 0.35f),
+                contentColor = Color.White,
+            ) {
+                val current = pagerState.currentPage.coerceIn(0, images.lastIndex)
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    repeat(images.size) { index ->
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (index == current) {
+                                        Color.White
+                                    } else {
+                                        Color.White.copy(alpha = 0.45f)
+                                    },
+                                ),
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -1550,9 +1628,7 @@ private fun EditorCircleButton(
 ) {
     Surface(
         onClick = onClick,
-        modifier = Modifier
-            .size(48.dp)
-            .alpha(if (enabled) 1f else 0.38f),
+        modifier = Modifier.size(48.dp),
         enabled = enabled,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
