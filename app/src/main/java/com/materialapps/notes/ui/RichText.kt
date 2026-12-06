@@ -17,16 +17,36 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
+import com.materialapps.notes.NotesBoldFontFamily
 import com.materialapps.notes.model.NoteSpan
 
-internal val BoldStyle = SpanStyle(fontWeight = FontWeight.Bold)
+internal val BoldStyle = SpanStyle(
+    fontWeight = FontWeight.Bold,
+    fontFamily = NotesBoldFontFamily,
+)
 internal val ItalicStyle = SpanStyle(fontStyle = FontStyle.Italic)
 internal val StrikeStyle = SpanStyle(textDecoration = TextDecoration.LineThrough)
 internal val UnderlineStyle = SpanStyle(textDecoration = TextDecoration.Underline)
-internal val H1Style = SpanStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold)
-internal val H2Style = SpanStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold)
-internal val H3Style = SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold)
-internal val H4Style = SpanStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
+internal val H1Style = SpanStyle(
+    fontSize = 28.sp,
+    fontWeight = FontWeight.Bold,
+    fontFamily = NotesBoldFontFamily,
+)
+internal val H2Style = SpanStyle(
+    fontSize = 24.sp,
+    fontWeight = FontWeight.Bold,
+    fontFamily = NotesBoldFontFamily,
+)
+internal val H3Style = SpanStyle(
+    fontSize = 20.sp,
+    fontWeight = FontWeight.Bold,
+    fontFamily = NotesBoldFontFamily,
+)
+internal val H4Style = SpanStyle(
+    fontSize = 18.sp,
+    fontWeight = FontWeight.Bold,
+    fontFamily = NotesBoldFontFamily,
+)
 
 private const val BULLET = "• "
 private const val CHECK_OPEN = "☐  "

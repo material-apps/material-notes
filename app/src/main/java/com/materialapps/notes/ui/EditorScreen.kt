@@ -434,7 +434,6 @@ fun EditorScreen(
                     EditorToolbar(
                         state = body,
                         onFormat = { applyFormat(it) },
-                        onUnavailable = { onShowMessage(featureUnavailable) },
                     )
                 }
                 Row(
@@ -1266,7 +1265,6 @@ private fun EditorCircleButton(
 private fun EditorToolbar(
     state: TextFieldState,
     onFormat: (() -> Unit) -> Unit,
-    onUnavailable: () -> Unit,
 ) {
     Surface(
         modifier = Modifier
@@ -1279,126 +1277,81 @@ private fun EditorToolbar(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FormatGroup(Modifier.fillMaxWidth()) {
-                FormatTextSegment(
-                    label = stringResource(R.string.format_h1_symbol),
-                    description = stringResource(R.string.heading_1),
-                    active = isHeadingActive(state, 1),
-                    onClick = { onFormat { toggleHeading(state, 1) } },
-                )
-                FormatTextSegment(
-                    label = stringResource(R.string.format_h2_symbol),
-                    description = stringResource(R.string.heading_2),
-                    active = isHeadingActive(state, 2),
-                    onClick = { onFormat { toggleHeading(state, 2) } },
-                )
-                FormatTextSegment(
-                    label = stringResource(R.string.format_h3_symbol),
-                    description = stringResource(R.string.heading_3),
-                    active = isHeadingActive(state, 3),
-                    onClick = { onFormat { toggleHeading(state, 3) } },
-                )
-                FormatTextSegment(
-                    label = stringResource(R.string.format_h4_symbol),
-                    description = stringResource(R.string.heading_4),
-                    active = isHeadingActive(state, 4),
-                    onClick = { onFormat { toggleHeading(state, 4) } },
-                )
-                FormatTextSegment(
-                    label = stringResource(R.string.body_text),
-                    description = stringResource(R.string.body_text),
-                    active = isHeadingActive(state, 0),
-                    onClick = { onFormat { toggleHeading(state, 0) } },
-                )
-            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FormatGroup(Modifier.weight(1.45f)) {
+                FormatGroup(Modifier.weight(3f)) {
                     FormatTextSegment(
-                        label = stringResource(R.string.format_bold_symbol),
-                        description = stringResource(R.string.bold),
-                        active = isInlineStyleActive(state, BoldStyle),
-                        onClick = { onFormat { toggleInlineStyle(state, BoldStyle) } },
+                        label = stringResource(R.string.format_h1_symbol),
+                        description = stringResource(R.string.heading_1),
+                        active = isHeadingActive(state, 1),
+                        onClick = { onFormat { toggleHeading(state, 1) } },
                     )
                     FormatTextSegment(
-                        label = stringResource(R.string.format_italic_symbol),
-                        description = stringResource(R.string.italic),
-                        active = isInlineStyleActive(state, ItalicStyle),
-                        onClick = { onFormat { toggleInlineStyle(state, ItalicStyle) } },
+                        label = stringResource(R.string.format_h2_symbol),
+                        description = stringResource(R.string.heading_2),
+                        active = isHeadingActive(state, 2),
+                        onClick = { onFormat { toggleHeading(state, 2) } },
                     )
-                    FormatTextSegment(
-                        label = stringResource(R.string.format_underline_symbol),
-                        description = stringResource(R.string.underline),
-                        active = isInlineStyleActive(state, UnderlineStyle),
-                        onClick = { onFormat { toggleInlineStyle(state, UnderlineStyle) } },
-                        underlined = true,
-                    )
-                    FormatTextSegment(
-                        label = stringResource(R.string.format_strike_symbol),
-                        description = stringResource(R.string.strikethrough),
-                        active = isInlineStyleActive(state, StrikeStyle),
-                        onClick = { onFormat { toggleInlineStyle(state, StrikeStyle) } },
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_text_fields,
+                        description = stringResource(R.string.body_text),
+                        active = isHeadingActive(state, 0),
+                        onClick = { onFormat { toggleHeading(state, 0) } },
                     )
                 }
                 FormatGroup(Modifier.weight(1f)) {
                     FormatIconSegment(
-                        iconRes = R.drawable.ic_indent_decrease,
-                        description = stringResource(R.string.reduce_indent),
-                        active = false,
-                        onClick = onUnavailable,
-                    )
-                    FormatIconSegment(
-                        iconRes = R.drawable.ic_indent_increase,
-                        description = stringResource(R.string.add_indent),
-                        active = false,
-                        onClick = onUnavailable,
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                FormatGroup(Modifier.weight(1f)) {
-                    FormatTextSegment(
-                        label = stringResource(R.string.format_number_symbol),
-                        description = stringResource(R.string.numbered_list),
-                        active = isPrefixActive(state, PrefixKind.NUMBER),
-                        onClick = { onFormat { togglePrefix(state, PrefixKind.NUMBER) } },
-                    )
-                    FormatTextSegment(
-                        label = stringResource(R.string.format_bullet_symbol),
-                        description = stringResource(R.string.bullet_list),
-                        active = isPrefixActive(state, PrefixKind.BULLET),
-                        onClick = { onFormat { togglePrefix(state, PrefixKind.BULLET) } },
-                    )
-                    FormatIconSegment(
-                        iconRes = R.drawable.ic_checklist,
+                        iconRes = R.drawable.ic_check_box,
                         description = stringResource(R.string.checklist),
                         active = isPrefixActive(state, PrefixKind.CHECK),
                         onClick = { onFormat { togglePrefix(state, PrefixKind.CHECK) } },
                     )
                 }
-                FormatGroup(Modifier.weight(1f)) {
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FormatGroup(Modifier.weight(2f)) {
                     FormatIconSegment(
-                        iconRes = R.drawable.ic_align_start,
-                        description = stringResource(R.string.align_start),
-                        active = false,
-                        onClick = onUnavailable,
+                        iconRes = R.drawable.ic_format_list_numbered,
+                        description = stringResource(R.string.numbered_list),
+                        active = isPrefixActive(state, PrefixKind.NUMBER),
+                        onClick = { onFormat { togglePrefix(state, PrefixKind.NUMBER) } },
                     )
                     FormatIconSegment(
-                        iconRes = R.drawable.ic_align_center,
-                        description = stringResource(R.string.align_center),
-                        active = false,
-                        onClick = onUnavailable,
+                        iconRes = R.drawable.ic_format_list_bulleted,
+                        description = stringResource(R.string.bullet_list),
+                        active = isPrefixActive(state, PrefixKind.BULLET),
+                        onClick = { onFormat { togglePrefix(state, PrefixKind.BULLET) } },
+                    )
+                }
+                FormatGroup(Modifier.weight(4f)) {
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_format_bold,
+                        description = stringResource(R.string.bold),
+                        active = isInlineStyleActive(state, BoldStyle),
+                        onClick = { onFormat { toggleInlineStyle(state, BoldStyle) } },
                     )
                     FormatIconSegment(
-                        iconRes = R.drawable.ic_align_end,
-                        description = stringResource(R.string.align_end),
-                        active = false,
-                        onClick = onUnavailable,
+                        iconRes = R.drawable.ic_format_italic,
+                        description = stringResource(R.string.italic),
+                        active = isInlineStyleActive(state, ItalicStyle),
+                        onClick = { onFormat { toggleInlineStyle(state, ItalicStyle) } },
+                    )
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_format_underline,
+                        description = stringResource(R.string.underline),
+                        active = isInlineStyleActive(state, UnderlineStyle),
+                        onClick = { onFormat { toggleInlineStyle(state, UnderlineStyle) } },
+                    )
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_format_strikethrough,
+                        description = stringResource(R.string.strikethrough),
+                        active = isInlineStyleActive(state, StrikeStyle),
+                        onClick = { onFormat { toggleInlineStyle(state, StrikeStyle) } },
                     )
                 }
             }
@@ -1461,7 +1414,6 @@ private fun RowScope.FormatTextSegment(
     description: String,
     active: Boolean,
     onClick: () -> Unit,
-    underlined: Boolean = false,
 ) {
     FormatSegment(active = active, description = description, onClick = onClick) {
         Text(
@@ -1474,7 +1426,6 @@ private fun RowScope.FormatTextSegment(
             },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textDecoration = if (underlined) TextDecoration.Underline else null,
             modifier = Modifier.clearAndSetSemantics {
                 contentDescription = description
             },

@@ -144,6 +144,17 @@ val NotesFontFamily = FontFamily(
 )
 
 /**
+ * Static 700-weight instance of Roboto Flex. The variable font's `wght` axis does not render
+ * bold reliably on every platform text stack, so real bold spans use this dedicated instance.
+ */
+val NotesBoldFontFamily = FontFamily(
+    Font(
+        R.font.roboto_flex_bold,
+        weight = FontWeight.Bold,
+    ),
+)
+
+/**
  * Warm up Roboto Flex in every weight the UI uses once the first frame is on screen, so
  * opening search never pays for a first-time font parse. The measured text is discarded.
  */
