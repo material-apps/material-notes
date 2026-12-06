@@ -56,6 +56,15 @@
     <string name="strikethrough">Tachado</string>
     <string name="heading_1">Título 1</string>
     <string name="heading_2">Título 2</string>
+    <string name="heading_3">Título 3</string>
+    <string name="heading_4">Título 4</string>
+    <string name="body_text">Texto</string>
+    <string name="underline">Subrayado</string>
+    <string name="add_indent">Aumentar sangría</string>
+    <string name="reduce_indent">Reducir sangría</string>
+    <string name="align_start">Alinear a la izquierda</string>
+    <string name="align_center">Centrar</string>
+    <string name="align_end">Alinear a la derecha</string>
     <string name="bullet_list">Lista con viñetas</string>
     <string name="numbered_list">Lista numerada</string>
     <string name="checklist">Lista de tareas</string>

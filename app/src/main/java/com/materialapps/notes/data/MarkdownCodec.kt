@@ -27,6 +27,7 @@ object MarkdownCodec {
         NoteSpan.BOLD,
         NoteSpan.ITALIC,
         NoteSpan.STRIKE,
+        NoteSpan.UNDERLINE,
     )
 
     fun encode(note: Note): String {
@@ -86,7 +87,8 @@ object MarkdownCodec {
         lines.forEachIndexed { index, line ->
             val lineEnd = lineStart + line.length
             val heading = spans.firstOrNull {
-                (it.type == NoteSpan.H1 || it.type == NoteSpan.H2) &&
+                (it.type == NoteSpan.H1 || it.type == NoteSpan.H2 ||
+                    it.type == NoteSpan.H3 || it.type == NoteSpan.H4) &&
                     it.start <= lineStart && it.end >= lineEnd
             }
             val prefix = internalPrefix(line)
@@ -99,7 +101,14 @@ object MarkdownCodec {
             )
             when {
                 heading != null -> {
-                    out.append(if (heading.type == NoteSpan.H1) "# " else "## ")
+                    out.append(
+                        when (heading.type) {
+                            NoteSpan.H1 -> "# "
+                            NoteSpan.H2 -> "## "
+                            NoteSpan.H3 -> "### "
+                            else -> "#### "
+                        },
+                    )
                     out.append(inline)
                 }
 
@@ -151,14 +160,24 @@ object MarkdownCodec {
 
         if (!escapedBlock) {
             when {
-                line.startsWith("# ") -> {
-                    heading = NoteSpan.H1
-                    content = line.substring(2)
+                line.startsWith("#### ") -> {
+                    heading = NoteSpan.H4
+                    content = line.substring(5)
+                }
+
+                line.startsWith("### ") -> {
+                    heading = NoteSpan.H3
+                    content = line.substring(4)
                 }
 
                 line.startsWith("## ") -> {
                     heading = NoteSpan.H2
                     content = line.substring(3)
+                }
+
+                line.startsWith("# ") -> {
+                    heading = NoteSpan.H1
+                    content = line.substring(2)
                 }
 
                 MD_CHECK_DONE.containsMatchIn(line) -> {
@@ -223,6 +242,8 @@ object MarkdownCodec {
             val token = when {
                 text.startsWith("**", i) -> "**"
                 text.startsWith("~~", i) -> "~~"
+                text.startsWith("</u>", i) -> "</u>"
+                text.startsWith("<u>", i) -> "<u>"
                 text[i] == '*' -> "*"
                 else -> null
             }
@@ -234,6 +255,7 @@ object MarkdownCodec {
             val type = when (token) {
                 "**" -> NoteSpan.BOLD
                 "~~" -> NoteSpan.STRIKE
+                "</u>", "<u>" -> NoteSpan.UNDERLINE
                 else -> NoteSpan.ITALIC
             }
             val start = opens.remove(type)
@@ -275,8 +297,10 @@ object MarkdownCodec {
                 if (active.any { it.type == NoteSpan.BOLD }) append("**")
                 if (active.any { it.type == NoteSpan.ITALIC }) append('*')
                 if (active.any { it.type == NoteSpan.STRIKE }) append("~~")
+                if (active.any { it.type == NoteSpan.UNDERLINE }) append("<u>")
             }
             val close = buildString {
+                if (active.any { it.type == NoteSpan.UNDERLINE }) append("</u>")
                 if (active.any { it.type == NoteSpan.STRIKE }) append("~~")
                 if (active.any { it.type == NoteSpan.ITALIC }) append('*')
                 if (active.any { it.type == NoteSpan.BOLD }) append("**")
@@ -305,7 +329,7 @@ object MarkdownCodec {
     private fun escapeInline(text: String): String = buildString {
         text.forEach { char ->
             when (char) {
-                '\\', '*', '~' -> append('\\').append(char)
+                '\\', '*', '~', '<' -> append('\\').append(char)
                 else -> append(char)
             }
         }

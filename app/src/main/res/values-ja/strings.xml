@@ -56,6 +56,15 @@
     <string name="strikethrough">取り消し線</string>
     <string name="heading_1">見出し1</string>
     <string name="heading_2">見出し2</string>
+    <string name="heading_3">見出し3</string>
+    <string name="heading_4">見出し4</string>
+    <string name="body_text">本文</string>
+    <string name="underline">下線</string>
+    <string name="add_indent">インデントを増やす</string>
+    <string name="reduce_indent">インデントを減らす</string>
+    <string name="align_start">左揃え</string>
+    <string name="align_center">中央揃え</string>
+    <string name="align_end">右揃え</string>
     <string name="bullet_list">箇条書き</string>
     <string name="numbered_list">番号付きリスト</string>
     <string name="checklist">チェックリスト</string>

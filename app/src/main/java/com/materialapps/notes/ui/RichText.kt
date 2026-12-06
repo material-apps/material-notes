@@ -22,8 +22,11 @@ import com.materialapps.notes.model.NoteSpan
 internal val BoldStyle = SpanStyle(fontWeight = FontWeight.Bold)
 internal val ItalicStyle = SpanStyle(fontStyle = FontStyle.Italic)
 internal val StrikeStyle = SpanStyle(textDecoration = TextDecoration.LineThrough)
+internal val UnderlineStyle = SpanStyle(textDecoration = TextDecoration.Underline)
 internal val H1Style = SpanStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold)
 internal val H2Style = SpanStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold)
+internal val H3Style = SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold)
+internal val H4Style = SpanStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
 
 private const val BULLET = "• "
 private const val CHECK_OPEN = "☐  "
@@ -37,20 +40,37 @@ private fun styleForType(type: String): SpanStyle? = when (type) {
     NoteSpan.BOLD -> BoldStyle
     NoteSpan.ITALIC -> ItalicStyle
     NoteSpan.STRIKE -> StrikeStyle
+    NoteSpan.UNDERLINE -> UnderlineStyle
     NoteSpan.H1 -> H1Style
     NoteSpan.H2 -> H2Style
+    NoteSpan.H3 -> H3Style
+    NoteSpan.H4 -> H4Style
+    else -> null
+}
+
+private fun headingStyle(level: Int): SpanStyle? = when (level) {
+    1 -> H1Style
+    2 -> H2Style
+    3 -> H3Style
+    4 -> H4Style
     else -> null
 }
 
 private fun isHeadingStyle(style: SpanStyle): Boolean =
-    style.fontSize == H1Style.fontSize || style.fontSize == H2Style.fontSize
+    style.fontSize == H1Style.fontSize ||
+        style.fontSize == H2Style.fontSize ||
+        style.fontSize == H3Style.fontSize ||
+        style.fontSize == H4Style.fontSize
 
 private fun spanType(style: SpanStyle): String? = when {
     style.fontSize == H1Style.fontSize -> NoteSpan.H1
     style.fontSize == H2Style.fontSize -> NoteSpan.H2
+    style.fontSize == H3Style.fontSize -> NoteSpan.H3
+    style.fontSize == H4Style.fontSize -> NoteSpan.H4
     style.fontWeight == FontWeight.Bold -> NoteSpan.BOLD
     style.fontStyle == FontStyle.Italic -> NoteSpan.ITALIC
     style.textDecoration == TextDecoration.LineThrough -> NoteSpan.STRIKE
+    style.textDecoration == TextDecoration.Underline -> NoteSpan.UNDERLINE
     else -> null
 }
 
@@ -58,8 +78,11 @@ private fun spanMatches(style: SpanStyle, target: SpanStyle): Boolean = when (ta
     BoldStyle -> style.fontWeight == FontWeight.Bold && !isHeadingStyle(style)
     ItalicStyle -> style.fontStyle == FontStyle.Italic
     StrikeStyle -> style.textDecoration == TextDecoration.LineThrough
+    UnderlineStyle -> style.textDecoration == TextDecoration.Underline
     H1Style -> style.fontSize == H1Style.fontSize
     H2Style -> style.fontSize == H2Style.fontSize
+    H3Style -> style.fontSize == H3Style.fontSize
+    H4Style -> style.fontSize == H4Style.fontSize
     else -> style == target
 }
 
@@ -228,21 +251,30 @@ fun toggleInlineStyle(state: TextFieldState, style: SpanStyle) {
 }
 
 fun toggleHeading(state: TextFieldState, level: Int) {
-    val target = if (level == 1) H1Style else H2Style
+    val target = headingStyle(level)
     val line = lineRange(state.text, state.selection.start)
     if (line.collapsed) return
-    val active = hasFullCoverage(state, line, target)
+    val active = if (target == null) {
+        isHeadingActive(state, 0)
+    } else {
+        hasFullCoverage(state, line, target)
+    }
     state.edit {
         removeStyles(line) { isHeadingStyle(it) }
-        if (!active) {
+        if (!active && target != null) {
             addStyle(target, line, ExpandPolicy.InsideOnly)
         }
     }
 }
 
 fun isHeadingActive(state: TextFieldState, level: Int): Boolean {
-    val style = if (level == 1) H1Style else H2Style
-    return hasFullCoverage(state, lineRange(state.text, state.selection.start), style)
+    val line = lineRange(state.text, state.selection.start)
+    val style = headingStyle(level)
+    return if (style == null) {
+        (1..4).none { hasFullCoverage(state, line, headingStyle(it)!!) }
+    } else {
+        hasFullCoverage(state, line, style)
+    }
 }
 
 enum class PrefixKind { BULLET, NUMBER, CHECK, QUOTE }

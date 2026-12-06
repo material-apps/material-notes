@@ -56,6 +56,15 @@
     <string name="strikethrough">Durchgestrichen</string>
     <string name="heading_1">Überschrift 1</string>
     <string name="heading_2">Überschrift 2</string>
+    <string name="heading_3">Überschrift 3</string>
+    <string name="heading_4">Überschrift 4</string>
+    <string name="body_text">Text</string>
+    <string name="underline">Unterstrichen</string>
+    <string name="add_indent">Einzug vergrößern</string>
+    <string name="reduce_indent">Einzug verkleinern</string>
+    <string name="align_start">Linksbündig</string>
+    <string name="align_center">Zentriert</string>
+    <string name="align_end">Rechtsbündig</string>
     <string name="bullet_list">Aufzählung</string>
     <string name="numbered_list">Nummerierte Liste</string>
     <string name="checklist">Checkliste</string>

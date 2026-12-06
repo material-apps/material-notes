@@ -56,6 +56,15 @@
     <string name="strikethrough">Üstü çizili</string>
     <string name="heading_1">Başlık 1</string>
     <string name="heading_2">Başlık 2</string>
+    <string name="heading_3">Başlık 3</string>
+    <string name="heading_4">Başlık 4</string>
+    <string name="body_text">Metin</string>
+    <string name="underline">Altı çizili</string>
+    <string name="add_indent">Girintiyi artır</string>
+    <string name="reduce_indent">Girintiyi azalt</string>
+    <string name="align_start">Sola hizala</string>
+    <string name="align_center">Ortala</string>
+    <string name="align_end">Sağa hizala</string>
     <string name="bullet_list">Madde işaretli liste</string>
     <string name="numbered_list">Numaralı liste</string>
     <string name="checklist">Kontrol listesi</string>

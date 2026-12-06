@@ -15,17 +15,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -49,7 +48,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -103,6 +101,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -435,7 +434,7 @@ fun EditorScreen(
                     EditorToolbar(
                         state = body,
                         onFormat = { applyFormat(it) },
-                        onHideKeyboard = { keyboard?.hide() },
+                        onUnavailable = { onShowMessage(featureUnavailable) },
                     )
                 }
                 Row(
@@ -1267,114 +1266,180 @@ private fun EditorCircleButton(
 private fun EditorToolbar(
     state: TextFieldState,
     onFormat: (() -> Unit) -> Unit,
-    onHideKeyboard: () -> Unit,
+    onUnavailable: () -> Unit,
 ) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 8.dp),
-        // Concentric optical radius: 28dp outer minus the 4dp row inset = the 24dp
-        // radius of the 48dp circular format buttons inside.
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Row(
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FormatTextButton(
-                label = stringResource(R.string.format_bold_symbol),
-                description = stringResource(R.string.bold),
-                active = isInlineStyleActive(state, BoldStyle),
-                onClick = { onFormat { toggleInlineStyle(state, BoldStyle) } },
-            )
-            FormatTextButton(
-                label = stringResource(R.string.format_italic_symbol),
-                description = stringResource(R.string.italic),
-                active = isInlineStyleActive(state, ItalicStyle),
-                onClick = { onFormat { toggleInlineStyle(state, ItalicStyle) } },
-            )
-            FormatTextButton(
-                label = stringResource(R.string.format_strike_symbol),
-                description = stringResource(R.string.strikethrough),
-                active = isInlineStyleActive(state, StrikeStyle),
-                onClick = { onFormat { toggleInlineStyle(state, StrikeStyle) } },
-            )
-            ToolbarDivider()
-            FormatTextButton(
-                label = stringResource(R.string.format_h1_symbol),
-                description = stringResource(R.string.heading_1),
-                active = isHeadingActive(state, 1),
-                onClick = { onFormat { toggleHeading(state, 1) } },
-            )
-            FormatTextButton(
-                label = stringResource(R.string.format_h2_symbol),
-                description = stringResource(R.string.heading_2),
-                active = isHeadingActive(state, 2),
-                onClick = { onFormat { toggleHeading(state, 2) } },
-            )
-            ToolbarDivider()
-            FormatTextButton(
-                label = stringResource(R.string.format_bullet_symbol),
-                description = stringResource(R.string.bullet_list),
-                active = isPrefixActive(state, PrefixKind.BULLET),
-                onClick = { onFormat { togglePrefix(state, PrefixKind.BULLET) } },
-            )
-            FormatTextButton(
-                label = stringResource(R.string.format_number_symbol),
-                description = stringResource(R.string.numbered_list),
-                active = isPrefixActive(state, PrefixKind.NUMBER),
-                onClick = { onFormat { togglePrefix(state, PrefixKind.NUMBER) } },
-            )
-            FormatIconButton(
-                iconRes = R.drawable.ic_checklist,
-                description = stringResource(R.string.checklist),
-                active = isPrefixActive(state, PrefixKind.CHECK),
-                onClick = { onFormat { togglePrefix(state, PrefixKind.CHECK) } },
-            )
-            FormatTextButton(
-                label = stringResource(R.string.format_quote_symbol),
-                description = stringResource(R.string.quote),
-                active = isPrefixActive(state, PrefixKind.QUOTE),
-                onClick = { onFormat { togglePrefix(state, PrefixKind.QUOTE) } },
-            )
-            ToolbarDivider()
-            IconButton(onClick = onHideKeyboard) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_keyboard_hide),
-                    contentDescription = stringResource(R.string.hide_keyboard),
+            FormatGroup(Modifier.fillMaxWidth()) {
+                FormatTextSegment(
+                    label = stringResource(R.string.format_h1_symbol),
+                    description = stringResource(R.string.heading_1),
+                    active = isHeadingActive(state, 1),
+                    onClick = { onFormat { toggleHeading(state, 1) } },
                 )
+                FormatTextSegment(
+                    label = stringResource(R.string.format_h2_symbol),
+                    description = stringResource(R.string.heading_2),
+                    active = isHeadingActive(state, 2),
+                    onClick = { onFormat { toggleHeading(state, 2) } },
+                )
+                FormatTextSegment(
+                    label = stringResource(R.string.format_h3_symbol),
+                    description = stringResource(R.string.heading_3),
+                    active = isHeadingActive(state, 3),
+                    onClick = { onFormat { toggleHeading(state, 3) } },
+                )
+                FormatTextSegment(
+                    label = stringResource(R.string.format_h4_symbol),
+                    description = stringResource(R.string.heading_4),
+                    active = isHeadingActive(state, 4),
+                    onClick = { onFormat { toggleHeading(state, 4) } },
+                )
+                FormatTextSegment(
+                    label = stringResource(R.string.body_text),
+                    description = stringResource(R.string.body_text),
+                    active = isHeadingActive(state, 0),
+                    onClick = { onFormat { toggleHeading(state, 0) } },
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FormatGroup(Modifier.weight(1.45f)) {
+                    FormatTextSegment(
+                        label = stringResource(R.string.format_bold_symbol),
+                        description = stringResource(R.string.bold),
+                        active = isInlineStyleActive(state, BoldStyle),
+                        onClick = { onFormat { toggleInlineStyle(state, BoldStyle) } },
+                    )
+                    FormatTextSegment(
+                        label = stringResource(R.string.format_italic_symbol),
+                        description = stringResource(R.string.italic),
+                        active = isInlineStyleActive(state, ItalicStyle),
+                        onClick = { onFormat { toggleInlineStyle(state, ItalicStyle) } },
+                    )
+                    FormatTextSegment(
+                        label = stringResource(R.string.format_underline_symbol),
+                        description = stringResource(R.string.underline),
+                        active = isInlineStyleActive(state, UnderlineStyle),
+                        onClick = { onFormat { toggleInlineStyle(state, UnderlineStyle) } },
+                        underlined = true,
+                    )
+                    FormatTextSegment(
+                        label = stringResource(R.string.format_strike_symbol),
+                        description = stringResource(R.string.strikethrough),
+                        active = isInlineStyleActive(state, StrikeStyle),
+                        onClick = { onFormat { toggleInlineStyle(state, StrikeStyle) } },
+                    )
+                }
+                FormatGroup(Modifier.weight(1f)) {
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_indent_decrease,
+                        description = stringResource(R.string.reduce_indent),
+                        active = false,
+                        onClick = onUnavailable,
+                    )
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_indent_increase,
+                        description = stringResource(R.string.add_indent),
+                        active = false,
+                        onClick = onUnavailable,
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FormatGroup(Modifier.weight(1f)) {
+                    FormatTextSegment(
+                        label = stringResource(R.string.format_number_symbol),
+                        description = stringResource(R.string.numbered_list),
+                        active = isPrefixActive(state, PrefixKind.NUMBER),
+                        onClick = { onFormat { togglePrefix(state, PrefixKind.NUMBER) } },
+                    )
+                    FormatTextSegment(
+                        label = stringResource(R.string.format_bullet_symbol),
+                        description = stringResource(R.string.bullet_list),
+                        active = isPrefixActive(state, PrefixKind.BULLET),
+                        onClick = { onFormat { togglePrefix(state, PrefixKind.BULLET) } },
+                    )
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_checklist,
+                        description = stringResource(R.string.checklist),
+                        active = isPrefixActive(state, PrefixKind.CHECK),
+                        onClick = { onFormat { togglePrefix(state, PrefixKind.CHECK) } },
+                    )
+                }
+                FormatGroup(Modifier.weight(1f)) {
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_align_start,
+                        description = stringResource(R.string.align_start),
+                        active = false,
+                        onClick = onUnavailable,
+                    )
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_align_center,
+                        description = stringResource(R.string.align_center),
+                        active = false,
+                        onClick = onUnavailable,
+                    )
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_align_end,
+                        description = stringResource(R.string.align_end),
+                        active = false,
+                        onClick = onUnavailable,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ToolbarDivider() {
-    VerticalDivider(
-        modifier = Modifier
-            .padding(horizontal = 4.dp)
-            .heightIn(min = 24.dp, max = 24.dp),
-        color = MaterialTheme.colorScheme.outlineVariant,
-    )
+private fun FormatGroup(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp)),
+            content = content,
+        )
+    }
 }
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
-private fun FormatTextButton(
-    label: String,
-    description: String,
+private fun RowScope.FormatSegment(
     active: Boolean,
+    description: String,
     onClick: () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     Box(
         modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape)
+            .weight(1f)
+            .height(48.dp)
             .background(
                 if (active) {
-                    MaterialTheme.colorScheme.primaryContainer
+                    MaterialTheme.colorScheme.primary
                 } else {
                     Color.Transparent
                 },
@@ -1386,14 +1451,30 @@ private fun FormatTextButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
+        content()
+    }
+}
+
+@Composable
+private fun RowScope.FormatTextSegment(
+    label: String,
+    description: String,
+    active: Boolean,
+    onClick: () -> Unit,
+    underlined: Boolean = false,
+) {
+    FormatSegment(active = active, description = description, onClick = onClick) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
             color = if (active) {
-                MaterialTheme.colorScheme.onPrimaryContainer
+                MaterialTheme.colorScheme.onPrimary
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textDecoration = if (underlined) TextDecoration.Underline else null,
             modifier = Modifier.clearAndSetSemantics {
                 contentDescription = description
             },
@@ -1402,35 +1483,19 @@ private fun FormatTextButton(
 }
 
 @Composable
-private fun FormatIconButton(
+private fun RowScope.FormatIconSegment(
     iconRes: Int,
     description: String,
     active: Boolean,
     onClick: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(
-                if (active) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    Color.Transparent
-                },
-            )
-            .selectable(
-                selected = active,
-                role = Role.Button,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
+    FormatSegment(active = active, description = description, onClick = onClick) {
         Icon(
             painter = painterResource(iconRes),
             contentDescription = description,
+            modifier = Modifier.size(24.dp),
             tint = if (active) {
-                MaterialTheme.colorScheme.onPrimaryContainer
+                MaterialTheme.colorScheme.onPrimary
             } else {
                 MaterialTheme.colorScheme.onSurface
             },

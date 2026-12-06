@@ -56,6 +56,15 @@
     <string name="strikethrough">취소선</string>
     <string name="heading_1">제목 1</string>
     <string name="heading_2">제목 2</string>
+    <string name="heading_3">제목 3</string>
+    <string name="heading_4">제목 4</string>
+    <string name="body_text">본문</string>
+    <string name="underline">밑줄</string>
+    <string name="add_indent">들여쓰기 늘리기</string>
+    <string name="reduce_indent">들여쓰기 줄이기</string>
+    <string name="align_start">왼쪽 정렬</string>
+    <string name="align_center">가운데 정렬</string>
+    <string name="align_end">오른쪽 정렬</string>
     <string name="bullet_list">글머리 기호 목록</string>
     <string name="numbered_list">번호 매기기 목록</string>
     <string name="checklist">체크리스트</string>

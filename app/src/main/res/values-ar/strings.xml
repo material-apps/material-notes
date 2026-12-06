@@ -56,6 +56,15 @@
     <string name="strikethrough">يتوسطه خط</string>
     <string name="heading_1">عنوان 1</string>
     <string name="heading_2">عنوان 2</string>
+    <string name="heading_3">عنوان 3</string>
+    <string name="heading_4">عنوان 4</string>
+    <string name="body_text">نص</string>
+    <string name="underline">تسطير</string>
+    <string name="add_indent">زيادة المسافة البادئة</string>
+    <string name="reduce_indent">تقليل المسافة البادئة</string>
+    <string name="align_start">محاذاة إلى اليسار</string>
+    <string name="align_center">محاذاة إلى الوسط</string>
+    <string name="align_end">محاذاة إلى اليمين</string>
     <string name="bullet_list">قائمة نقطية</string>
     <string name="numbered_list">قائمة مرقمة</string>
     <string name="checklist">قائمة مهام</string>

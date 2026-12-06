@@ -56,6 +56,15 @@
     <string name="strikethrough">Doorhalen</string>
     <string name="heading_1">Kop 1</string>
     <string name="heading_2">Kop 2</string>
+    <string name="heading_3">Kop 3</string>
+    <string name="heading_4">Kop 4</string>
+    <string name="body_text">Tekst</string>
+    <string name="underline">Onderstreept</string>
+    <string name="add_indent">Inspringing vergroten</string>
+    <string name="reduce_indent">Inspringing verkleinen</string>
+    <string name="align_start">Links uitlijnen</string>
+    <string name="align_center">Centreren</string>
+    <string name="align_end">Rechts uitlijnen</string>
     <string name="bullet_list">Opsomming</string>
     <string name="numbered_list">Genummerde lijst</string>
     <string name="checklist">Checklist</string>

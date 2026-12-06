@@ -55,6 +55,15 @@
     <string name="strikethrough">Strikethrough</string>
     <string name="heading_1">Heading 1</string>
     <string name="heading_2">Heading 2</string>
+    <string name="heading_3">Heading 3</string>
+    <string name="heading_4">Heading 4</string>
+    <string name="body_text">Body</string>
+    <string name="underline">Underline</string>
+    <string name="add_indent">Increase indent</string>
+    <string name="reduce_indent">Reduce indent</string>
+    <string name="align_start">Align start</string>
+    <string name="align_center">Align center</string>
+    <string name="align_end">Align end</string>
     <string name="bullet_list">Bullet list</string>
     <string name="numbered_list">Numbered list</string>
     <string name="checklist">Checklist</string>
@@ -67,6 +76,9 @@
     <string name="format_strike_symbol" translatable="false">S</string>
     <string name="format_h1_symbol" translatable="false">H1</string>
     <string name="format_h2_symbol" translatable="false">H2</string>
+    <string name="format_h3_symbol" translatable="false">H3</string>
+    <string name="format_h4_symbol" translatable="false">H4</string>
+    <string name="format_underline_symbol" translatable="false">U</string>
     <string name="format_bullet_symbol" translatable="false">•</string>
     <string name="format_number_symbol" translatable="false">1.</string>
     <string name="format_quote_symbol" translatable="false">❝</string>

@@ -56,6 +56,15 @@
     <string name="strikethrough">Barré</string>
     <string name="heading_1">Titre 1</string>
     <string name="heading_2">Titre 2</string>
+    <string name="heading_3">Titre 3</string>
+    <string name="heading_4">Titre 4</string>
+    <string name="body_text">Corps</string>
+    <string name="underline">Souligné</string>
+    <string name="add_indent">Augmenter le retrait</string>
+    <string name="reduce_indent">Réduire le retrait</string>
+    <string name="align_start">Aligner à gauche</string>
+    <string name="align_center">Centrer</string>
+    <string name="align_end">Aligner à droite</string>
     <string name="bullet_list">Liste à puces</string>
     <string name="numbered_list">Liste numérotée</string>
     <string name="checklist">Liste de tâches</string>

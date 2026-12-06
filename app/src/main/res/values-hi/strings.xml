@@ -56,6 +56,15 @@
     <string name="strikethrough">स्ट्राइकथ्रू</string>
     <string name="heading_1">शीर्षक 1</string>
     <string name="heading_2">शीर्षक 2</string>
+    <string name="heading_3">शीर्षक 3</string>
+    <string name="heading_4">शीर्षक 4</string>
+    <string name="body_text">पाठ</string>
+    <string name="underline">रेखांकित</string>
+    <string name="add_indent">इंडेंट बढ़ाएँ</string>
+    <string name="reduce_indent">इंडेंट घटाएँ</string>
+    <string name="align_start">बाएँ संरेखित करें</string>
+    <string name="align_center">केंद्र में संरेखित करें</string>
+    <string name="align_end">दाएँ संरेखित करें</string>
     <string name="bullet_list">बुलेट सूची</string>
     <string name="numbered_list">क्रमांकित सूची</string>
     <string name="checklist">चेकलिस्ट</string>

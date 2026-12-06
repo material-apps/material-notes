@@ -57,6 +57,15 @@
     <string name="strikethrough">Coret</string>
     <string name="heading_1">Judul 1</string>
     <string name="heading_2">Judul 2</string>
+    <string name="heading_3">Judul 3</string>
+    <string name="heading_4">Judul 4</string>
+    <string name="body_text">Teks</string>
+    <string name="underline">Garis bawah</string>
+    <string name="add_indent">Tambah indentasi</string>
+    <string name="reduce_indent">Kurangi indentasi</string>
+    <string name="align_start">Rata kiri</string>
+    <string name="align_center">Rata tengah</string>
+    <string name="align_end">Rata kanan</string>
     <string name="bullet_list">Daftar berpoin</string>
     <string name="numbered_list">Daftar bernomor</string>
     <string name="checklist">Daftar periksa</string>

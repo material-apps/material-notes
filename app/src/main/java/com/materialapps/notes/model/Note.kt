@@ -20,10 +20,13 @@ data class NoteSpan(
         const val BOLD = "bold"
         const val ITALIC = "italic"
         const val STRIKE = "strike"
+        const val UNDERLINE = "underline"
         const val H1 = "h1"
         const val H2 = "h2"
+        const val H3 = "h3"
+        const val H4 = "h4"
 
-        val TYPES = setOf(BOLD, ITALIC, STRIKE, H1, H2)
+        val TYPES = setOf(BOLD, ITALIC, STRIKE, UNDERLINE, H1, H2, H3, H4)
     }
 }
 
