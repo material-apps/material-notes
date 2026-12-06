@@ -8,6 +8,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -117,6 +127,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private fun routeName(key: String): String =
+    key.substringAfterLast('|').substringBefore(':')
+
+private fun isPageRoute(name: String): Boolean =
+    name == "settings" || name == "archive" || name == "label" ||
+        name == "about" || name == "collections"
 
 @Composable
 private fun NotesApp(viewModel: NotesViewModel) {
@@ -238,84 +255,162 @@ private fun NotesApp(viewModel: NotesViewModel) {
         },
     ) {
         Box(Modifier.fillMaxSize()) {
-            when {
-                route == "notes" -> NotesScreen(
-                    viewModel = viewModel,
-                    onMenu = { toggleDrawer() },
-                    onNewNote = {
-                        viewModel.prepareNewNote()
-                        push("editor:new")
-                    },
-                    onOpenNote = { note -> push("editor:${note.id}") },
-                )
+            AnimatedContent(
+                targetState = routeKey,
+                transitionSpec = {
+                    val initial = routeName(initialState)
+                    val target = routeName(targetState)
+                    when {
+                        // Opening a note scales and fades it in over the fading home screen.
+                        target == "editor" && initial != "editor" -> (
+                            fadeIn(tween(420, easing = FastOutSlowInEasing)) +
+                                scaleIn(
+                                    tween(420, easing = FastOutSlowInEasing),
+                                    initialScale = 0.94f,
+                                )
+                            ) togetherWith (
+                            fadeOut(tween(360, easing = FastOutSlowInEasing)) +
+                                scaleOut(
+                                    tween(360, easing = FastOutSlowInEasing),
+                                    targetScale = 0.98f,
+                                )
+                            )
 
-                route == "archive" -> ArchiveScreen(
-                    viewModel = viewModel,
-                    onBack = { pop() },
-                    onOpenNote = { note -> push("editor:${note.id}") },
-                )
+                        // Closing reverses the scales so the note recedes into the home screen.
+                        initial == "editor" && target != "editor" -> (
+                            fadeIn(tween(360, easing = FastOutSlowInEasing)) +
+                                scaleIn(
+                                    tween(360, easing = FastOutSlowInEasing),
+                                    initialScale = 0.98f,
+                                )
+                            ) togetherWith (
+                            fadeOut(tween(360, easing = FastOutSlowInEasing)) +
+                                scaleOut(
+                                    tween(360, easing = FastOutSlowInEasing),
+                                    targetScale = 0.94f,
+                                )
+                            )
 
-                route == "collections" || route == "collections:edit" -> FoldersScreen(
-                    viewModel = viewModel,
-                    editMode = route == "collections:edit",
-                    onBack = { pop() },
-                    onOpenFolder = { id ->
-                        push("label:$id")
-                    },
-                    onShowMessage = { showMessage(it) },
-                )
+                        // Duplicating a note swaps editors without a spatial jump.
+                        initial == "editor" && target == "editor" ->
+                            fadeIn(tween(220, easing = FastOutSlowInEasing)) togetherWith
+                                fadeOut(tween(220, easing = FastOutSlowInEasing))
 
-                route == "settings" -> SettingsScreen(
-                    viewModel = viewModel,
-                    onBack = { pop() },
-                    onFolders = { push("collections:edit") },
-                    onAbout = { push("about") },
-                    onShowMessage = { showMessage(it) },
-                )
+                        // Stacked pages scroll up from the bottom and tile with the outgoing page.
+                        isPageRoute(target) && !isPageRoute(initial) ->
+                            slideInVertically(
+                                tween(360, easing = FastOutSlowInEasing),
+                            ) { it } togetherWith
+                                slideOutVertically(
+                                    tween(360, easing = FastOutSlowInEasing),
+                                ) { -it }
 
-                route == "about" -> AboutScreen(onBack = { pop() })
+                        // Going back scrolls the page down, revealing the previous page above.
+                        isPageRoute(initial) && !isPageRoute(target) ->
+                            slideInVertically(
+                                tween(360, easing = FastOutSlowInEasing),
+                            ) { -it } togetherWith
+                                slideOutVertically(
+                                    tween(360, easing = FastOutSlowInEasing),
+                                ) { it }
 
-                route.startsWith("label:") -> {
-                    val labelId = route.removePrefix("label:")
-                    val label = viewModel.folders.firstOrNull { it.id == labelId }
-                    if (label != null) {
-                        LabelScreen(
-                            label = label,
-                            viewModel = viewModel,
-                            onBack = { pop() },
-                            onOpenNote = { note -> push("editor:${note.id}") },
-                        )
-                    } else {
-                        Box(Modifier.fillMaxSize())
+                        isPageRoute(target) && isPageRoute(initial) ->
+                            slideInVertically(
+                                tween(360, easing = FastOutSlowInEasing),
+                            ) { it } togetherWith
+                                slideOutVertically(
+                                    tween(360, easing = FastOutSlowInEasing),
+                                ) { -it }
+
+                        else -> fadeIn(tween(180, easing = FastOutSlowInEasing)) togetherWith
+                            fadeOut(tween(180, easing = FastOutSlowInEasing))
                     }
-                }
+                },
+                label = "screen",
+                modifier = Modifier.fillMaxSize(),
+            ) { screenKey ->
+                val screenRoute = screenKey.substringAfterLast('|')
+                when {
+                    screenRoute == "notes" -> NotesScreen(
+                        viewModel = viewModel,
+                        onMenu = { toggleDrawer() },
+                        onNewNote = {
+                            viewModel.prepareNewNote()
+                            push("editor:new")
+                        },
+                        onOpenNote = { note -> push("editor:${note.id}") },
+                    )
 
-                route.startsWith("editor:") -> EditorScreen(
-                    viewModel = viewModel,
-                    noteId = route.removePrefix("editor:").takeUnless { it == "new" },
-                    onClose = { pop() },
-                    onShowAction = { message, label, action ->
-                        showAction(message, label, action)
-                    },
-                    onShowMessage = { showMessage(it) },
-                    onOpenNote = { copyId ->
-                        routeKey = if (routeKey.contains('|')) {
-                            routeKey.substringBeforeLast('|') + "|editor:$copyId"
+                    screenRoute == "archive" -> ArchiveScreen(
+                        viewModel = viewModel,
+                        onBack = { pop() },
+                        onOpenNote = { note -> push("editor:${note.id}") },
+                    )
+
+                    screenRoute == "collections" || screenRoute == "collections:edit" ->
+                        FoldersScreen(
+                            viewModel = viewModel,
+                            editMode = screenRoute == "collections:edit",
+                            onBack = { pop() },
+                            onOpenFolder = { id ->
+                                push("label:$id")
+                            },
+                            onShowMessage = { showMessage(it) },
+                        )
+
+                    screenRoute == "settings" -> SettingsScreen(
+                        viewModel = viewModel,
+                        onBack = { pop() },
+                        onFolders = { push("collections:edit") },
+                        onAbout = { push("about") },
+                        onShowMessage = { showMessage(it) },
+                    )
+
+                    screenRoute == "about" -> AboutScreen(onBack = { pop() })
+
+                    screenRoute.startsWith("label:") -> {
+                        val labelId = screenRoute.removePrefix("label:")
+                        val label = viewModel.folders.firstOrNull { it.id == labelId }
+                        if (label != null) {
+                            LabelScreen(
+                                label = label,
+                                viewModel = viewModel,
+                                onBack = { pop() },
+                                onOpenNote = { note -> push("editor:${note.id}") },
+                            )
                         } else {
-                            "editor:$copyId"
+                            Box(Modifier.fillMaxSize())
                         }
-                    },
-                )
+                    }
 
-                else -> NotesScreen(
-                    viewModel = viewModel,
-                    onMenu = { toggleDrawer() },
-                    onNewNote = {
-                        viewModel.prepareNewNote()
-                        push("editor:new")
-                    },
-                    onOpenNote = { note -> push("editor:${note.id}") },
-                )
+                    screenRoute.startsWith("editor:") -> EditorScreen(
+                        viewModel = viewModel,
+                        noteId = screenRoute.removePrefix("editor:")
+                            .takeUnless { it == "new" },
+                        onClose = { pop() },
+                        onShowAction = { message, label, action ->
+                            showAction(message, label, action)
+                        },
+                        onShowMessage = { showMessage(it) },
+                        onOpenNote = { copyId ->
+                            routeKey = if (routeKey.contains('|')) {
+                                routeKey.substringBeforeLast('|') + "|editor:$copyId"
+                            } else {
+                                "editor:$copyId"
+                            }
+                        },
+                    )
+
+                    else -> NotesScreen(
+                        viewModel = viewModel,
+                        onMenu = { toggleDrawer() },
+                        onNewNote = {
+                            viewModel.prepareNewNote()
+                            push("editor:new")
+                        },
+                        onOpenNote = { note -> push("editor:${note.id}") },
+                    )
+                }
             }
 
             // ModalNavigationDrawer's own scrim only accepts taps once isOpen is true. While the
