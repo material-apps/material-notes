@@ -53,6 +53,7 @@ import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +61,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -108,6 +110,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -215,6 +218,11 @@ fun EditorScreen(
     var wordCount by remember { mutableIntStateOf(countWords(body.text)) }
     var characterCount by remember { mutableIntStateOf(body.text.length) }
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var showFind by rememberSaveable(id) { mutableStateOf(false) }
+    var findQuery by rememberSaveable(id) { mutableStateOf("") }
+    var findIndex by rememberSaveable(id) { mutableIntStateOf(0) }
+    val findFocus = remember { FocusRequester() }
+    var bodyTopInRoot by remember { mutableFloatStateOf(0f) }
     var panelOpen by remember { mutableStateOf(false) }
     // Kept composed while the panel collapses so the exit morph has content to fade.
     var panelPresent by remember { mutableStateOf(false) }
@@ -398,19 +406,23 @@ fun EditorScreen(
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia(),
-    ) { uri ->
-        if (uri != null) {
+        ActivityResultContracts.PickMultipleVisualMedia(20),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
             scope.launch {
-                val path = withContext(Dispatchers.IO) {
-                    AttachmentStore.saveFromUri(context, id, uri)
+                val saved = withContext(Dispatchers.IO) {
+                    uris.mapNotNull { uri ->
+                        AttachmentStore.saveFromUri(context, id, uri)
+                    }
                 }
-                if (path != null) {
-                    images.add(0, path)
+                if (saved.isNotEmpty()) {
+                    // Selection order is preserved, with the new group placed on top.
+                    images.addAll(0, saved)
                     markChanged()
                     save()
                     contentScroll.animateScrollTo(0)
-                } else {
+                }
+                if (saved.size != uris.size) {
                     onShowMessage(imageFailed)
                 }
             }
@@ -488,6 +500,15 @@ fun EditorScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    LaunchedEffect(showFind) {
+        if (showFind) {
+            findFocus.requestFocus()
+        } else {
+            focusManager.clearFocus()
+            keyboard?.hide()
+        }
+    }
+
     LaunchedEffect(id) {
         if (existing == null && !saved) {
             bodyFocus.requestFocus()
@@ -559,6 +580,41 @@ fun EditorScreen(
     )
     val inlineOverridesState = rememberUpdatedState(inlineOverrides)
 
+    val findText = body.text.toString()
+    val findMatches = remember(findText, findQuery) {
+        val query = findQuery
+        if (query.isEmpty()) {
+            emptyList()
+        } else {
+            buildList {
+                var i = findText.indexOf(query, 0, ignoreCase = true)
+                while (i >= 0) {
+                    add(TextRange(i, i + query.length))
+                    i = findText.indexOf(query, i + 1, ignoreCase = true)
+                }
+            }
+        }
+    }
+    val activeMatch = findMatches.getOrNull(findIndex)
+    LaunchedEffect(findMatches) {
+        if (findIndex > findMatches.lastIndex) findIndex = 0
+    }
+
+    val density = LocalDensity.current
+    val revealOffset = with(density) { 160.dp.toPx() }
+    LaunchedEffect(showFind, activeMatch, textLayout) {
+        val match = activeMatch
+        val layout = textLayout
+        if (showFind && match != null && layout != null) {
+            val boxTop = runCatching { layout.getBoundingBox(match.min).top }
+                .getOrDefault(0f)
+            val target = contentScroll.value + bodyTopInRoot + boxTop - revealOffset
+            contentScroll.animateScrollTo(
+                target.toInt().coerceIn(0, contentScroll.maxValue),
+            )
+        }
+    }
+
     NoteContentTheme(tint) {
     Box(Modifier.fillMaxSize()) {
         Scaffold(
@@ -567,6 +623,7 @@ fun EditorScreen(
                 .imePadding(),
             containerColor = notePage,
             topBar = {
+            Column {
             EditorTopRow(
                 isWriting = isWriting,
                 canUndo = body.undoState.canUndo,
@@ -598,6 +655,35 @@ fun EditorScreen(
                     if (bounds != topCardBounds) topCardBounds = bounds
                 },
             )
+            if (showFind) {
+                FindInNoteBar(
+                    query = findQuery,
+                    onQueryChange = {
+                        findQuery = it
+                        findIndex = 0
+                    },
+                    index = findIndex,
+                    count = findMatches.size,
+                    focus = findFocus,
+                    onNext = {
+                        if (findMatches.isNotEmpty()) {
+                            findIndex = (findIndex + 1) % findMatches.size
+                        }
+                    },
+                    onPrevious = {
+                        if (findMatches.isNotEmpty()) {
+                            findIndex = (findIndex - 1 + findMatches.size) %
+                                findMatches.size
+                        }
+                    },
+                    onClose = {
+                        showFind = false
+                        findQuery = ""
+                        findIndex = 0
+                    },
+                )
+            }
+            }
         },
         bottomBar = {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -773,6 +859,8 @@ fun EditorScreen(
                         textStyle = bodyStyle,
                         scrollState = bodyScroll,
                         textLayout = textLayout,
+                        highlight = if (showFind) activeMatch else null,
+                        highlightColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
                         onTextLayout = { textLayout = it },
                         onToggleCheck = { start, end ->
                             toggleCheckAt(body, start, end)
@@ -785,6 +873,7 @@ fun EditorScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(bodyFocus)
+                            .onGloballyPositioned { bodyTopInRoot = it.boundsInRoot().top }
                             .onFocusChanged { if (it.isFocused) isWriting = true },
                     )
                 }
@@ -827,8 +916,8 @@ fun EditorScreen(
                 showFolderPicker = true
             },
             onFind = {
-                onShowMessage(featureUnavailable)
                 panelOpen = false
+                showFind = true
             },
             onCopy = {
                 panelOpen = false
@@ -1161,6 +1250,7 @@ private fun FullImageViewer(
     )
     var scale by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val transformState = rememberTransformableState { zoomChange, panChange, _ ->
         val next = (scale * zoomChange).coerceIn(1f, 5f)
         scale = next
@@ -1265,13 +1355,134 @@ private fun FullImageViewer(
                         )
                     }
                     Spacer(Modifier.weight(1f))
-                    IconButton(onClick = { onDelete(current) }) {
+                    IconButton(onClick = { confirmDelete = true }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_delete),
                             contentDescription = deleteLabel,
                         )
                     }
                 }
+            }
+        }
+    }
+    if (confirmDelete && current in images.indices) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.remove_image)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        onDelete(current)
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun FindInNoteBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    index: Int,
+    count: Int,
+    focus: FocusRequester,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onClose: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_search),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.width(8.dp))
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focus),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onNext() }),
+                decorationBox = { inner ->
+                    Box {
+                        if (query.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.find_in_page),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                    alpha = 0.6f,
+                                ),
+                            )
+                        }
+                        inner()
+                    }
+                },
+            )
+            if (query.isNotBlank()) {
+                Text(
+                    text = if (count == 0) {
+                        "0/0"
+                    } else {
+                        "${index.coerceIn(0, count - 1) + 1}/$count"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(
+                onClick = onPrevious,
+                enabled = count > 0,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_keyboard_arrow_up),
+                    contentDescription = null,
+                )
+            }
+            IconButton(
+                onClick = onNext,
+                enabled = count > 0,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_keyboard_arrow_down),
+                    contentDescription = null,
+                )
+            }
+            IconButton(onClick = onClose) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_close),
+                    contentDescription = stringResource(R.string.cancel),
+                )
             }
         }
     }
@@ -1885,6 +2096,8 @@ private fun NoteBodyField(
     textStyle: TextStyle,
     scrollState: ScrollState,
     textLayout: TextLayoutResult?,
+    highlight: TextRange?,
+    highlightColor: Color,
     onTextLayout: (TextLayoutResult?) -> Unit,
     onToggleCheck: (Int, Int) -> Unit,
     placeholder: String,
@@ -1894,7 +2107,9 @@ private fun NoteBodyField(
     modifier: Modifier = Modifier,
 ) {
     val input = remember { noteInputTransformation(overrides) }
-    val output = remember { checkboxOutputTransformation() }
+    val output = remember(highlight, highlightColor) {
+        checkboxOutputTransformation(highlight, highlightColor)
+    }
 
     BasicTextField(
         state = state,

@@ -216,7 +216,7 @@
     <string name="feature_unavailable">Not available yet</string>
     <string name="pin">Pin</string>
     <string name="label">Label</string>
-    <string name="find_in_page">Find in page</string>
+    <string name="find_in_page">Find in note</string>
     <string name="add_to_note">Add to note</string>
     <string name="image">Image</string>
     <string name="background_color">Background color</string>

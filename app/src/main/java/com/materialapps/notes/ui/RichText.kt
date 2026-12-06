@@ -12,11 +12,13 @@ import androidx.compose.foundation.text.input.placeCursorAtEnd
 import androidx.compose.runtime.State
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.sp
 import com.materialapps.notes.NotesBoldFontFamily
 import com.materialapps.notes.model.NoteSpan
@@ -528,9 +530,17 @@ fun placeCursorAt(state: TextFieldState, offset: Int) {
     }
 }
 
-fun checkboxOutputTransformation(): OutputTransformation = OutputTransformation {
+fun checkboxOutputTransformation(
+    highlight: TextRange? = null,
+    highlightColor: Color = Color.Unspecified,
+): OutputTransformation = OutputTransformation {
     val buffer = asCharSequence()
     val blockGap = SpanStyle(letterSpacing = 2.sp)
+    val listIndent = SpanStyle(
+        paragraphStyle = ParagraphStyle(
+            textIndent = TextIndent(firstLine = 0.sp, restLine = 22.sp),
+        ),
+    )
     var lineStart = 0
     while (lineStart < length) {
         val newline = buffer.indexOf('\n', lineStart)
@@ -561,8 +571,26 @@ fun checkboxOutputTransformation(): OutputTransformation = OutputTransformation 
             }
         }
 
+        val isListLine = when {
+            first == '☐' || first == '☑' || first == '•' || first == '❝' -> hasSpace
+            else -> NUMBER_PREFIX.find(
+                buffer.subSequence(lineStart, lineEnd).toString(),
+            ) != null
+        }
+        if (isListLine && lineStart < lineEnd) {
+            addStyle(listIndent, lineStart, lineEnd)
+        }
+
         if (newline < 0) break
         lineStart = newline + 1
+    }
+
+    if (highlight != null && !highlight.collapsed && highlightColor != Color.Unspecified) {
+        val start = highlight.min.coerceIn(0, length)
+        val end = highlight.max.coerceIn(0, length)
+        if (start < end) {
+            addStyle(SpanStyle(background = highlightColor), start, end)
+        }
     }
 }
 

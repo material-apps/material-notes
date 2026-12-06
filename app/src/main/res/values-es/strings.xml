@@ -190,7 +190,7 @@
     <string name="feature_unavailable">Todavía no disponible</string>
     <string name="pin">Fijar</string>
     <string name="label">Etiquetar</string>
-    <string name="find_in_page">Buscar en la página</string>
+    <string name="find_in_page">Buscar en la nota</string>
     <string name="add_to_note">Añadir a la nota</string>
     <string name="image">Imagen</string>
     <string name="background_color">Color de fondo</string>

@@ -185,7 +185,7 @@
     <string name="feature_unavailable">尚不可用</string>
     <string name="pin">固定</string>
     <string name="label">标签</string>
-    <string name="find_in_page">在页面中查找</string>
+    <string name="find_in_page">在笔记中查找</string>
     <string name="add_to_note">添加到笔记</string>
     <string name="image">图片</string>
     <string name="background_color">背景颜色</string>
