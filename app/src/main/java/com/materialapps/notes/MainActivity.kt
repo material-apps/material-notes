@@ -271,9 +271,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
                                     initialScale = 0.94f,
                                 )
                             ) togetherWith (
-                            fadeOut(tween(360, easing = FastOutSlowInEasing)) +
+                            fadeOut(tween(420, easing = FastOutSlowInEasing)) +
                                 scaleOut(
-                                    tween(360, easing = FastOutSlowInEasing),
+                                    tween(420, easing = FastOutSlowInEasing),
                                     targetScale = 0.98f,
                                 )
                             )
