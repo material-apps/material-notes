@@ -18,6 +18,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -37,6 +38,7 @@ import com.materialkolor.dynamiccolor.MaterialDynamicColors
 import com.materialkolor.hct.Hct
 import com.materialkolor.scheme.SchemeMonochrome
 import com.materialkolor.scheme.SchemeTonalSpot
+import java.util.Locale
 
 /** Brand seed (#FFC107, brand yellow): default seed for the non-wallpaper scheme. */
 private val Seed = Color(0xFFFFC107)
@@ -327,45 +329,94 @@ fun notesSheetColor(): Color = if (isNotesDarkScheme()) {
     MaterialTheme.colorScheme.surfaceContainerLowest
 }
 
-/** Container, primary content, and muted content roles for a note's persistent tint. */
+/**
+ * Parses a note tint into a seed color. The empty string means default (the app theme), and
+ * anything that is not a 6- or 8-digit hex value (optional leading `#`) is treated the same
+ * way, so legacy values such as `primary` never crash and simply fall back to the app theme.
+ */
+fun noteSeedColor(tint: String): Color? {
+    val hex = tint.trim().removePrefix("#")
+    if (hex.length != 6 && hex.length != 8) return null
+    val rgb = if (hex.length == 8) hex.substring(2) else hex
+    val value = rgb.toIntOrNull(16) ?: return null
+    return Color(0xFF000000.toInt() or value)
+}
+
+/** Encodes a note seed as an uppercase 6-digit RGB hex string, with no `#`. */
+fun noteSeedString(color: Color): String =
+    String.format(Locale.US, "%06X", color.toArgb() and 0xFFFFFF)
+
+/**
+ * Full scheme derived from a note's seed, or the app scheme when the note has no valid seed.
+ * Uses the same HCT pipeline as [NotesTheme], so a note page, its content, and its card share
+ * the tonal relationships of the app while changing hue with the seed.
+ */
+@Composable
+fun noteColorScheme(tint: String): ColorScheme {
+    val seed = noteSeedColor(tint)
+    val dark = isNotesDarkScheme()
+    return if (seed == null) {
+        MaterialTheme.colorScheme
+    } else {
+        remember(seed, dark) { schemeFromSeed(seed, dark, 0.0) }
+    }
+}
+
+/** Note page background under the note scheme, matching [notesPageColor]'s light/dark rule. */
+@Composable
+fun notePageColor(tint: String): Color {
+    val scheme = noteColorScheme(tint)
+    return if (isNotesDarkScheme()) scheme.surface else scheme.surfaceContainerLow
+}
+
+/** Note card surface under the note scheme, matching [notesCardColor]'s light/dark rule. */
+@Composable
+fun noteCardColor(tint: String): Color {
+    val scheme = noteColorScheme(tint)
+    return if (isNotesDarkScheme()) {
+        scheme.surfaceContainerHigh
+    } else {
+        scheme.surfaceContainerLowest
+    }
+}
+
+/**
+ * Re-themes note content with a seed-based scheme while leaving app chrome outside this
+ * wrapper on the app theme. The empty or invalid tint keeps the app scheme.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun NoteContentTheme(tint: String, content: @Composable () -> Unit) {
+    MaterialExpressiveTheme(
+        colorScheme = noteColorScheme(tint),
+        motionScheme = MotionScheme.expressive(),
+        shapes = NotesShapes,
+        typography = NotesTypography,
+        content = content,
+    )
+}
+
+/** Container, primary content, muted content, and hairline roles for a note's seed theme. */
 data class NotePalette(
     val container: Color,
     val content: Color,
     val muted: Color,
+    val outline: Color,
 )
 
 /**
- * Per-note HCT tint expressed as Material container roles. The default tint falls back to the
- * existing page or card helpers so untinted notes keep their established surfaces.
+ * Per-note roles under the note's seed scheme. The default tint falls back to the app scheme,
+ * so untinted notes keep the established page and card surfaces.
  */
 @Composable
 fun notePalette(tint: String, page: Boolean): NotePalette {
-    val scheme = MaterialTheme.colorScheme
-    return when (tint) {
-        "primary" -> NotePalette(
-            container = scheme.primaryContainer,
-            content = scheme.onPrimaryContainer,
-            muted = scheme.onPrimaryContainer.copy(alpha = 0.72f),
-        )
-
-        "secondary" -> NotePalette(
-            container = scheme.secondaryContainer,
-            content = scheme.onSecondaryContainer,
-            muted = scheme.onSecondaryContainer.copy(alpha = 0.72f),
-        )
-
-        "tertiary" -> NotePalette(
-            container = scheme.tertiaryContainer,
-            content = scheme.onTertiaryContainer,
-            muted = scheme.onTertiaryContainer.copy(alpha = 0.72f),
-        )
-
-        else -> NotePalette(
-            container = if (page) notesPageColor() else notesCardColor(),
-            content = scheme.onSurface,
-            muted = scheme.onSurfaceVariant,
-        )
-    }
+    val scheme = noteColorScheme(tint)
+    return NotePalette(
+        container = if (page) notePageColor(tint) else noteCardColor(tint),
+        content = scheme.onSurface,
+        muted = scheme.onSurfaceVariant,
+        outline = scheme.outlineVariant,
+    )
 }
 
 /**

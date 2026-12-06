@@ -193,4 +193,6 @@
     <string name="choose_from_gallery">ギャラリーから選択</string>
     <string name="remove_image">画像を削除</string>
     <string name="image_failed">画像を追加できませんでした</string>
+    <string name="note_theme">メモのテーマ</string>
+    <string name="note_theme_default">アプリのテーマを使用</string>
 </resources>

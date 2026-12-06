@@ -198,4 +198,6 @@
     <string name="choose_from_gallery">Kiezen uit galerij</string>
     <string name="remove_image">Afbeelding verwijderen</string>
     <string name="image_failed">Afbeelding toevoegen mislukt</string>
+    <string name="note_theme">Notitiethema</string>
+    <string name="note_theme_default">App-thema gebruiken</string>
 </resources>

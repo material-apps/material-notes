@@ -123,13 +123,17 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.materialapps.notes.NoteContentTheme
 import com.materialapps.notes.R
 import com.materialapps.notes.data.AttachmentStore
 import com.materialapps.notes.model.Note
+import com.materialapps.notes.notePageColor
+import com.materialapps.notes.notePalette
+import com.materialapps.notes.noteSeedColor
+import com.materialapps.notes.noteSeedString
 import com.materialapps.notes.notesCardColor
 import com.materialapps.notes.notesPageColor
 import com.materialapps.notes.notesSheetColor
-import com.materialapps.notes.notePalette
 import com.materialapps.notes.sheetTop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -516,6 +520,7 @@ fun EditorScreen(
         }
     }
 
+    val notePage = notePageColor(tint)
     val palette = notePalette(tint, page = true)
     val bodyStyle = MaterialTheme.typography.bodyLarge.copy(
         fontSize = viewModel.textSizeSp.sp,
@@ -529,13 +534,13 @@ fun EditorScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .imePadding(),
-            containerColor = palette.container,
+            containerColor = notePage,
             topBar = {
             EditorTopRow(
                 isWriting = isWriting,
                 canUndo = body.undoState.canUndo,
                 canRedo = body.undoState.canRedo,
-                contentColor = palette.content,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 onBack = { close() },
                 onUndo = {
                     body.undoState.undo()
@@ -623,7 +628,7 @@ fun EditorScreen(
                     )
                     EditorCircleButton(
                         iconRes = R.drawable.ic_palette,
-                        description = stringResource(R.string.background_color),
+                        description = stringResource(R.string.note_theme),
                         onClick = { showColorSheet = true },
                     )
                     val formatting = stringResource(R.string.formatting)
@@ -669,11 +674,13 @@ fun EditorScreen(
             }
         },
     ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-        ) {
+        NoteContentTheme(tint) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .background(notePage),
+            ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -754,6 +761,7 @@ fun EditorScreen(
                 Spacer(Modifier.height(24.dp))
             }
 
+            }
         }
     }
 
@@ -952,44 +960,24 @@ fun EditorScreen(
     }
 
     if (showColorSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showColorSheet = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            shape = MaterialTheme.shapes.sheetTop,
-            dragHandle = null,
-            containerColor = notesSheetColor(),
-        ) {
-            Text(
-                text = stringResource(R.string.background_color),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(
-                    start = 24.dp,
-                    end = 24.dp,
-                    top = 24.dp,
-                    bottom = 8.dp,
-                ),
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                listOf("", "primary", "secondary", "tertiary").forEach { value ->
-                    TintSwatch(
-                        tint = value,
-                        selected = tint == value,
-                        onSelect = {
-                            tint = value
-                            markChanged()
-                            showColorSheet = false
-                        },
-                    )
-                }
-            }
-        }
+        ThemeColorSheet(
+            title = stringResource(R.string.note_theme),
+            subtitle = null,
+            selected = noteSeedColor(tint),
+            defaultSelected = noteSeedColor(tint) == null,
+            defaultLabel = stringResource(R.string.note_theme_default),
+            onSelect = { color ->
+                tint = noteSeedString(color)
+                markChanged()
+                showColorSheet = false
+            },
+            onDefault = {
+                tint = ""
+                markChanged()
+                showColorSheet = false
+            },
+            onDismiss = { showColorSheet = false },
+        )
     }
 }
 
@@ -1202,57 +1190,6 @@ private fun FullImageDialog(
                     tint = Color.White,
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun TintSwatch(
-    tint: String,
-    selected: Boolean,
-    onSelect: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val container = when (tint) {
-        "primary" -> scheme.primaryContainer
-        "secondary" -> scheme.secondaryContainer
-        "tertiary" -> scheme.tertiaryContainer
-        else -> notesPageColor()
-    }
-    val content = when (tint) {
-        "primary" -> scheme.onPrimaryContainer
-        "secondary" -> scheme.onSecondaryContainer
-        "tertiary" -> scheme.onTertiaryContainer
-        else -> scheme.onSurface
-    }
-    val description = stringResource(R.string.background_color)
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(container)
-            .then(
-                if (selected) {
-                    Modifier.border(2.dp, content, CircleShape)
-                } else {
-                    Modifier
-                },
-            )
-            .selectable(
-                selected = selected,
-                role = Role.RadioButton,
-                onClick = onSelect,
-            )
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (selected) {
-            Icon(
-                painter = painterResource(R.drawable.ic_check),
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = content,
-            )
         }
     }
 }

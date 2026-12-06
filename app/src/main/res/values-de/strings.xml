@@ -198,4 +198,6 @@
     <string name="choose_from_gallery">Aus Galerie auswählen</string>
     <string name="remove_image">Bild entfernen</string>
     <string name="image_failed">Bild konnte nicht hinzugefügt werden</string>
+    <string name="note_theme">Notizdesign</string>
+    <string name="note_theme_default">App-Design verwenden</string>
 </resources>

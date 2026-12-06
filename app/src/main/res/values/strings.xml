@@ -224,4 +224,6 @@
     <string name="choose_from_gallery">Choose from gallery</string>
     <string name="remove_image">Remove image</string>
     <string name="image_failed">Could not add image</string>
+    <string name="note_theme">Note theme</string>
+    <string name="note_theme_default">Use app theme</string>
 </resources>

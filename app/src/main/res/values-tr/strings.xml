@@ -198,4 +198,6 @@
     <string name="choose_from_gallery">Galeriden seç</string>
     <string name="remove_image">Görseli kaldır</string>
     <string name="image_failed">Görsel eklenemedi</string>
+    <string name="note_theme">Not teması</string>
+    <string name="note_theme_default">Uygulama temasını kullan</string>
 </resources>

@@ -7,11 +7,8 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -20,18 +17,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -39,7 +32,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,19 +42,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.materialapps.notes.R
@@ -352,11 +341,16 @@ fun SettingsScreen(
 
     if (showColorSheet) {
         ThemeColorSheet(
+            title = stringResource(R.string.theme_color_title),
+            subtitle = stringResource(R.string.theme_color_subtitle),
             selected = Color(viewModel.seedColor),
+            defaultSelected = false,
+            defaultLabel = null,
             onSelect = { color ->
                 viewModel.selectSeedColor(color.toArgb())
                 showColorSheet = false
             },
+            onDefault = null,
             onDismiss = { showColorSheet = false },
         )
     }
@@ -404,157 +398,32 @@ private fun SettingsCard(
 
 private data class LanguageOption(val tag: String, @StringRes val nameRes: Int)
 
-/** The 15 locales from DESIGN.md. Names stay in their own language. */
+/**
+ * The 15 locales from DESIGN.md. Names stay in their own language. System first, English
+ * second, then the rest alphabetical by English language name.
+ */
 private val LanguageOptions = listOf(
     LanguageOption(AppLocale.SYSTEM_TAG, R.string.language_option_system),
     LanguageOption("en", R.string.language_option_en),
-    LanguageOption("id", R.string.language_option_id),
+    LanguageOption("ar", R.string.language_option_ar),
     LanguageOption("de", R.string.language_option_de),
     LanguageOption("es", R.string.language_option_es),
-    LanguageOption("it", R.string.language_option_it),
-    LanguageOption("pt", R.string.language_option_pt),
     LanguageOption("fr", R.string.language_option_fr),
-    LanguageOption("ja", R.string.language_option_ja),
-    LanguageOption("zh-CN", R.string.language_option_zh_cn),
     LanguageOption("hi", R.string.language_option_hi),
-    LanguageOption("ar", R.string.language_option_ar),
-    LanguageOption("tr", R.string.language_option_tr),
-    LanguageOption("nl", R.string.language_option_nl),
-    LanguageOption("zh-TW", R.string.language_option_zh_tw),
+    LanguageOption("id", R.string.language_option_id),
+    LanguageOption("it", R.string.language_option_it),
+    LanguageOption("ja", R.string.language_option_ja),
     LanguageOption("ko", R.string.language_option_ko),
+    LanguageOption("nl", R.string.language_option_nl),
+    LanguageOption("pt", R.string.language_option_pt),
+    LanguageOption("tr", R.string.language_option_tr),
+    LanguageOption("zh-CN", R.string.language_option_zh_cn),
+    LanguageOption("zh-TW", R.string.language_option_zh_tw),
 )
 
 private fun languageNameRes(tag: String): Int =
     LanguageOptions.firstOrNull { it.tag == tag }?.nameRes
         ?: R.string.language_option_en
-
-private data class SeedColorOption(val color: Color, @StringRes val nameRes: Int)
-
-/**
- * Manual palette seeds: 12 Material 3 tone-40 seeds. The brand default (#FFC107) comes
- * first; the last seed is the monochrome seed, which renders a true black/white/gray scheme.
- */
-private val SeedColorOptions = listOf(
-    SeedColorOption(Color(SettingsPrefs.DEFAULT_SEED_COLOR), R.string.color_yellow),
-    SeedColorOption(Color(0xFF6750A4), R.string.color_purple),
-    SeedColorOption(Color(0xFF0061A4), R.string.color_blue),
-    SeedColorOption(Color(0xFF006874), R.string.color_cyan),
-    SeedColorOption(Color(0xFF006A6A), R.string.color_teal),
-    SeedColorOption(Color(0xFF386A20), R.string.color_green),
-    SeedColorOption(Color(0xFF4C662B), R.string.color_lime),
-    SeedColorOption(Color(0xFF7D5700), R.string.color_amber),
-    SeedColorOption(Color(0xFF8B5000), R.string.color_orange),
-    SeedColorOption(Color(0xFFB3261E), R.string.color_red),
-    SeedColorOption(Color(0xFF984061), R.string.color_pink),
-    SeedColorOption(Color(SettingsPrefs.MONOCHROME_SEED_COLOR), R.string.color_monochrome),
-)
-
-@Composable
-private fun SeedSwatch(color: Color, size: Dp) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(color, CircleShape)
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = CircleShape,
-            ),
-    )
-}
-
-@Composable
-private fun ThemeColorSheet(
-    selected: Color,
-    onSelect: (Color) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        dragHandle = null,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 24.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.theme_color_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp),
-            )
-            Text(
-                text = stringResource(R.string.theme_color_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(
-                    start = 24.dp,
-                    end = 24.dp,
-                    top = 4.dp,
-                    bottom = 12.dp,
-                ),
-            )
-            SeedColorOptions.chunked(4).forEach { rowOptions ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    rowOptions.forEach { option ->
-                        val isSelected = option.color == selected
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 72.dp)
-                                .selectable(
-                                    selected = isSelected,
-                                    role = Role.RadioButton,
-                                    onClick = { onSelect(option.color) },
-                                )
-                                .padding(vertical = 4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .then(
-                                        if (isSelected) {
-                                            Modifier.border(
-                                                width = 2.dp,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                shape = CircleShape,
-                                            )
-                                        } else {
-                                            Modifier
-                                        },
-                                    ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                SeedSwatch(color = option.color, size = 36.dp)
-                            }
-                            Text(
-                                text = stringResource(option.nameRes),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(top = 2.dp),
-                            )
-                        }
-                    }
-                    repeat(4 - rowOptions.size) {
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun TextSizeRow(

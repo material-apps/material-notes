@@ -198,4 +198,6 @@
     <string name="choose_from_gallery">Elegir de la galería</string>
     <string name="remove_image">Quitar imagen</string>
     <string name="image_failed">No se pudo añadir la imagen</string>
+    <string name="note_theme">Tema de la nota</string>
+    <string name="note_theme_default">Usar tema de la app</string>
 </resources>

@@ -193,4 +193,6 @@
     <string name="choose_from_gallery">從相簿選擇</string>
     <string name="remove_image">移除圖片</string>
     <string name="image_failed">無法新增圖片</string>
+    <string name="note_theme">筆記主題</string>
+    <string name="note_theme_default">使用應用程式主題</string>
 </resources>

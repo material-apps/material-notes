@@ -23,10 +23,13 @@ object AppLocale {
     /** English is the source locale and the fallback for unsupported languages. */
     const val DEFAULT_TAG = "en"
 
-    /** DESIGN.md order: English first, then the other 14 supported locales. */
+    /**
+     * Picker order: English first, then the other 14 supported locales alphabetical by English
+     * language name.
+     */
     val SUPPORTED_TAGS = listOf(
-        "en", "id", "de", "es", "it", "pt", "fr", "ja",
-        "zh-CN", "hi", "ar", "tr", "nl", "zh-TW", "ko",
+        "en", "ar", "de", "es", "fr", "hi", "id", "it",
+        "ja", "ko", "nl", "pt", "tr", "zh-CN", "zh-TW",
     )
 
     /** Stored mode for the picker: [SYSTEM_TAG] or one of [SUPPORTED_TAGS]. */

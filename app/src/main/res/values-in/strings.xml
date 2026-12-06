@@ -194,4 +194,6 @@
     <string name="choose_from_gallery">Pilih dari galeri</string>
     <string name="remove_image">Hapus gambar</string>
     <string name="image_failed">Gambar tidak dapat ditambahkan</string>
+    <string name="note_theme">Tema catatan</string>
+    <string name="note_theme_default">Gunakan tema aplikasi</string>
 </resources>

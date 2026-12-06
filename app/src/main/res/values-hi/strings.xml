@@ -198,4 +198,6 @@
     <string name="choose_from_gallery">गैलरी से चुनें</string>
     <string name="remove_image">छवि हटाएँ</string>
     <string name="image_failed">छवि जोड़ी नहीं जा सकी</string>
+    <string name="note_theme">नोट थीम</string>
+    <string name="note_theme_default">ऐप थीम का उपयोग करें</string>
 </resources>

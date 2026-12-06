@@ -218,4 +218,6 @@
     <string name="choose_from_gallery">اختيار من المعرض</string>
     <string name="remove_image">إزالة الصورة</string>
     <string name="image_failed">تعذرت إضافة الصورة</string>
+    <string name="note_theme">سمة الملاحظة</string>
+    <string name="note_theme_default">استخدام سمة التطبيق</string>
 </resources>

@@ -724,7 +724,7 @@ private fun NoteCard(
             .fillMaxWidth()
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
+                color = palette.outline,
                 shape = MaterialTheme.shapes.extraLarge,
             ),
         shape = MaterialTheme.shapes.extraLarge,
