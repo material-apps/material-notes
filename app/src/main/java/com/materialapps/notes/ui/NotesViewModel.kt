@@ -277,7 +277,10 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             mutex.withLock {
                 val nextNotes = notes.map {
-                    it.copy(labelIds = it.labelIds - folder.id)
+                    it.copy(
+                        labelIds = it.labelIds - folder.id,
+                        labelDates = it.labelDates - folder.id,
+                    )
                 }
                 val nextFolders = folders.filterNot { it.id == folder.id }
                 notes = nextNotes

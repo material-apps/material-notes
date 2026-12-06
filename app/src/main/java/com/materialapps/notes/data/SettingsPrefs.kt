@@ -16,6 +16,7 @@ object SettingsPrefs {
     private const val KEY_TEXT_SIZE = "text_size"
     private const val KEY_SORT = "sort_order"
     private const val KEY_ARCHIVE_SORT = "archive_sort_order"
+    private const val KEY_LABEL_SORT = "label_sort"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_VIEW = "view_mode"
     private const val KEY_DYNAMIC_COLOR = "dynamic_color"
@@ -38,6 +39,10 @@ object SettingsPrefs {
     const val ARCHIVE_SORT_ARCHIVED = "archived"
     const val ARCHIVE_SORT_MODIFIED = "modified"
     const val ARCHIVE_SORT_CREATED = "created"
+
+    const val LABEL_SORT_LABELED = "labeled"
+    const val LABEL_SORT_MODIFIED = "modified"
+    const val LABEL_SORT_CREATED = "created"
 
     const val VIEW_SINGLE = "single"
     const val VIEW_STAGGERED = "staggered"
@@ -63,6 +68,13 @@ object SettingsPrefs {
         prefs(context).edit {
             putString(KEY_ARCHIVE_SORT, normalizeArchiveSort(value))
         }
+    }
+
+    fun labelSort(context: Context): String =
+        normalizeLabelSort(prefs(context).getString(KEY_LABEL_SORT, null))
+
+    fun setLabelSort(context: Context, value: String) {
+        prefs(context).edit { putString(KEY_LABEL_SORT, normalizeLabelSort(value)) }
     }
 
     fun viewMode(context: Context): String =
@@ -132,6 +144,12 @@ object SettingsPrefs {
         ARCHIVE_SORT_MODIFIED -> ARCHIVE_SORT_MODIFIED
         ARCHIVE_SORT_CREATED -> ARCHIVE_SORT_CREATED
         else -> ARCHIVE_SORT_ARCHIVED
+    }
+
+    private fun normalizeLabelSort(order: String?): String = when (order) {
+        LABEL_SORT_MODIFIED -> LABEL_SORT_MODIFIED
+        LABEL_SORT_CREATED -> LABEL_SORT_CREATED
+        else -> LABEL_SORT_LABELED
     }
 
     private fun normalizeView(mode: String?): String =

@@ -28,6 +28,7 @@
     <string name="just_now">الآن</string>
     <string name="edited_label">عُدّلت: %1$s</string>
     <string name="archived_label">أُرشفت %1$s</string>
+    <string name="labeled_label">وُسمت %1$s</string>
     <string name="created_label">أُنشئت: %1$s</string>
     <string name="in_folder">في %1$s</string>
 
@@ -109,6 +110,7 @@
     <string name="sort_created">تاريخ الإنشاء</string>
     <string name="sort_modified">تاريخ التعديل</string>
     <string name="sort_archived">تاريخ الأرشفة</string>
+    <string name="sort_labeled">تاريخ الوسم</string>
     <string name="appearance_section">المظهر العام</string>
     <string name="theme">المظهر</string>
     <string name="theme_system">النظام</string>

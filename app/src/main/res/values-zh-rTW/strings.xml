@@ -28,6 +28,7 @@
     <string name="just_now">剛剛</string>
     <string name="edited_label">編輯於 %1$s</string>
     <string name="archived_label">%1$s封存</string>
+    <string name="labeled_label">%1$s新增標籤</string>
     <string name="created_label">建立於 %1$s</string>
     <string name="in_folder">在 %1$s 中</string>
 
@@ -109,6 +110,7 @@
     <string name="sort_created">建立日期</string>
     <string name="sort_modified">修改日期</string>
     <string name="sort_archived">封存日期</string>
+    <string name="sort_labeled">新增標籤日期</string>
     <string name="appearance_section">外觀</string>
     <string name="theme">主題</string>
     <string name="theme_system">跟隨系統</string>

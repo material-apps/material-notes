@@ -197,11 +197,28 @@ fun EditorScreen(
     var labelIdsText by rememberSaveable(id) {
         mutableStateOf((existing?.labelIds ?: viewModel.newNoteLabelIds).joinToString(","))
     }
+    var labelDatesText by rememberSaveable(id) {
+        mutableStateOf(
+            existing?.labelDates.orEmpty().entries
+                .joinToString(",") { "${it.key}=${it.value}" },
+        )
+    }
     val labelIds = remember(labelIdsText) {
         labelIdsText.split(',').map { it.trim() }.filter { it.isNotEmpty() }
     }
+    fun parseLabelDates(): Map<String, Long> = labelDatesText.split(',').mapNotNull { entry ->
+        val parts = entry.split('=', limit = 2)
+        val id = parts.getOrNull(0)?.trim().orEmpty()
+        val ts = parts.getOrNull(1)?.trim()?.toLongOrNull()
+        if (id.isNotEmpty() && ts != null) id to ts else null
+    }.toMap()
     fun setLabels(ids: List<String>) {
+        val oldIds = labelIds
+        val dates = parseLabelDates().filterKeys { it in ids }.toMutableMap()
+        val now = System.currentTimeMillis()
+        ids.filterNot { it in oldIds }.forEach { dates[it] = now }
         labelIdsText = ids.distinct().joinToString(",")
+        labelDatesText = dates.entries.joinToString(",") { "${it.key}=${it.value}" }
     }
     var tint by rememberSaveable(id) { mutableStateOf(existing?.tint.orEmpty()) }
     val body = rememberSaveable(id, saver = RichTextStateSaver) {
@@ -324,6 +341,7 @@ fun EditorScreen(
         updatedAt = System.currentTimeMillis(),
         spans = serializeSpans(body),
         labelIds = labelIds,
+        labelDates = parseLabelDates().filterKeys { it in labelIds },
         tint = tint,
         images = images.toList(),
         archived = archived,
@@ -351,6 +369,7 @@ fun EditorScreen(
             current.body == snapshot.body &&
             current.spans == snapshot.spans &&
             current.labelIds == labelIds &&
+            current.labelDates == snapshot.labelDates &&
             current.tint == tint &&
             current.images == images.toList() &&
             current.archived == snapshot.archived &&

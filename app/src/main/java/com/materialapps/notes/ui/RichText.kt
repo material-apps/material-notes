@@ -536,8 +536,14 @@ fun checkboxOutputTransformation(
 ): OutputTransformation = OutputTransformation {
     val buffer = asCharSequence()
     val blockGap = SpanStyle(letterSpacing = 2.sp)
-    val listIndent = ParagraphStyle(
-        textIndent = TextIndent(firstLine = 16.sp, restLine = 16.sp),
+    val bulletIndent = ParagraphStyle(
+        textIndent = TextIndent(firstLine = 8.sp, restLine = 24.sp),
+    )
+    val checkIndent = ParagraphStyle(
+        textIndent = TextIndent(firstLine = 8.sp, restLine = 34.sp),
+    )
+    val numberIndent = ParagraphStyle(
+        textIndent = TextIndent(firstLine = 8.sp, restLine = 28.sp),
     )
     var lineStart = 0
     while (lineStart < length) {
@@ -569,14 +575,16 @@ fun checkboxOutputTransformation(
             }
         }
 
-        val isListLine = when {
-            first == '☐' || first == '☑' || first == '•' || first == '❝' -> hasSpace
-            else -> NUMBER_PREFIX.find(
+        val indent = when {
+            (first == '☐' || first == '☑') && hasSpace -> checkIndent
+            (first == '•' || first == '❝') && hasSpace -> bulletIndent
+            NUMBER_PREFIX.find(
                 buffer.subSequence(lineStart, lineEnd).toString(),
-            ) != null
+            ) != null -> numberIndent
+            else -> null
         }
-        if (isListLine && lineStart < lineEnd) {
-            addStyle(listIndent, lineStart, lineEnd)
+        if (indent != null && lineStart < lineEnd) {
+            addStyle(indent, lineStart, lineEnd)
         }
 
         if (newline < 0) break

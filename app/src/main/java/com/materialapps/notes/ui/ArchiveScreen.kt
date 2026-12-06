@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
@@ -50,13 +52,23 @@ fun ArchiveScreen(
     val context = LocalContext.current
     var sort by rememberSaveable { mutableStateOf(SettingsPrefs.archiveSort(context)) }
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
 
     val archived = viewModel.notes.filter { it.archived }
+    val searched = if (query.isBlank()) {
+        archived
+    } else {
+        val needle = query.trim()
+        archived.filter {
+            it.title.contains(needle, ignoreCase = true) ||
+                it.body.contains(needle, ignoreCase = true)
+        }
+    }
     val notes = when (sort) {
-        SettingsPrefs.ARCHIVE_SORT_MODIFIED -> archived.sortedByDescending { it.updatedAt }
-        SettingsPrefs.ARCHIVE_SORT_CREATED -> archived.sortedByDescending { it.createdAt }
+        SettingsPrefs.ARCHIVE_SORT_MODIFIED -> searched.sortedByDescending { it.updatedAt }
+        SettingsPrefs.ARCHIVE_SORT_CREATED -> searched.sortedByDescending { it.createdAt }
         // Notes archived before the timestamp existed fall back to their last edit.
-        else -> archived.sortedByDescending {
+        else -> searched.sortedByDescending {
             it.archivedAt.takeIf { time -> time > 0 } ?: it.updatedAt
         }
     }
@@ -83,6 +95,25 @@ fun ArchiveScreen(
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Spacer(Modifier.weight(1f))
+                IconButton(onClick = viewModel::toggleViewMode) {
+                    Icon(
+                        painter = painterResource(
+                            if (viewModel.viewMode == SettingsPrefs.VIEW_STAGGERED) {
+                                R.drawable.ic_view_list
+                            } else {
+                                R.drawable.ic_view_grid
+                            },
+                        ),
+                        contentDescription = stringResource(
+                            if (viewModel.viewMode == SettingsPrefs.VIEW_STAGGERED) {
+                                R.string.view_show_single_column
+                            } else {
+                                R.string.view_show_two_columns
+                            },
+                        ),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 IconButton(onClick = { showSortSheet = true }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_sort),
@@ -93,63 +124,74 @@ fun ArchiveScreen(
             }
         },
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            if (notes.isNotEmpty()) {
-                Column(Modifier.fillMaxSize()) {
-                    Text(
-                        text = pluralStringResource(R.plurals.note_count, notes.size, notes.size),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 4.dp),
-                    )
-                    LazyVerticalStaggeredGrid(
-                        columns = StaggeredGridCells.Fixed(2),
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp),
-                        verticalItemSpacing = 12.dp,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        staggeredItems(notes, key = { it.id }) { note ->
-                            val dateLabel = when (sort) {
-                                SettingsPrefs.ARCHIVE_SORT_MODIFIED ->
-                                    stringResource(
-                                        R.string.edited_label,
-                                        relativeTime(context, note.updatedAt),
+            NotesSearchField(query = query, onQueryChange = { query = it })
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) {
+                if (notes.isNotEmpty()) {
+                    Column(Modifier.fillMaxSize()) {
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.note_count,
+                                notes.size,
+                                notes.size,
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(
+                                start = 20.dp,
+                                top = 4.dp,
+                                bottom = 4.dp,
+                            ),
+                        )
+                        if (viewModel.viewMode == SettingsPrefs.VIEW_STAGGERED) {
+                            LazyVerticalStaggeredGrid(
+                                columns = StaggeredGridCells.Fixed(2),
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp),
+                                verticalItemSpacing = 12.dp,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                staggeredItems(notes, key = { it.id }) { note ->
+                                    ArchiveNoteCard(
+                                        note = note,
+                                        sort = sort,
+                                        viewModel = viewModel,
+                                        onClick = { onOpenNote(note) },
                                     )
-
-                                SettingsPrefs.ARCHIVE_SORT_CREATED ->
-                                    stringResource(
-                                        R.string.created_label,
-                                        relativeTime(context, note.createdAt),
-                                    )
-
-                                else -> stringResource(
-                                    R.string.archived_label,
-                                    relativeTime(
-                                        context,
-                                        note.archivedAt.takeIf { it > 0 } ?: note.updatedAt,
-                                    ),
-                                )
+                                }
                             }
-                            NoteCard(
-                                note = note,
-                                viewModel = viewModel,
-                                onClick = { onOpenNote(note) },
-                                dateLabel = dateLabel,
-                            )
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                items(notes, key = { it.id }) { note ->
+                                    ArchiveNoteCard(
+                                        note = note,
+                                        sort = sort,
+                                        viewModel = viewModel,
+                                        onClick = { onOpenNote(note) },
+                                    )
+                                }
+                            }
                         }
                     }
+                } else {
+                    EmptyState(
+                        title = stringResource(R.string.no_archived_title),
+                        hint = stringResource(R.string.no_archived_hint),
+                        modifier = Modifier.align(Alignment.Center),
+                    )
                 }
-            } else {
-                EmptyState(
-                    title = stringResource(R.string.no_archived_title),
-                    hint = stringResource(R.string.no_archived_hint),
-                    modifier = Modifier.align(Alignment.Center),
-                )
             }
         }
     }
@@ -171,4 +213,32 @@ fun ArchiveScreen(
             onDismiss = { showSortSheet = false },
         )
     }
+}
+
+@Composable
+private fun ArchiveNoteCard(
+    note: Note,
+    sort: String,
+    viewModel: NotesViewModel,
+    onClick: () -> Unit,
+) {
+    val context = LocalContext.current
+    val dateLabel = when (sort) {
+        SettingsPrefs.ARCHIVE_SORT_MODIFIED ->
+            stringResource(R.string.edited_label, relativeTime(context, note.updatedAt))
+
+        SettingsPrefs.ARCHIVE_SORT_CREATED ->
+            stringResource(R.string.created_label, relativeTime(context, note.createdAt))
+
+        else -> stringResource(
+            R.string.archived_label,
+            relativeTime(context, note.archivedAt.takeIf { it > 0 } ?: note.updatedAt),
+        )
+    }
+    NoteCard(
+        note = note,
+        viewModel = viewModel,
+        onClick = onClick,
+        dateLabel = dateLabel,
+    )
 }

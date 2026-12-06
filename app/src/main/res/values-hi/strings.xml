@@ -28,6 +28,7 @@
     <string name="just_now">अभी-अभी</string>
     <string name="edited_label">संपादित: %1$s</string>
     <string name="archived_label">%1$s संग्रहीत</string>
+    <string name="labeled_label">%1$s लेबल किया गया</string>
     <string name="created_label">बनाया गया: %1$s</string>
     <string name="in_folder">%1$s में</string>
 
@@ -109,6 +110,7 @@
     <string name="sort_created">बनाने की तारीख</string>
     <string name="sort_modified">बदलने की तारीख</string>
     <string name="sort_archived">संग्रह तिथि</string>
+    <string name="sort_labeled">लेबल तिथि</string>
     <string name="appearance_section">रूप-रंग</string>
     <string name="theme">थीम</string>
     <string name="theme_system">सिस्टम</string>

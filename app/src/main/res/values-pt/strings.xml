@@ -28,6 +28,7 @@
     <string name="just_now">Agora mesmo</string>
     <string name="edited_label">Editada %1$s</string>
     <string name="archived_label">Arquivada %1$s</string>
+    <string name="labeled_label">Etiquetada %1$s</string>
     <string name="created_label">Criada %1$s</string>
     <string name="in_folder">Em %1$s</string>
 
@@ -109,6 +110,7 @@
     <string name="sort_created">Data de criação</string>
     <string name="sort_modified">Data de modificação</string>
     <string name="sort_archived">Data de arquivamento</string>
+    <string name="sort_labeled">Data de etiquetagem</string>
     <string name="appearance_section">Aparência</string>
     <string name="theme">Tema</string>
     <string name="theme_system">Sistema</string>

@@ -8,6 +8,7 @@ data class Note(
     val updatedAt: Long,
     val spans: List<NoteSpan> = emptyList(),
     val labelIds: List<String> = emptyList(),
+    val labelDates: Map<String, Long> = emptyMap(),
     val tint: String = "",
     val images: List<String> = emptyList(),
     val archived: Boolean = false,

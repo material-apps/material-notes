@@ -66,6 +66,7 @@ import com.materialapps.notes.ui.ArchiveScreen
 import com.materialapps.notes.ui.EditorScreen
 import com.materialapps.notes.ui.FolderNameDialog
 import com.materialapps.notes.ui.FoldersScreen
+import com.materialapps.notes.ui.LabelScreen
 import com.materialapps.notes.ui.NoteFilter
 import com.materialapps.notes.ui.NotesScreen
 import com.materialapps.notes.ui.NotesViewModel
@@ -208,6 +209,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
                 viewModel = viewModel,
                 drawerState = drawerState,
                 archiveSelected = route == "archive",
+                activeLabelId = route.removePrefix("label:").takeIf {
+                    route.startsWith("label:")
+                },
                 onSelectAll = {
                     viewModel.updateFilter(NoteFilter.All)
                     openNotes()
@@ -216,8 +220,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
                     if (route != "archive") push("archive")
                 },
                 onSelectFolder = { id ->
-                    viewModel.updateFilter(NoteFilter.InFolder(id))
-                    openNotes()
+                    if (route != "label:$id") push("label:$id")
                 },
                 onManageCollections = {
                     closeDrawer()
@@ -257,9 +260,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
                     editMode = route == "collections:edit",
                     onBack = { pop() },
                     onOpenFolder = { id ->
-                        viewModel.updateFilter(NoteFilter.InFolder(id))
-                        viewModel.updateSearchQuery("")
-                        routeKey = "notes"
+                        push("label:$id")
                     },
                     onShowMessage = { showMessage(it) },
                 )
@@ -273,6 +274,21 @@ private fun NotesApp(viewModel: NotesViewModel) {
                 )
 
                 route == "about" -> AboutScreen(onBack = { pop() })
+
+                route.startsWith("label:") -> {
+                    val labelId = route.removePrefix("label:")
+                    val label = viewModel.folders.firstOrNull { it.id == labelId }
+                    if (label != null) {
+                        LabelScreen(
+                            label = label,
+                            viewModel = viewModel,
+                            onBack = { pop() },
+                            onOpenNote = { note -> push("editor:${note.id}") },
+                        )
+                    } else {
+                        Box(Modifier.fillMaxSize())
+                    }
+                }
 
                 route.startsWith("editor:") -> EditorScreen(
                     viewModel = viewModel,
@@ -358,6 +374,7 @@ private fun NotesDrawer(
     viewModel: NotesViewModel,
     drawerState: androidx.compose.material3.DrawerState,
     archiveSelected: Boolean,
+    activeLabelId: String?,
     onSelectAll: () -> Unit,
     onSelectArchive: () -> Unit,
     onSelectFolder: (String) -> Unit,
@@ -416,6 +433,7 @@ private fun NotesDrawer(
                             // The selected pill label uses the emphasized label token; the
                             // drawer does not apply it automatically.
                             style = if (!archiveSelected &&
+                                activeLabelId == null &&
                                 viewModel.filter == NoteFilter.All
                             ) {
                                 MaterialTheme.typography.labelLargeEmphasized
@@ -424,7 +442,9 @@ private fun NotesDrawer(
                             },
                         )
                     },
-                    selected = !archiveSelected && viewModel.filter == NoteFilter.All,
+                    selected = !archiveSelected &&
+                        activeLabelId == null &&
+                        viewModel.filter == NoteFilter.All,
                     onClick = {
                         onSelectAll()
                         close()
@@ -485,8 +505,7 @@ private fun NotesDrawer(
                 }
 
                 viewModel.folders.forEach { folder ->
-                    val selected = !archiveSelected &&
-                        viewModel.filter == NoteFilter.InFolder(folder.id)
+                    val selected = !archiveSelected && folder.id == activeLabelId
                     NavigationDrawerItem(
                         label = {
                             Text(

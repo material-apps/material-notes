@@ -39,6 +39,16 @@ object MarkdownCodec {
             append("updated: ").append(note.updatedAt).append('\n')
             if (note.labelIds.isNotEmpty()) {
                 append("labels: ").append(note.labelIds.joinToString(",")).append('\n')
+                val labeled = note.labelDates
+                    .filterKeys { it in note.labelIds }
+                    .filterValues { it > 0 }
+                if (labeled.isNotEmpty()) {
+                    append("labeled: ")
+                    append(
+                        labeled.entries.joinToString(",") { "${it.key}=${it.value}" },
+                    )
+                    append('\n')
+                }
             }
             append("tint: ").append(note.tint).append('\n')
             val images = note.images.filter { AttachmentStore.isSafePath(it) }
@@ -80,6 +90,15 @@ object MarkdownCodec {
 
         val now = System.currentTimeMillis()
         val parsed = bodyFromMarkdown(body)
+        val labelIds = meta["labels"].orEmpty()
+            .split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .ifEmpty {
+                // Legacy single-folder notes stored their folder in `folder:`.
+                listOf(unquote(meta["folder"].orEmpty()))
+                    .filter { it.isNotEmpty() }
+            }
         return Note(
             id = id,
             title = unquote(meta["title"].orEmpty()),
@@ -87,15 +106,21 @@ object MarkdownCodec {
             createdAt = meta["created"]?.toLongOrNull() ?: now,
             updatedAt = meta["updated"]?.toLongOrNull() ?: now,
             spans = parsed.second,
-            labelIds = meta["labels"].orEmpty()
+            labelIds = labelIds,
+            labelDates = meta["labeled"].orEmpty()
                 .split(',')
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-                .ifEmpty {
-                    // Legacy single-folder notes stored their folder in `folder:`.
-                    listOf(unquote(meta["folder"].orEmpty()))
-                        .filter { it.isNotEmpty() }
-                },
+                .mapNotNull { entry ->
+                    val parts = entry.split('=', limit = 2)
+                    val labelId = parts.getOrNull(0)?.trim().orEmpty()
+                    val timestamp = parts.getOrNull(1)?.trim()?.toLongOrNull()
+                    if (labelId.isNotEmpty() && timestamp != null) {
+                        labelId to timestamp
+                    } else {
+                        null
+                    }
+                }
+                .filter { it.first in labelIds }
+                .toMap(),
             tint = meta["tint"].orEmpty(),
             images = meta["images"].orEmpty()
                 .split(',')
