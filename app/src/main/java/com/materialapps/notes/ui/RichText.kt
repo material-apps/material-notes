@@ -536,10 +536,8 @@ fun checkboxOutputTransformation(
 ): OutputTransformation = OutputTransformation {
     val buffer = asCharSequence()
     val blockGap = SpanStyle(letterSpacing = 2.sp)
-    val listIndent = SpanStyle(
-        paragraphStyle = ParagraphStyle(
-            textIndent = TextIndent(firstLine = 0.sp, restLine = 22.sp),
-        ),
+    val listIndent = ParagraphStyle(
+        textIndent = TextIndent(firstLine = 0.sp, restLine = 22.sp),
     )
     var lineStart = 0
     while (lineStart < length) {
