@@ -708,7 +708,7 @@ private fun NoteCard(
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current
-    val folderName = viewModel.folderName(note.folderId)
+    val labelNames = viewModel.labelNames(note.labelIds)
     val palette = notePalette(note.tint, page = false)
     val dateLabel = if (viewModel.sortOrder == SettingsPrefs.SORT_CREATED) {
         stringResource(R.string.created_label, relativeTime(context, note.createdAt))
@@ -732,6 +732,16 @@ private fun NoteCard(
         ),
     ) {
         Column(Modifier.padding(20.dp)) {
+            if (labelNames.isNotEmpty()) {
+                Text(
+                    text = labelNames.joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = palette.muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = note.title.ifBlank { stringResource(R.string.untitled) },
@@ -759,16 +769,6 @@ private fun NoteCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 8.dp),
             )
-            if (viewModel.filter == NoteFilter.All && folderName != null) {
-                Text(
-                    text = stringResource(R.string.in_folder, folderName),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = palette.content,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
         }
     }
 }

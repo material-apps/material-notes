@@ -35,7 +35,7 @@
     <string name="edit_note">編輯筆記</string>
     <string name="save">儲存</string>
     <string name="delete_note">刪除筆記</string>
-    <string name="move_to_folder">移至標籤</string>
+    <string name="move_to_folder">新增至標籤</string>
     <string name="not_in_folder">無標籤</string>
     <string name="folder_label">標籤：%1$s</string>
     <string name="title_hint">標題</string>
@@ -47,7 +47,8 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">移除標籤</string>
     <string name="note_info">筆記資訊</string>
-    <string name="move_to_folder_empty">尚無標籤。請在「標籤」中建立一個。</string>
+    <string name="move_to_folder_empty">尚無標籤。在下方建立一個。</string>
+    <string name="done">完成</string>
 
     <string name="undo">復原</string>
     <string name="redo">重做</string>

@@ -74,7 +74,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     var appLocale by mutableStateOf(AppLocale.selectedTag(application))
         private set
 
-    var newNoteFolderId by mutableStateOf("")
+    var newNoteLabelIds by mutableStateOf<List<String>>(emptyList())
         private set
 
     var storageError by mutableStateOf<StorageError?>(null)
@@ -115,7 +115,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 NoteFilter.All -> notes.filter { !it.archived }
                 NoteFilter.Archived -> notes.filter { it.archived }
                 is NoteFilter.InFolder -> notes.filter {
-                    it.folderId == current.id && !it.archived
+                    it.labelIds.contains(current.id) && !it.archived
                 }
             }
             val searched = if (searchQuery.isBlank()) {
@@ -139,7 +139,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     fun folderName(id: String): String? = folders.firstOrNull { it.id == id }?.name
 
-    fun noteCount(folderId: String): Int = notes.count { it.folderId == folderId }
+    fun labelNames(ids: List<String>): List<String> = ids.mapNotNull { id ->
+        folders.firstOrNull { it.id == id }?.name
+    }
+
+    fun noteCount(folderId: String): Int = notes.count { it.labelIds.contains(folderId) }
 
     fun updateFilter(value: NoteFilter) {
         filter = value
@@ -150,10 +154,10 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun prepareNewNote() {
-        newNoteFolderId = (filter as? NoteFilter.InFolder)?.id.orEmpty()
+        newNoteLabelIds = (filter as? NoteFilter.InFolder)?.let { listOf(it.id) }.orEmpty()
     }
 
-    fun newNote(folderId: String): Note {
+    fun newNote(labelIds: List<String>): Note {
         val now = System.currentTimeMillis()
         return Note(
             id = UUID.randomUUID().toString(),
@@ -161,7 +165,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             body = "",
             createdAt = now,
             updatedAt = now,
-            folderId = folderId,
+            labelIds = labelIds,
         )
     }
 
@@ -275,7 +279,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             mutex.withLock {
                 val nextNotes = notes.map {
-                    if (it.folderId == folder.id) it.copy(folderId = "") else it
+                    it.copy(labelIds = it.labelIds - folder.id)
                 }
                 val nextFolders = folders.filterNot { it.id == folder.id }
                 notes = nextNotes

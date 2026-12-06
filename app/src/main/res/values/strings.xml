@@ -34,7 +34,7 @@
     <string name="edit_note">Edit note</string>
     <string name="save">Save</string>
     <string name="delete_note">Delete note</string>
-    <string name="move_to_folder">Move to label</string>
+    <string name="move_to_folder">Add to label</string>
     <string name="not_in_folder">No label</string>
     <string name="folder_label">Label: %1$s</string>
     <string name="title_hint">Title</string>
@@ -45,7 +45,8 @@
     <string name="saved">Saved</string>
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Remove label</string>
-    <string name="move_to_folder_empty">No labels yet. Create one from Labels.</string>
+    <string name="move_to_folder_empty">No labels yet. Create one below.</string>
+    <string name="done">Done</string>
     <string name="note_info">Note info</string>
 
     <string name="undo">Undo</string>

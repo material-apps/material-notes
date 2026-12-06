@@ -35,7 +35,7 @@
     <string name="edit_note">Notu düzenle</string>
     <string name="save">Kaydet</string>
     <string name="delete_note">Notu sil</string>
-    <string name="move_to_folder">Etikete taşı</string>
+    <string name="move_to_folder">Etikete ekle</string>
     <string name="not_in_folder">Etiket yok</string>
     <string name="folder_label">Etiket: %1$s</string>
     <string name="title_hint">Başlık</string>
@@ -47,7 +47,8 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Etiketi kaldır</string>
     <string name="note_info">Not bilgisi</string>
-    <string name="move_to_folder_empty">Henüz etiket yok. Etiketler bölümünden bir tane oluşturun.</string>
+    <string name="move_to_folder_empty">Henüz etiket yok. Aşağıdan oluştur.</string>
+    <string name="done">Bitti</string>
 
     <string name="undo">Geri al</string>
     <string name="redo">Yinele</string>

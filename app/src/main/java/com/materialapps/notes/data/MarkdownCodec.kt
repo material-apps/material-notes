@@ -37,7 +37,9 @@ object MarkdownCodec {
             append("title: ").append(quote(note.title)).append('\n')
             append("created: ").append(note.createdAt).append('\n')
             append("updated: ").append(note.updatedAt).append('\n')
-            append("folder: ").append(quote(note.folderId)).append('\n')
+            if (note.labelIds.isNotEmpty()) {
+                append("labels: ").append(note.labelIds.joinToString(",")).append('\n')
+            }
             append("tint: ").append(note.tint).append('\n')
             val images = note.images.filter { AttachmentStore.isSafePath(it) }
             if (images.isNotEmpty()) {
@@ -82,7 +84,15 @@ object MarkdownCodec {
             createdAt = meta["created"]?.toLongOrNull() ?: now,
             updatedAt = meta["updated"]?.toLongOrNull() ?: now,
             spans = parsed.second,
-            folderId = unquote(meta["folder"].orEmpty()),
+            labelIds = meta["labels"].orEmpty()
+                .split(',')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .ifEmpty {
+                    // Legacy single-folder notes stored their folder in `folder:`.
+                    listOf(unquote(meta["folder"].orEmpty()))
+                        .filter { it.isNotEmpty() }
+                },
             tint = meta["tint"].orEmpty(),
             images = meta["images"].orEmpty()
                 .split(',')

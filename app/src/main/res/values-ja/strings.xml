@@ -35,7 +35,7 @@
     <string name="edit_note">メモを編集</string>
     <string name="save">保存</string>
     <string name="delete_note">メモを削除</string>
-    <string name="move_to_folder">ラベルに移動</string>
+    <string name="move_to_folder">ラベルに追加</string>
     <string name="not_in_folder">ラベルなし</string>
     <string name="folder_label">ラベル: %1$s</string>
     <string name="title_hint">タイトル</string>
@@ -47,7 +47,8 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">ラベルを外す</string>
     <string name="note_info">メモの情報</string>
-    <string name="move_to_folder_empty">ラベルはまだありません。「ラベル」から作成してください。</string>
+    <string name="move_to_folder_empty">ラベルがありません。下で作成してください。</string>
+    <string name="done">完了</string>
 
     <string name="undo">元に戻す</string>
     <string name="redo">やり直す</string>

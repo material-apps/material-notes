@@ -36,7 +36,7 @@
     <string name="edit_note">Edit catatan</string>
     <string name="save">Simpan</string>
     <string name="delete_note">Hapus catatan</string>
-    <string name="move_to_folder">Pindahkan ke label</string>
+    <string name="move_to_folder">Tambahkan ke label</string>
     <string name="not_in_folder">Tanpa label</string>
     <string name="folder_label">Label: %1$s</string>
     <string name="title_hint">Judul</string>
@@ -48,7 +48,8 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Hapus label</string>
     <string name="note_info">Info catatan</string>
-    <string name="move_to_folder_empty">Belum ada label. Buat satu dari Label.</string>
+    <string name="move_to_folder_empty">Belum ada label. Buat di bawah.</string>
+    <string name="done">Selesai</string>
 
     <string name="undo">Urungkan</string>
     <string name="redo">Ulangi</string>

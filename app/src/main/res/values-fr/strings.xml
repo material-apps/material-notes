@@ -35,7 +35,7 @@
     <string name="edit_note">Modifier la note</string>
     <string name="save">Enregistrer</string>
     <string name="delete_note">Supprimer la note</string>
-    <string name="move_to_folder">Déplacer vers une étiquette</string>
+    <string name="move_to_folder">Ajouter à l’étiquette</string>
     <string name="not_in_folder">Aucune étiquette</string>
     <string name="folder_label">Étiquette : %1$s</string>
     <string name="title_hint">Titre</string>
@@ -47,7 +47,8 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Retirer l’étiquette</string>
     <string name="note_info">Infos de la note</string>
-    <string name="move_to_folder_empty">Aucune étiquette pour l’instant. Créez-en une dans Étiquettes.</string>
+    <string name="move_to_folder_empty">Aucune étiquette. Créez-en une ci-dessous.</string>
+    <string name="done">Terminé</string>
 
     <string name="undo">Annuler</string>
     <string name="redo">Rétablir</string>

@@ -35,7 +35,7 @@
     <string name="edit_note">Editar nota</string>
     <string name="save">Salvar</string>
     <string name="delete_note">Excluir nota</string>
-    <string name="move_to_folder">Mover para etiqueta</string>
+    <string name="move_to_folder">Adicionar à etiqueta</string>
     <string name="not_in_folder">Sem etiqueta</string>
     <string name="folder_label">Etiqueta: %1$s</string>
     <string name="title_hint">Título</string>
@@ -47,7 +47,8 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Remover etiqueta</string>
     <string name="note_info">Informações da nota</string>
-    <string name="move_to_folder_empty">Nenhuma etiqueta ainda. Crie uma em Etiquetas.</string>
+    <string name="move_to_folder_empty">Nenhuma etiqueta. Crie uma abaixo.</string>
+    <string name="done">Concluído</string>
 
     <string name="undo">Desfazer</string>
     <string name="redo">Refazer</string>

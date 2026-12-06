@@ -35,7 +35,7 @@
     <string name="edit_note">Notiz bearbeiten</string>
     <string name="save">Speichern</string>
     <string name="delete_note">Notiz löschen</string>
-    <string name="move_to_folder">Zu Label verschieben</string>
+    <string name="move_to_folder">Zu Label hinzufügen</string>
     <string name="not_in_folder">Kein Label</string>
     <string name="folder_label">Label: %1$s</string>
     <string name="title_hint">Titel</string>
@@ -47,7 +47,8 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Label entfernen</string>
     <string name="note_info">Notizinfo</string>
-    <string name="move_to_folder_empty">Noch keine Labels. Erstelle eins unter Labels.</string>
+    <string name="move_to_folder_empty">Noch keine Labels. Erstelle unten eines.</string>
+    <string name="done">Fertig</string>
 
     <string name="undo">Rückgängig</string>
     <string name="redo">Wiederholen</string>

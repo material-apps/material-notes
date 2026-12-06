@@ -1,5 +1,6 @@
 @file:OptIn(
     androidx.compose.foundation.ExperimentalFoundationApi::class,
+    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
     androidx.compose.material3.ExperimentalMaterial3Api::class,
 )
 
@@ -28,12 +29,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -54,6 +57,8 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -135,6 +140,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.materialapps.notes.NoteContentTheme
 import com.materialapps.notes.R
 import com.materialapps.notes.data.AttachmentStore
+import com.materialapps.notes.model.Folder
 import com.materialapps.notes.model.Note
 import com.materialapps.notes.notePageColor
 import com.materialapps.notes.notePalette
@@ -188,8 +194,14 @@ fun EditorScreen(
         existing?.createdAt ?: System.currentTimeMillis()
     }
     var title by rememberSaveable(id) { mutableStateOf(existing?.title.orEmpty()) }
-    var folderId by rememberSaveable(id) {
-        mutableStateOf(existing?.folderId ?: viewModel.newNoteFolderId)
+    var labelIdsText by rememberSaveable(id) {
+        mutableStateOf((existing?.labelIds ?: viewModel.newNoteLabelIds).joinToString(","))
+    }
+    val labelIds = remember(labelIdsText) {
+        labelIdsText.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    }
+    fun setLabels(ids: List<String>) {
+        labelIdsText = ids.distinct().joinToString(",")
     }
     var tint by rememberSaveable(id) { mutableStateOf(existing?.tint.orEmpty()) }
     val body = rememberSaveable(id, saver = RichTextStateSaver) {
@@ -201,7 +213,7 @@ fun EditorScreen(
     var saved by rememberSaveable(id) { mutableStateOf(existing != null) }
     var dirty by rememberSaveable(id) { mutableStateOf(false) }
     var deleted by remember { mutableStateOf(false) }
-    var showFolderPicker by remember { mutableStateOf(false) }
+    var showLabelPicker by remember { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
     var showImageSheet by remember { mutableStateOf(false) }
     var showColorSheet by remember { mutableStateOf(false) }
@@ -287,9 +299,12 @@ fun EditorScreen(
         characterCount,
         characterCount,
     )
-    val folderLabel = viewModel.folderName(folderId)?.let {
-        stringResource(R.string.folder_label, it)
-    } ?: stringResource(R.string.not_in_folder)
+    val labelNames = viewModel.labelNames(labelIds)
+    val folderLabel = if (labelNames.isNotEmpty()) {
+        stringResource(R.string.folder_label, labelNames.joinToString(", "))
+    } else {
+        stringResource(R.string.not_in_folder)
+    }
     val status = when {
         !saved -> stringResource(R.string.draft)
         dirty -> stringResource(R.string.unsaved)
@@ -308,7 +323,7 @@ fun EditorScreen(
         createdAt = createdAt,
         updatedAt = System.currentTimeMillis(),
         spans = serializeSpans(body),
-        folderId = folderId,
+        labelIds = labelIds,
         tint = tint,
         images = images.toList(),
         archived = archived,
@@ -329,7 +344,7 @@ fun EditorScreen(
             current.title == snapshot.title &&
             current.body == snapshot.body &&
             current.spans == snapshot.spans &&
-            current.folderId == folderId &&
+            current.labelIds == labelIds &&
             current.tint == tint &&
             current.images == images.toList() &&
             current.archived == snapshot.archived
@@ -384,7 +399,7 @@ fun EditorScreen(
             createdAt = createdAt,
             updatedAt = System.currentTimeMillis(),
             spans = serializeSpans(body),
-            folderId = folderId,
+            labelIds = labelIds,
             tint = tint,
             images = images.toList(),
             archived = isArchived,
@@ -566,8 +581,9 @@ fun EditorScreen(
     }
 
     LaunchedEffect(viewModel.folders) {
-        if (folderId.isNotEmpty() && viewModel.folders.none { it.id == folderId }) {
-            folderId = ""
+        val valid = labelIds.filter { id -> viewModel.folders.any { it.id == id } }
+        if (valid != labelIds) {
+            setLabels(valid)
             markChanged()
         }
     }
@@ -647,7 +663,7 @@ fun EditorScreen(
                     panelOpen = false
                 },
                 onPin = { onShowMessage(featureUnavailable) },
-                onLabel = { showFolderPicker = true },
+                onLabel = { showLabelPicker = true },
                 onMore = {
                     keyboard?.hide()
                     panelOpen = true
@@ -816,6 +832,33 @@ fun EditorScreen(
                     Spacer(Modifier.height(20.dp))
                 }
 
+                if (labelNames.isNotEmpty()) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        labelNames.forEach { name ->
+                            Surface(
+                                onClick = { showLabelPicker = true },
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            ) {
+                                Text(
+                                    text = name,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    modifier = Modifier.padding(
+                                        horizontal = 10.dp,
+                                        vertical = 4.dp,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                }
+
                 BasicTextField(
                     value = title,
                     onValueChange = {
@@ -914,7 +957,7 @@ fun EditorScreen(
             },
             onLabel = {
                 panelOpen = false
-                showFolderPicker = true
+                showLabelPicker = true
             },
             onFind = {
                 panelOpen = false
@@ -999,30 +1042,23 @@ fun EditorScreen(
         }
     }
 
-    if (showFolderPicker) {
-        ChoiceSheet(
-            title = stringResource(R.string.move_to_folder),
-            options = viewModel.folders.map { it.name to it.id },
-            selected = folderId,
-            onDismiss = { showFolderPicker = false },
-            onSelect = { id ->
-                if (folderId != id) {
-                    folderId = id
-                    markChanged()
-                }
-                showFolderPicker = false
-            },
-            emptyText = stringResource(R.string.move_to_folder_empty),
-            extraActionLabel = if (folderId.isNotEmpty()) {
-                stringResource(R.string.remove_from_folder)
-            } else {
-                null
-            },
-            onExtraAction = {
-                folderId = ""
+    if (showLabelPicker) {
+        LabelPickerDialog(
+            selected = labelIds,
+            labels = viewModel.folders,
+            onToggle = { id ->
+                val next = if (id in labelIds) labelIds - id else labelIds + id
+                setLabels(next)
                 markChanged()
-                showFolderPicker = false
             },
+            onCreate = { name ->
+                viewModel.createFolder(name)?.let { folder ->
+                    setLabels(labelIds + folder.id)
+                    markChanged()
+                    true
+                } ?: false
+            },
+            onDismiss = { showLabelPicker = false },
         )
     }
 
@@ -1148,6 +1184,104 @@ private fun AddActionRow(
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
+}
+
+@Composable
+private fun LabelPickerDialog(
+    selected: List<String>,
+    labels: List<Folder>,
+    onToggle: (String) -> Unit,
+    onCreate: (String) -> Boolean,
+    onDismiss: () -> Unit,
+) {
+    var showNameDialog by remember { mutableStateOf(false) }
+
+    if (showNameDialog) {
+        FolderNameDialog(
+            title = stringResource(R.string.new_folder),
+            confirmLabel = stringResource(R.string.create),
+            initialName = "",
+            existingNames = labels.map { it.name }.toSet(),
+            onDismiss = { showNameDialog = false },
+            onConfirm = { name ->
+                if (onCreate(name)) showNameDialog = false
+            },
+        )
+        return
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        title = { Text(stringResource(R.string.move_to_folder)) },
+        text = {
+            Column(Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    if (labels.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.move_to_folder_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+                        )
+                    }
+                    labels.forEach { label ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clickable { onToggle(label.id) }
+                                .padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(
+                                checked = label.id in selected,
+                                onCheckedChange = null,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = label.name,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clickable { showNameDialog = true }
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_add),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.new_folder),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.done))
+            }
+        },
+    )
 }
 
 @Composable
@@ -1724,7 +1858,7 @@ private fun NoteActionsPanel(
                         )
                         NoteActionTile(
                             iconRes = R.drawable.ic_label,
-                            label = stringResource(R.string.label),
+                            label = stringResource(R.string.move_to_folder),
                             onClick = onLabel,
                             enabled = interactive,
                             modifier = Modifier.weight(1f),

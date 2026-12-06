@@ -35,7 +35,7 @@
     <string name="edit_note">编辑笔记</string>
     <string name="save">保存</string>
     <string name="delete_note">删除笔记</string>
-    <string name="move_to_folder">移至标签</string>
+    <string name="move_to_folder">添加到标签</string>
     <string name="not_in_folder">无标签</string>
     <string name="folder_label">标签：%1$s</string>
     <string name="title_hint">标题</string>
@@ -47,7 +47,8 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">移除标签</string>
     <string name="note_info">笔记信息</string>
-    <string name="move_to_folder_empty">还没有标签。请在“标签”中创建一个。</string>
+    <string name="move_to_folder_empty">还没有标签。在下方创建一个。</string>
+    <string name="done">完成</string>
 
     <string name="undo">撤销</string>
     <string name="redo">重做</string>

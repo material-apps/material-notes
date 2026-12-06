@@ -35,7 +35,7 @@
     <string name="edit_note">تعديل الملاحظة</string>
     <string name="save">حفظ</string>
     <string name="delete_note">حذف الملاحظة</string>
-    <string name="move_to_folder">نقل إلى تسمية</string>
+    <string name="move_to_folder">إضافة إلى التسمية</string>
     <string name="not_in_folder">بدون تسمية</string>
     <string name="folder_label">التسمية: %1$s</string>
     <string name="title_hint">العنوان</string>
@@ -47,7 +47,8 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">إزالة التسمية</string>
     <string name="note_info">معلومات الملاحظة</string>
-    <string name="move_to_folder_empty">لا توجد تسميات بعد. أنشئ واحدة من التسميات.</string>
+    <string name="move_to_folder_empty">لا توجد تسميات بعد. أنشئ واحدة أدناه.</string>
+    <string name="done">تم.</string>
 
     <string name="undo">تراجع</string>
     <string name="redo">إعادة</string>

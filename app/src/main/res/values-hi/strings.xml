@@ -35,7 +35,7 @@
     <string name="edit_note">नोट संपादित करें</string>
     <string name="save">सहेजें</string>
     <string name="delete_note">नोट हटाएँ</string>
-    <string name="move_to_folder">लेबल में ले जाएँ</string>
+    <string name="move_to_folder">लेबल में जोड़ें</string>
     <string name="not_in_folder">कोई लेबल नहीं</string>
     <string name="folder_label">लेबल: %1$s</string>
     <string name="title_hint">शीर्षक</string>
@@ -47,7 +47,8 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">लेबल हटाएँ</string>
     <string name="note_info">नोट जानकारी</string>
-    <string name="move_to_folder_empty">अभी कोई लेबल नहीं। लेबल से एक बनाएँ।</string>
+    <string name="move_to_folder_empty">अभी कोई लेबल नहीं। नीचे एक बनाएँ।</string>
+    <string name="done">हो गया</string>
 
     <string name="undo">पूर्ववत करें</string>
     <string name="redo">फिर से करें</string>

@@ -35,7 +35,7 @@
     <string name="edit_note">Notitie bewerken</string>
     <string name="save">Opslaan</string>
     <string name="delete_note">Notitie verwijderen</string>
-    <string name="move_to_folder">Naar label verplaatsen</string>
+    <string name="move_to_folder">Aan label toevoegen</string>
     <string name="not_in_folder">Geen label</string>
     <string name="folder_label">Label: %1$s</string>
     <string name="title_hint">Titel</string>
@@ -47,7 +47,8 @@
     <string name="editor_meta">%1$s · %2$s</string>
     <string name="remove_from_folder">Label verwijderen</string>
     <string name="note_info">Notitie-info</string>
-    <string name="move_to_folder_empty">Nog geen labels. Maak er een aan via Labels.</string>
+    <string name="move_to_folder_empty">Nog geen labels. Maak er hieronder een.</string>
+    <string name="done">Klaar</string>
 
     <string name="undo">Ongedaan maken</string>
     <string name="redo">Opnieuw</string>

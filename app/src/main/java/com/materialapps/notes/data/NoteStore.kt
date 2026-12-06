@@ -113,7 +113,10 @@ object NoteStore {
                     createdAt = item.optLong("createdAt", item.optLong("updatedAt")),
                     updatedAt = item.optLong("updatedAt"),
                     spans = decodeLegacySpans(item.optJSONArray("spans"), body.length),
-                    folderId = item.optString("folderId"),
+                    labelIds = item.optString("folderId")
+                        .takeIf { it.isNotBlank() }
+                        ?.let { listOf(it) }
+                        .orEmpty(),
                     tint = item.optString("tint"),
                 ),
             )
