@@ -9,14 +9,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -84,8 +83,6 @@ import com.materialapps.notes.ui.SettingsScreen
 import com.materialapps.notes.ui.StorageError
 import kotlinx.coroutines.launch
 
-private const val PAGE_TRANSITION_MS = 240
-
 class MainActivity : ComponentActivity() {
 
     private val notesViewModel: NotesViewModel by viewModels()
@@ -138,6 +135,30 @@ private fun routeDepth(key: String): Int = key.count { it == '|' }
 private fun isPageRoute(name: String): Boolean =
     name == "settings" || name == "archive" || name == "label" ||
         name == "about" || name == "collections"
+
+private fun forwardContentTransform(): ContentTransform =
+    (fadeIn(tween(420, easing = FastOutSlowInEasing)) +
+        scaleIn(
+            tween(420, easing = FastOutSlowInEasing),
+            initialScale = 0.94f,
+        )) togetherWith
+        (fadeOut(tween(420, easing = FastOutSlowInEasing)) +
+            scaleOut(
+                tween(420, easing = FastOutSlowInEasing),
+                targetScale = 0.98f,
+            ))
+
+private fun backContentTransform(): ContentTransform =
+    (fadeIn(tween(360, easing = FastOutSlowInEasing)) +
+        scaleIn(
+            tween(360, easing = FastOutSlowInEasing),
+            initialScale = 0.98f,
+        )) togetherWith
+        (fadeOut(tween(360, easing = FastOutSlowInEasing)) +
+            scaleOut(
+                tween(360, easing = FastOutSlowInEasing),
+                targetScale = 0.94f,
+            ))
 
 @Composable
 private fun NotesApp(viewModel: NotesViewModel) {
@@ -266,74 +287,29 @@ private fun NotesApp(viewModel: NotesViewModel) {
                     val target = routeName(targetState)
                     when {
                         // Opening a note scales and fades it in over the fading home screen.
-                        target == "editor" && initial != "editor" -> (
-                            fadeIn(tween(420, easing = FastOutSlowInEasing)) +
-                                scaleIn(
-                                    tween(420, easing = FastOutSlowInEasing),
-                                    initialScale = 0.94f,
-                                )
-                            ) togetherWith (
-                            fadeOut(tween(420, easing = FastOutSlowInEasing)) +
-                                scaleOut(
-                                    tween(420, easing = FastOutSlowInEasing),
-                                    targetScale = 0.98f,
-                                )
-                            )
+                        target == "editor" && initial != "editor" -> forwardContentTransform()
 
                         // Closing reverses the scales so the note recedes into the home screen.
-                        initial == "editor" && target != "editor" -> (
-                            fadeIn(tween(360, easing = FastOutSlowInEasing)) +
-                                scaleIn(
-                                    tween(360, easing = FastOutSlowInEasing),
-                                    initialScale = 0.98f,
-                                )
-                            ) togetherWith (
-                            fadeOut(tween(360, easing = FastOutSlowInEasing)) +
-                                scaleOut(
-                                    tween(360, easing = FastOutSlowInEasing),
-                                    targetScale = 0.94f,
-                                )
-                            )
+                        initial == "editor" && target != "editor" -> backContentTransform()
 
                         // Duplicating a note swaps editors without a spatial jump.
                         initial == "editor" && target == "editor" ->
                             fadeIn(tween(220, easing = FastOutSlowInEasing)) togetherWith
                                 fadeOut(tween(220, easing = FastOutSlowInEasing))
 
-                        // Stacked pages scroll up from the bottom and tile with the outgoing page.
+                        // Pages share the note fade+scale so navigation feels consistent.
                         isPageRoute(target) && !isPageRoute(initial) ->
-                            slideInVertically(
-                                tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
-                            ) { it } togetherWith
-                                slideOutVertically(
-                                    tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
-                                ) { -it }
+                            forwardContentTransform()
 
-                        // Going back scrolls the page down, revealing the previous page above.
                         isPageRoute(initial) && !isPageRoute(target) ->
-                            slideInVertically(
-                                tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
-                            ) { -it } togetherWith
-                                slideOutVertically(
-                                    tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
-                                ) { it }
+                            backContentTransform()
 
                         isPageRoute(target) && isPageRoute(initial) &&
                             routeDepth(targetState) >= routeDepth(initialState) ->
-                            slideInVertically(
-                                tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
-                            ) { it } togetherWith
-                                slideOutVertically(
-                                    tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
-                                ) { -it }
+                            forwardContentTransform()
 
                         isPageRoute(initial) && isPageRoute(target) ->
-                            slideInVertically(
-                                tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
-                            ) { -it } togetherWith
-                                slideOutVertically(
-                                    tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
-                                ) { it }
+                            backContentTransform()
 
                         else -> fadeIn(tween(180, easing = FastOutSlowInEasing)) togetherWith
                             fadeOut(tween(180, easing = FastOutSlowInEasing))

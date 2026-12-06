@@ -579,12 +579,13 @@ fun checkboxOutputTransformation(
     // and adds an extra empty line at a trailing newline. Replacing only boundary
     // newlines with U+FEFF keeps the style break without the extra line; the 1:1
     // replacement leaves every offset unchanged.
-    val replaced = BooleanArray(lines.size)
     for (index in 0 until lines.lastIndex) {
+        // Keep the real newline before an empty line. Replacing it with U+FEFF would
+        // make the caret merge back into the list item when the item is exited.
+        if (lines[index + 1].start == lines[index + 1].end) continue
         if (styles[index] != styles[index + 1]) {
             val newline = lines[index].end
             replace(newline, newline + 1, "\uFEFF")
-            replaced[index] = true
         }
     }
 
@@ -593,7 +594,11 @@ fun checkboxOutputTransformation(
         // supplies the break instead of starting a default-style paragraph here.
         val style = styles[index]
         if (style != null) {
-            val styleEnd = if (line.hasNewline) line.end + 1 else line.end
+            // Exclude the separator before an empty line: the real newline must stay
+            // visible, and a styled trailing newline would add a duplicate blank line.
+            val nextIsEmpty = index + 1 < lines.size &&
+                lines[index + 1].start == lines[index + 1].end
+            val styleEnd = if (line.hasNewline && !nextIsEmpty) line.end + 1 else line.end
             addStyle(style, line.start, styleEnd)
         }
 
@@ -607,14 +612,6 @@ fun checkboxOutputTransformation(
                 line.start,
                 prefixEnd,
             )
-        }
-    }
-
-    // A replaced trailing newline would otherwise leave no paragraph for the caret.
-    if (lines.size > 1) {
-        val last = lines.last()
-        if (last.start == last.end && replaced[lines.lastIndex - 1]) {
-            append("\u200B")
         }
     }
 
