@@ -327,6 +327,12 @@ fun EditorScreen(
         tint = tint,
         images = images.toList(),
         archived = archived,
+        archivedAt = if (!archived) {
+            0L
+        } else {
+            existing?.archivedAt?.takeIf { isArchived && it > 0 }
+                ?: System.currentTimeMillis()
+        },
     )
 
     fun save(): Boolean {
@@ -347,7 +353,8 @@ fun EditorScreen(
             current.labelIds == labelIds &&
             current.tint == tint &&
             current.images == images.toList() &&
-            current.archived == snapshot.archived
+            current.archived == snapshot.archived &&
+            current.archivedAt == snapshot.archivedAt
         ) {
             saved = true
             dirty = false

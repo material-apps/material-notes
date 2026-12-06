@@ -27,6 +27,7 @@
     <string name="no_additional_text">Geen extra tekst</string>
     <string name="just_now">Zojuist</string>
     <string name="edited_label">Bewerkt %1$s</string>
+    <string name="archived_label">Gearchiveerd %1$s</string>
     <string name="created_label">Aangemaakt %1$s</string>
     <string name="in_folder">In %1$s</string>
 
@@ -107,6 +108,7 @@
     <string name="sort_custom_default">Aangepast (standaard)</string>
     <string name="sort_created">Aanmaakdatum</string>
     <string name="sort_modified">Wijzigingsdatum</string>
+    <string name="sort_archived">Datum gearchiveerd</string>
     <string name="appearance_section">Weergave</string>
     <string name="theme">Thema</string>
     <string name="theme_system">Systeem</string>

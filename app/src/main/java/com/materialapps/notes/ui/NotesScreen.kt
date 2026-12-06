@@ -223,12 +223,10 @@ fun NotesScreen(
                     }
                 } else if (viewModel.loaded) {
                     val emptyTitle = when (viewModel.filter) {
-                        NoteFilter.Archived -> R.string.no_archived_title
                         is NoteFilter.InFolder -> R.string.no_folder_notes_title
                         else -> R.string.no_notes_title
                     }
                     val emptyHint = when (viewModel.filter) {
-                        NoteFilter.Archived -> R.string.no_archived_hint
                         is NoteFilter.InFolder -> R.string.no_folder_notes_hint
                         else -> R.string.no_notes_hint
                     }
@@ -702,15 +700,16 @@ private fun NotesList(
 }
 
 @Composable
-private fun NoteCard(
+internal fun NoteCard(
     note: Note,
     viewModel: NotesViewModel,
     onClick: () -> Unit,
+    dateLabel: String? = null,
 ) {
     val context = LocalContext.current
     val labelNames = viewModel.labelNames(note.labelIds)
     val palette = notePalette(note.tint, page = false)
-    val dateLabel = if (viewModel.sortOrder == SettingsPrefs.SORT_CREATED) {
+    val resolvedDateLabel = dateLabel ?: if (viewModel.sortOrder == SettingsPrefs.SORT_CREATED) {
         stringResource(R.string.created_label, relativeTime(context, note.createdAt))
     } else {
         stringResource(R.string.edited_label, relativeTime(context, note.updatedAt))
@@ -752,7 +751,7 @@ private fun NoteCard(
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    text = dateLabel,
+                    text = resolvedDateLabel,
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.muted,
                     maxLines = 1,

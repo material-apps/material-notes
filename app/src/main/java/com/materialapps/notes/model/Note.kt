@@ -11,6 +11,7 @@ data class Note(
     val tint: String = "",
     val images: List<String> = emptyList(),
     val archived: Boolean = false,
+    val archivedAt: Long = 0L,
 )
 
 data class NoteSpan(

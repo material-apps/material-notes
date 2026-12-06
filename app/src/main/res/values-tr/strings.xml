@@ -27,6 +27,7 @@
     <string name="no_additional_text">Ek metin yok</string>
     <string name="just_now">Az önce</string>
     <string name="edited_label">%1$s düzenlendi</string>
+    <string name="archived_label">Arşivlendi %1$s</string>
     <string name="created_label">%1$s oluşturuldu</string>
     <string name="in_folder">%1$s içinde</string>
 
@@ -107,6 +108,7 @@
     <string name="sort_custom_default">Özel (varsayılan)</string>
     <string name="sort_created">Oluşturma tarihi</string>
     <string name="sort_modified">Değiştirme tarihi</string>
+    <string name="sort_archived">Arşivlenme tarihi</string>
     <string name="appearance_section">Görünüm</string>
     <string name="theme">Tema</string>
     <string name="theme_system">Sistem</string>

@@ -62,6 +62,7 @@ import com.materialapps.notes.data.AppLocale
 import com.materialapps.notes.data.ThemeMode
 import com.materialapps.notes.model.Folder
 import com.materialapps.notes.ui.AboutScreen
+import com.materialapps.notes.ui.ArchiveScreen
 import com.materialapps.notes.ui.EditorScreen
 import com.materialapps.notes.ui.FolderNameDialog
 import com.materialapps.notes.ui.FoldersScreen
@@ -206,13 +207,13 @@ private fun NotesApp(viewModel: NotesViewModel) {
             NotesDrawer(
                 viewModel = viewModel,
                 drawerState = drawerState,
+                archiveSelected = route == "archive",
                 onSelectAll = {
                     viewModel.updateFilter(NoteFilter.All)
                     openNotes()
                 },
                 onSelectArchive = {
-                    viewModel.updateFilter(NoteFilter.Archived)
-                    openNotes()
+                    if (route != "archive") push("archive")
                 },
                 onSelectFolder = { id ->
                     viewModel.updateFilter(NoteFilter.InFolder(id))
@@ -242,6 +243,12 @@ private fun NotesApp(viewModel: NotesViewModel) {
                         viewModel.prepareNewNote()
                         push("editor:new")
                     },
+                    onOpenNote = { note -> push("editor:${note.id}") },
+                )
+
+                route == "archive" -> ArchiveScreen(
+                    viewModel = viewModel,
+                    onBack = { pop() },
                     onOpenNote = { note -> push("editor:${note.id}") },
                 )
 
@@ -350,6 +357,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
 private fun NotesDrawer(
     viewModel: NotesViewModel,
     drawerState: androidx.compose.material3.DrawerState,
+    archiveSelected: Boolean,
     onSelectAll: () -> Unit,
     onSelectArchive: () -> Unit,
     onSelectFolder: (String) -> Unit,
@@ -407,21 +415,23 @@ private fun NotesDrawer(
                             stringResource(R.string.all_notes),
                             // The selected pill label uses the emphasized label token; the
                             // drawer does not apply it automatically.
-                            style = if (viewModel.filter == NoteFilter.All) {
+                            style = if (!archiveSelected &&
+                                viewModel.filter == NoteFilter.All
+                            ) {
                                 MaterialTheme.typography.labelLargeEmphasized
                             } else {
                                 MaterialTheme.typography.labelLarge
                             },
                         )
                     },
-                    selected = viewModel.filter == NoteFilter.All,
+                    selected = !archiveSelected && viewModel.filter == NoteFilter.All,
                     onClick = {
                         onSelectAll()
                         close()
                     },
                     icon = {
                         Icon(
-                            painter = painterResource(R.drawable.ic_notes),
+                            painter = painterResource(R.drawable.ic_sticky_note_2),
                             contentDescription = null,
                         )
                     },
@@ -431,14 +441,14 @@ private fun NotesDrawer(
                     label = {
                         Text(
                             stringResource(R.string.archive),
-                            style = if (viewModel.filter == NoteFilter.Archived) {
+                            style = if (archiveSelected) {
                                 MaterialTheme.typography.labelLargeEmphasized
                             } else {
                                 MaterialTheme.typography.labelLarge
                             },
                         )
                     },
-                    selected = viewModel.filter == NoteFilter.Archived,
+                    selected = archiveSelected,
                     onClick = {
                         onSelectArchive()
                         close()
@@ -475,7 +485,8 @@ private fun NotesDrawer(
                 }
 
                 viewModel.folders.forEach { folder ->
-                    val selected = viewModel.filter == NoteFilter.InFolder(folder.id)
+                    val selected = !archiveSelected &&
+                        viewModel.filter == NoteFilter.InFolder(folder.id)
                     NavigationDrawerItem(
                         label = {
                             Text(

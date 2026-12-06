@@ -27,6 +27,7 @@
     <string name="no_additional_text">추가 텍스트 없음</string>
     <string name="just_now">방금 전</string>
     <string name="edited_label">%1$s 편집</string>
+    <string name="archived_label">%1$s에 보관</string>
     <string name="created_label">%1$s 생성</string>
     <string name="in_folder">%1$s에 있음</string>
 
@@ -107,6 +108,7 @@
     <string name="sort_custom_default">사용자 지정 (기본값)</string>
     <string name="sort_created">만든 날짜</string>
     <string name="sort_modified">수정한 날짜</string>
+    <string name="sort_archived">보관한 날짜</string>
     <string name="appearance_section">화면</string>
     <string name="theme">테마</string>
     <string name="theme_system">시스템</string>

@@ -25,7 +25,6 @@ import java.util.UUID
 
 sealed interface NoteFilter {
     data object All : NoteFilter
-    data object Archived : NoteFilter
     data class InFolder(val id: String) : NoteFilter
 }
 
@@ -113,7 +112,6 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         get() {
             val filtered = when (val current = filter) {
                 NoteFilter.All -> notes.filter { !it.archived }
-                NoteFilter.Archived -> notes.filter { it.archived }
                 is NoteFilter.InFolder -> notes.filter {
                     it.labelIds.contains(current.id) && !it.archived
                 }

@@ -26,6 +26,7 @@
     <string name="no_additional_text">No additional text</string>
     <string name="just_now">Just now</string>
     <string name="edited_label">Edited %1$s</string>
+    <string name="archived_label">Archived %1$s</string>
     <string name="created_label">Created %1$s</string>
     <string name="in_folder">In %1$s</string>
 
@@ -118,6 +119,7 @@
     <string name="sort_custom_default">Custom (default)</string>
     <string name="sort_created">Date created</string>
     <string name="sort_modified">Date modified</string>
+    <string name="sort_archived">Date archived</string>
     <string name="appearance_section">Appearance</string>
     <string name="theme">Theme</string>
     <string name="theme_system">System</string>

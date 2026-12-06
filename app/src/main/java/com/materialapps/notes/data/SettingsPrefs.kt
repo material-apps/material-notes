@@ -15,6 +15,7 @@ object SettingsPrefs {
     private const val FILE = "settings"
     private const val KEY_TEXT_SIZE = "text_size"
     private const val KEY_SORT = "sort_order"
+    private const val KEY_ARCHIVE_SORT = "archive_sort_order"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_VIEW = "view_mode"
     private const val KEY_DYNAMIC_COLOR = "dynamic_color"
@@ -34,6 +35,10 @@ object SettingsPrefs {
     const val SORT_MODIFIED = "modified"
     const val SORT_CREATED = "created"
 
+    const val ARCHIVE_SORT_ARCHIVED = "archived"
+    const val ARCHIVE_SORT_MODIFIED = "modified"
+    const val ARCHIVE_SORT_CREATED = "created"
+
     const val VIEW_SINGLE = "single"
     const val VIEW_STAGGERED = "staggered"
 
@@ -49,6 +54,15 @@ object SettingsPrefs {
 
     fun setSortOrder(context: Context, order: String) {
         prefs(context).edit { putString(KEY_SORT, normalizeSort(order)) }
+    }
+
+    fun archiveSort(context: Context): String =
+        normalizeArchiveSort(prefs(context).getString(KEY_ARCHIVE_SORT, null))
+
+    fun setArchiveSort(context: Context, value: String) {
+        prefs(context).edit {
+            putString(KEY_ARCHIVE_SORT, normalizeArchiveSort(value))
+        }
     }
 
     fun viewMode(context: Context): String =
@@ -112,6 +126,12 @@ object SettingsPrefs {
         SORT_CREATED -> SORT_CREATED
         SORT_MODIFIED -> SORT_MODIFIED
         else -> SORT_CUSTOM
+    }
+
+    private fun normalizeArchiveSort(order: String?): String = when (order) {
+        ARCHIVE_SORT_MODIFIED -> ARCHIVE_SORT_MODIFIED
+        ARCHIVE_SORT_CREATED -> ARCHIVE_SORT_CREATED
+        else -> ARCHIVE_SORT_ARCHIVED
     }
 
     private fun normalizeView(mode: String?): String =

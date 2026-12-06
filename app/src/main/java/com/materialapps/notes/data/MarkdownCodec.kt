@@ -47,6 +47,9 @@ object MarkdownCodec {
             }
             if (note.archived) {
                 append("archived: true\n")
+                if (note.archivedAt > 0) {
+                    append("archivedAt: ").append(note.archivedAt).append('\n')
+                }
             }
             append("---\n")
             append(body)
@@ -99,6 +102,7 @@ object MarkdownCodec {
                 .map { it.trim() }
                 .filter { AttachmentStore.isSafePath(it) },
             archived = meta["archived"].toBoolean(),
+            archivedAt = meta["archivedAt"]?.toLongOrNull() ?: 0L,
         )
     }
 
