@@ -36,6 +36,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -192,7 +194,7 @@ fun EditorScreen(
     var showInfo by remember { mutableStateOf(false) }
     var showImageSheet by remember { mutableStateOf(false) }
     var showColorSheet by remember { mutableStateOf(false) }
-    var fullImage by remember { mutableStateOf<String?>(null) }
+    var fullImage by remember { mutableStateOf<Int?>(null) }
     var cameraFile by remember { mutableStateOf<File?>(null) }
     val images = remember(id) {
         mutableStateListOf<String>().apply { addAll(existing?.images.orEmpty()) }
@@ -376,9 +378,10 @@ fun EditorScreen(
                     AttachmentStore.saveFromUri(context, id, uri)
                 }
                 if (path != null) {
-                    images.add(path)
+                    images.add(0, path)
                     markChanged()
                     save()
+                    contentScroll.animateScrollTo(0)
                 } else {
                     onShowMessage(imageFailed)
                 }
@@ -401,9 +404,10 @@ fun EditorScreen(
                     }
                 }
                 if (path != null) {
-                    images.add(path)
+                    images.add(0, path)
                     markChanged()
                     save()
+                    contentScroll.animateScrollTo(0)
                 } else {
                     onShowMessage(imageFailed)
                 }
@@ -518,7 +522,6 @@ fun EditorScreen(
         }
     }
 
-    val appPrimary = MaterialTheme.colorScheme.primary
     val notePage = notePageColor(tint)
     val palette = notePalette(tint, page = true)
     val bodyStyle = MaterialTheme.typography.bodyLarge.copy(
@@ -690,9 +693,10 @@ fun EditorScreen(
                     NotePhotoCollage(
                         context = context,
                         images = images,
-                        isWriting = isWriting,
-                        onOpen = { fullImage = it },
-                        onRemove = { removeImage(it) },
+                        onOpen = { path ->
+                            val index = images.indexOf(path)
+                            if (index >= 0) fullImage = index
+                        },
                     )
                     Spacer(Modifier.height(20.dp))
                 }
@@ -948,12 +952,27 @@ fun EditorScreen(
         }
     }
 
-    fullImage?.let { path ->
-        FullImageDialog(
-            context = context,
-            path = path,
-            onDismiss = { fullImage = null },
-        )
+    fullImage?.let { index ->
+        if (index in images.indices) {
+            FullImageViewer(
+                context = context,
+                images = images,
+                initialIndex = index,
+                onDelete = { page ->
+                    val path = images.getOrNull(page)
+                    if (path != null) {
+                        removeImage(path)
+                        val remaining = images.size - 1
+                        fullImage = if (remaining <= 0) {
+                            null
+                        } else {
+                            page.coerceAtMost(remaining - 1)
+                        }
+                    }
+                },
+                onDismiss = { fullImage = null },
+            )
+        }
     }
 
     if (showColorSheet) {
@@ -961,16 +980,8 @@ fun EditorScreen(
             title = stringResource(R.string.note_theme),
             subtitle = null,
             selected = noteSeedColor(tint),
-            defaultSelected = noteSeedColor(tint) == null,
-            defaultLabel = stringResource(R.string.note_theme_default),
-            defaultSwatch = appPrimary,
             onSelect = { color ->
                 tint = noteSeedString(color)
-                markChanged()
-                showColorSheet = false
-            },
-            onDefault = {
-                tint = ""
                 markChanged()
                 showColorSheet = false
             },
@@ -1013,9 +1024,7 @@ private fun AddActionRow(
 private fun NotePhotoCollage(
     context: Context,
     images: List<String>,
-    isWriting: Boolean,
     onOpen: (String) -> Unit,
-    onRemove: (String) -> Unit,
 ) {
     if (images.isEmpty()) return
     val gap = 4.dp
@@ -1023,9 +1032,7 @@ private fun NotePhotoCollage(
         1 -> CollageTile(
             context = context,
             path = images[0],
-            isWriting = isWriting,
             onOpen = onOpen,
-            onRemove = onRemove,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(220.dp),
@@ -1035,9 +1042,7 @@ private fun NotePhotoCollage(
                 CollageTile(
                     context = context,
                     path = path,
-                    isWriting = isWriting,
                     onOpen = onOpen,
-                    onRemove = onRemove,
                     modifier = Modifier
                         .weight(1f)
                         .height(170.dp),
@@ -1048,9 +1053,7 @@ private fun NotePhotoCollage(
             CollageTile(
                 context = context,
                 path = images[0],
-                isWriting = isWriting,
                 onOpen = onOpen,
-                onRemove = onRemove,
                 modifier = Modifier
                     .weight(2f)
                     .height(210.dp),
@@ -1062,9 +1065,7 @@ private fun NotePhotoCollage(
                 CollageTile(
                     context = context,
                     path = images[1],
-                    isWriting = isWriting,
                     onOpen = onOpen,
-                    onRemove = onRemove,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(103.dp),
@@ -1072,9 +1073,7 @@ private fun NotePhotoCollage(
                 CollageTile(
                     context = context,
                     path = images[2],
-                    isWriting = isWriting,
                     onOpen = onOpen,
-                    onRemove = onRemove,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(103.dp),
@@ -1087,9 +1086,7 @@ private fun NotePhotoCollage(
                     CollageTile(
                         context = context,
                         path = path,
-                        isWriting = isWriting,
                         onOpen = onOpen,
-                        onRemove = onRemove,
                         modifier = Modifier
                             .weight(1f)
                             .height(120.dp),
@@ -1101,9 +1098,7 @@ private fun NotePhotoCollage(
                     CollageTile(
                         context = context,
                         path = path,
-                        isWriting = isWriting,
                         onOpen = onOpen,
-                        onRemove = onRemove,
                         modifier = Modifier
                             .weight(1f)
                             .height(120.dp),
@@ -1112,7 +1107,8 @@ private fun NotePhotoCollage(
             }
         }
         else -> Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            images.chunked(3).forEach { row ->
+            // Keep the 2-up tile size and add rows instead of packing tiles tighter.
+            images.chunked(2).forEach { row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(gap),
@@ -1121,15 +1117,13 @@ private fun NotePhotoCollage(
                         CollageTile(
                             context = context,
                             path = path,
-                            isWriting = isWriting,
                             onOpen = onOpen,
-                            onRemove = onRemove,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(110.dp),
+                                .height(120.dp),
                         )
                     }
-                    repeat(3 - row.size) {
+                    repeat(2 - row.size) {
                         Spacer(Modifier.weight(1f))
                     }
                 }
@@ -1142,12 +1136,9 @@ private fun NotePhotoCollage(
 private fun CollageTile(
     context: Context,
     path: String,
-    isWriting: Boolean,
     onOpen: (String) -> Unit,
-    onRemove: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val removeLabel = stringResource(R.string.remove_image)
     val shape = RoundedCornerShape(12.dp)
     val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
         value = withContext(Dispatchers.IO) {
@@ -1169,48 +1160,36 @@ private fun CollageTile(
             Image(
                 bitmap = it.asImageBitmap(),
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        if (isWriting) {
-            Surface(
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(4.dp)
-                    .size(24.dp)
-                    .clickable { onRemove(path) },
-                shape = CircleShape,
-                color = Color.Black.copy(alpha = 0.55f),
-                contentColor = Color.White,
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_close),
-                        contentDescription = removeLabel,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-            }
+                    .fillMaxSize()
+                    .padding(6.dp),
+            )
         }
     }
 }
 
 @Composable
-private fun FullImageDialog(
+private fun FullImageViewer(
     context: Context,
-    path: String,
+    images: List<String>,
+    initialIndex: Int,
+    onDelete: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
-        value = withContext(Dispatchers.IO) {
-            AttachmentStore.load(context, path, 2048)
+    val pagerState = rememberPagerState(
+        initialPage = initialIndex,
+        pageCount = { images.size },
+    )
+    LaunchedEffect(images.size) {
+        if (images.isNotEmpty() && pagerState.currentPage > images.lastIndex) {
+            pagerState.scrollToPage(images.lastIndex)
         }
     }
-    val closeLabel = stringResource(R.string.cancel)
+    val backLabel = stringResource(R.string.back)
+    val deleteLabel = stringResource(R.string.delete)
+    val total = images.size
+    val current = if (total == 0) 0 else pagerState.currentPage.coerceIn(0, total - 1)
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -1218,38 +1197,62 @@ private fun FullImageDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.92f))
-                .clickable(onClick = onDismiss),
-            contentAlignment = Alignment.Center,
+                .background(Color.Black.copy(alpha = 0.96f)),
         ) {
-            bitmap?.let {
-                Image(
-                    bitmap = it.asImageBitmap(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = {},
-                        ),
-                )
-            }
-            IconButton(
-                onClick = onDismiss,
+            HorizontalPager(
+                state = pagerState,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
+                    .fillMaxSize()
+                    .padding(top = 64.dp),
+            ) { page ->
+                val path = images.getOrNull(page) ?: return@HorizontalPager
+                val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
+                    value = withContext(Dispatchers.IO) {
+                        AttachmentStore.load(context, path, 2048)
+                    }
+                }
+                bitmap?.let {
+                    Image(
+                        bitmap = it.asImageBitmap(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(8.dp)
-                    .semantics { contentDescription = closeLabel },
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_close),
-                    contentDescription = null,
-                    tint = Color.White,
-                )
+                IconButton(onClick = onDismiss) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = backLabel,
+                        tint = Color.White,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                if (total > 0) {
+                    Text(
+                        text = "${current + 1} / $total",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = { onDelete(current) }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_delete),
+                        contentDescription = deleteLabel,
+                        tint = Color.White,
+                    )
+                }
             }
         }
     }

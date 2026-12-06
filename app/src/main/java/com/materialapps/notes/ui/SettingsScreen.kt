@@ -344,13 +344,10 @@ fun SettingsScreen(
             title = stringResource(R.string.theme_color_title),
             subtitle = stringResource(R.string.theme_color_subtitle),
             selected = Color(viewModel.seedColor),
-            defaultSelected = false,
-            defaultLabel = null,
             onSelect = { color ->
                 viewModel.selectSeedColor(color.toArgb())
                 showColorSheet = false
             },
-            onDefault = null,
             onDismiss = { showColorSheet = false },
         )
     }

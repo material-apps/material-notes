@@ -9,11 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,21 +39,22 @@ import com.materialapps.notes.data.SettingsPrefs
 data class SeedColorOption(val color: Color, @StringRes val nameRes: Int)
 
 /**
- * Seed presets in spectrum order: red, orange, amber, yellow, lime, green, teal, cyan, blue,
- * purple, pink, monochrome. Shared by the app theme picker and the per-note theme picker.
+ * Seed presets from light to dark, using Material palette tones: lime, yellow, amber,
+ * orange, cyan, green, blue, teal, red, pink, purple, monochrome. Shared by the app theme
+ * picker and the per-note theme picker.
  */
 val SeedColorOptions = listOf(
-    SeedColorOption(Color(0xFFB3261E), R.string.color_red),
-    SeedColorOption(Color(0xFF8B5000), R.string.color_orange),
-    SeedColorOption(Color(0xFF7D5700), R.string.color_amber),
+    SeedColorOption(Color(0xFFCDDC39), R.string.color_lime),
     SeedColorOption(Color(SettingsPrefs.DEFAULT_SEED_COLOR), R.string.color_yellow),
-    SeedColorOption(Color(0xFF4C662B), R.string.color_lime),
-    SeedColorOption(Color(0xFF386A20), R.string.color_green),
-    SeedColorOption(Color(0xFF006A6A), R.string.color_teal),
-    SeedColorOption(Color(0xFF006874), R.string.color_cyan),
-    SeedColorOption(Color(0xFF0061A4), R.string.color_blue),
-    SeedColorOption(Color(0xFF6750A4), R.string.color_purple),
-    SeedColorOption(Color(0xFF984061), R.string.color_pink),
+    SeedColorOption(Color(0xFFFFB300), R.string.color_amber),
+    SeedColorOption(Color(0xFFFB8C00), R.string.color_orange),
+    SeedColorOption(Color(0xFF00BCD4), R.string.color_cyan),
+    SeedColorOption(Color(0xFF4CAF50), R.string.color_green),
+    SeedColorOption(Color(0xFF2196F3), R.string.color_blue),
+    SeedColorOption(Color(0xFF009688), R.string.color_teal),
+    SeedColorOption(Color(0xFFF44336), R.string.color_red),
+    SeedColorOption(Color(0xFFE91E63), R.string.color_pink),
+    SeedColorOption(Color(0xFF9C27B0), R.string.color_purple),
     SeedColorOption(Color(SettingsPrefs.MONOCHROME_SEED_COLOR), R.string.color_monochrome),
 )
 
@@ -75,20 +74,15 @@ fun SeedSwatch(color: Color, size: Dp) {
 }
 
 /**
- * One seed-color bottom sheet for both app and note themes. The optional Default row lets a
- * note fall back to the app theme; the presets scroll horizontally as one row of the shared
- * [SeedColorOptions] spectrum.
+ * One seed-color bottom sheet for both app and note themes. The presets scroll horizontally
+ * as a single row of the shared [SeedColorOptions] palette.
  */
 @Composable
 fun ThemeColorSheet(
     title: String,
     subtitle: String?,
     selected: Color?,
-    defaultSelected: Boolean = false,
-    defaultLabel: String? = null,
-    defaultSwatch: Color = MaterialTheme.colorScheme.primary,
     onSelect: (Color) -> Unit,
-    onDefault: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -122,52 +116,13 @@ fun ThemeColorSheet(
             } else {
                 Spacer(Modifier.height(12.dp))
             }
-            if (defaultLabel != null && onDefault != null) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 64.dp)
-                        .selectable(
-                            selected = defaultSelected,
-                            role = Role.RadioButton,
-                            onClick = { onDefault?.invoke() },
-                        )
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .then(
-                                if (defaultSelected) {
-                                    Modifier.border(
-                                        width = 2.dp,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        shape = CircleShape,
-                                    )
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        SeedSwatch(defaultSwatch, 36.dp)
-                    }
-                    Spacer(Modifier.size(12.dp))
-                    Text(
-                        text = defaultLabel,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(SeedColorOptions) { option ->
-                    val isSelected = !defaultSelected && selected == option.color
+                    val isSelected = selected == option.color
                     Column(
                         modifier = Modifier
                             .width(64.dp)
