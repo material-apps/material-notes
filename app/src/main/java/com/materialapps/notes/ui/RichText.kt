@@ -615,6 +615,17 @@ fun checkboxOutputTransformation(
         }
     }
 
+    // Compose does not lay out a completely empty trailing paragraph after a
+    // ParagraphStyle boundary, so the caret stays on the previous line and Backspace
+    // deletes a character there. Give that final empty line a zero-width character;
+    // the real newline remains, so Backspace still collapses the line normally.
+    if (lines.size > 1) {
+        val last = lines.last()
+        if (last.start == last.end && styles[lines.lastIndex - 1] != null) {
+            append("\u200B")
+        }
+    }
+
     if (highlight != null && !highlight.collapsed && highlightColor != Color.Unspecified) {
         val start = highlight.min.coerceIn(0, length)
         val end = highlight.max.coerceIn(0, length)
