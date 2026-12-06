@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.foundation.text.input.placeCursorAtEnd
+import androidx.compose.runtime.State
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
@@ -47,6 +48,39 @@ internal val H4Style = SpanStyle(
     fontWeight = FontWeight.Bold,
     fontFamily = NotesBoldFontFamily,
 )
+
+enum class InlineKind { BOLD, ITALIC, UNDERLINE, STRIKE }
+
+data class InlineOverrides(
+    val bold: Boolean? = null,
+    val italic: Boolean? = null,
+    val underline: Boolean? = null,
+    val strike: Boolean? = null,
+) {
+    fun value(kind: InlineKind): Boolean? = when (kind) {
+        InlineKind.BOLD -> bold
+        InlineKind.ITALIC -> italic
+        InlineKind.UNDERLINE -> underline
+        InlineKind.STRIKE -> strike
+    }
+
+    fun with(kind: InlineKind, value: Boolean): InlineOverrides = when (kind) {
+        InlineKind.BOLD -> copy(bold = value)
+        InlineKind.ITALIC -> copy(italic = value)
+        InlineKind.UNDERLINE -> copy(underline = value)
+        InlineKind.STRIKE -> copy(strike = value)
+    }
+
+    val isEmpty: Boolean
+        get() = bold == null && italic == null && underline == null && strike == null
+}
+
+fun styleFor(kind: InlineKind): SpanStyle = when (kind) {
+    InlineKind.BOLD -> BoldStyle
+    InlineKind.ITALIC -> ItalicStyle
+    InlineKind.UNDERLINE -> UnderlineStyle
+    InlineKind.STRIKE -> StrikeStyle
+}
 
 private const val BULLET = "• "
 private const val CHECK_OPEN = "☐  "
@@ -119,11 +153,7 @@ fun createRichTextState(text: String, spans: List<NoteSpan>): TextFieldState =
                     addStyle(
                         spanStyle = style,
                         range = TextRange(start, end),
-                        expandPolicy = if (isHeadingStyle(style)) {
-                            ExpandPolicy.InsideOnly
-                        } else {
-                            ExpandPolicy.AtEnd
-                        },
+                        expandPolicy = ExpandPolicy.AtEnd,
                     )
                 }
             }
@@ -175,13 +205,24 @@ val RichTextStateSaver = listSaver<TextFieldState, Any>(
     },
 )
 
-fun serializeSpans(state: TextFieldState): List<NoteSpan> =
-    state.textStyles.getSpanStyles(TextRange(0, state.text.length))
+fun serializeSpans(state: TextFieldState): List<NoteSpan> {
+    val spans = state.textStyles.getSpanStyles(TextRange(0, state.text.length))
         .mapNotNull { range ->
             spanType(range.item)?.let { NoteSpan(it, range.start, range.end) }
         }
         .distinct()
         .sortedWith(compareBy({ it.start }, { it.end }, { it.type }))
+    val merged = ArrayList<NoteSpan>(spans.size)
+    spans.forEach { span ->
+        val last = merged.lastOrNull()
+        if (last != null && last.type == span.type && last.end == span.start) {
+            merged[merged.lastIndex] = NoteSpan(last.type, last.start, span.end)
+        } else {
+            merged.add(span)
+        }
+    }
+    return merged
+}
 
 private fun hasFullCoverage(state: TextFieldState, range: TextRange, target: SpanStyle): Boolean {
     if (range.collapsed) return false
@@ -235,7 +276,11 @@ private fun TextFieldBuffer.removeStyles(range: TextRange, predicate: (SpanStyle
         }
 }
 
-private fun TextFieldBuffer.addMergedStyle(range: TextRange, style: SpanStyle) {
+private fun TextFieldBuffer.addMergedStyle(
+    range: TextRange,
+    style: SpanStyle,
+    expandPolicy: ExpandPolicy = ExpandPolicy.AtEnd,
+) {
     val query = TextRange(
         (range.min - 1).coerceAtLeast(0),
         (range.max + 1).coerceAtMost(length),
@@ -249,7 +294,7 @@ private fun TextFieldBuffer.addMergedStyle(range: TextRange, style: SpanStyle) {
         removeStyle(it)
     }
     if (start < end) {
-        addStyle(style, TextRange(start, end), ExpandPolicy.AtEnd)
+        addStyle(style, TextRange(start, end), expandPolicy)
     }
 }
 
@@ -287,7 +332,7 @@ fun toggleHeading(state: TextFieldState, level: Int) {
         removeStyles(range) { isHeadingStyle(it) }
         if (!active && target != null) {
             nonEmpty.forEach { (start, end) ->
-                addStyle(target, TextRange(start, end), ExpandPolicy.InsideOnly)
+                addStyle(target, TextRange(start, end), ExpandPolicy.AtEnd)
             }
         }
     }
@@ -309,6 +354,33 @@ private fun lineHasHeading(state: TextFieldState, line: Pair<Int, Int>): Boolean
     val range = TextRange(line.first, line.second)
     if (range.collapsed) return false
     return (1..4).any { hasFullCoverage(state, range, headingStyle(it)!!) }
+}
+
+fun currentLineBounds(state: TextFieldState): TextRange =
+    lineRange(state.text, state.selection.min)
+
+fun setHeadingOnCurrentLine(state: TextFieldState, level: Int) {
+    val line = currentLineBounds(state)
+    if (line.collapsed) return
+    val target = headingStyle(level)
+    state.edit {
+        removeStyles(line) { isHeadingStyle(it) }
+        if (level > 0 && target != null) {
+            addStyle(target, line, ExpandPolicy.AtEnd)
+        }
+    }
+}
+
+fun clearHeadingAtCursor(state: TextFieldState) {
+    val cursor = state.selection.start.coerceIn(0, state.text.length)
+    val range = TextRange(
+        (cursor - 1).coerceAtLeast(0),
+        (cursor + 1).coerceAtMost(state.text.length),
+    )
+    if (range.collapsed) return
+    state.edit {
+        removeStyles(range) { isHeadingStyle(it) }
+    }
 }
 
 enum class PrefixKind { BULLET, NUMBER, CHECK, QUOTE }
@@ -494,16 +566,65 @@ fun checkboxOutputTransformation(): OutputTransformation = OutputTransformation 
     }
 }
 
-fun listContinuationTransformation(): InputTransformation = InputTransformation {
+private fun hasUnderlineOrStrike(style: SpanStyle): Boolean =
+    style.textDecoration?.contains(TextDecoration.Underline) == true ||
+        style.textDecoration?.contains(TextDecoration.LineThrough) == true
+
+private fun TextFieldBuffer.hasDecorationBefore(offset: Int, decoration: TextDecoration): Boolean {
+    if (offset <= 0 || offset > length) return false
+    return getSpanStyles(TextRange(offset - 1, offset))
+        .any { it.spanStyle.textDecoration?.contains(decoration) == true }
+}
+
+private fun TextFieldBuffer.applyInlineOverrides(range: TextRange, overrides: InlineOverrides) {
+    overrides.bold?.let { bold ->
+        removeStyles(range) { spanMatches(it, BoldStyle) }
+        // AtEnd keeps the typing style consistent: after the override is cleared the
+        // preceding character still styles the next character, as it did before.
+        if (bold) addMergedStyle(range, BoldStyle)
+    }
+    overrides.italic?.let { italic ->
+        removeStyles(range) { spanMatches(it, ItalicStyle) }
+        if (italic) addMergedStyle(range, ItalicStyle)
+    }
+    if (overrides.underline != null || overrides.strike != null) {
+        val anchor = range.min
+        val effectiveUnderline = hasDecorationBefore(anchor, TextDecoration.Underline)
+        val effectiveStrike = hasDecorationBefore(anchor, TextDecoration.LineThrough)
+        val underline = overrides.underline ?: effectiveUnderline
+        val strike = overrides.strike ?: effectiveStrike
+        removeStyles(range) { hasUnderlineOrStrike(it) }
+        // Keep the two decorations as separate spans: NoteSpan has no combined
+        // underline+strike type, so a combined TextDecoration would not survive save.
+        if (underline) addMergedStyle(range, UnderlineStyle)
+        if (strike) addMergedStyle(range, StrikeStyle)
+    }
+}
+
+fun noteInputTransformation(overrides: State<InlineOverrides>): InputTransformation = InputTransformation {
+    val current = overrides.value
+    if (!current.isEmpty) {
+        for (index in 0 until changes.changeCount) {
+            val inserted = changes.getRange(index)
+            if (inserted.length == 0) continue
+            applyInlineOverrides(inserted, current)
+        }
+    }
+
+    val buffer = asCharSequence()
+    // The new line starts as Body: strip heading styles that expanded through the newline.
+    for (index in 0 until changes.changeCount) {
+        val inserted = changes.getRange(index)
+        if (inserted.length != 1) continue
+        if (inserted.start >= length || buffer[inserted.start] != '\n') continue
+        removeStyles(TextRange(inserted.start, length)) { isHeadingStyle(it) }
+    }
+
     if (changes.changeCount != 1) return@InputTransformation
     val inserted = changes.getRange(0)
     val original = changes.getOriginalRange(0)
     if (!original.collapsed || inserted.length != 1) return@InputTransformation
-    val buffer = asCharSequence()
     if (inserted.start >= length || buffer[inserted.start] != '\n') return@InputTransformation
-
-    // The new line starts as Body: strip heading styles that expanded through the newline.
-    removeStyles(TextRange(inserted.start, length)) { isHeadingStyle(it) }
 
     val cursor = inserted.start
     val lineStart = buffer.lastIndexOf('\n', (cursor - 1).coerceAtLeast(0))

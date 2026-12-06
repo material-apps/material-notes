@@ -60,6 +60,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -197,6 +198,8 @@ fun EditorScreen(
     var showFormatting by rememberSaveable { mutableStateOf(false) }
     var isWriting by rememberSaveable(id) { mutableStateOf(existing == null) }
     var revision by remember { mutableIntStateOf(0) }
+    var inlineOverrides by remember(id) { mutableStateOf(InlineOverrides()) }
+    var pendingHeading by remember(id) { mutableIntStateOf(-1) }
     var lastBody by rememberSaveable(id) { mutableStateOf(body.text.toString()) }
     var wordCount by remember { mutableIntStateOf(countWords(body.text)) }
     var characterCount by remember { mutableIntStateOf(body.text.length) }
@@ -447,6 +450,33 @@ fun EditorScreen(
         }
     }
 
+    val lastText = remember { mutableStateOf(body.text.toString()) }
+    val lastNewlines = remember { mutableIntStateOf(lastText.value.count { it == '\n' }) }
+    LaunchedEffect(body) {
+        snapshotFlow { body.selection to body.text.toString() }.collect { (selection, text) ->
+            if (text == lastText.value) {
+                // Cursor/selection move, not typing.
+                inlineOverrides = InlineOverrides()
+                if (selection.collapsed) pendingHeading = -1
+            } else {
+                val newlines = text.count { it == '\n' }
+                if (newlines > lastNewlines.value) pendingHeading = -1
+                lastNewlines.value = newlines
+            }
+            lastText.value = text
+        }
+    }
+
+    LaunchedEffect(body.text, body.selection, pendingHeading) {
+        if (pendingHeading >= 0) {
+            val line = currentLineBounds(body)
+            if (line.start < line.end) {
+                setHeadingOnCurrentLine(body, pendingHeading)
+                pendingHeading = -1
+            }
+        }
+    }
+
     LaunchedEffect(body.text) {
         normalizeCheckboxPrefixes(body)
         val value = body.text.toString()
@@ -481,6 +511,7 @@ fun EditorScreen(
         lineHeight = (viewModel.textSizeSp + 6).sp,
         color = palette.content,
     )
+    val inlineOverridesState = rememberUpdatedState(inlineOverrides)
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
@@ -529,7 +560,34 @@ fun EditorScreen(
                 AnimatedVisibility(visible = showFormatting && isWriting) {
                     EditorToolbar(
                         state = body,
+                        inlineOverrides = inlineOverrides,
+                        pendingHeading = pendingHeading,
                         onFormat = { applyFormat(it) },
+                        onInlineToggle = { kind ->
+                            val style = styleFor(kind)
+                            if (body.selection.collapsed) {
+                                val active = inlineOverrides.value(kind)
+                                    ?: isInlineStyleActive(body, style)
+                                inlineOverrides = inlineOverrides.with(kind, !active)
+                                bodyFocus.requestFocus()
+                            } else {
+                                toggleInlineStyle(body, style)
+                                markChanged()
+                                inlineOverrides = InlineOverrides()
+                                bodyFocus.requestFocus()
+                            }
+                        },
+                        onHeading = { level ->
+                            val line = currentLineBounds(body)
+                            if (body.selection.collapsed && line.start == line.end) {
+                                pendingHeading = if (pendingHeading == level) 0 else level
+                                clearHeadingAtCursor(body)
+                                bodyFocus.requestFocus()
+                            } else {
+                                applyFormat { toggleHeading(body, level) }
+                                pendingHeading = -1
+                            }
+                        },
                     )
                 }
                 Row(
@@ -638,6 +696,7 @@ fun EditorScreen(
                 ) {
                     NoteBodyField(
                         state = body,
+                        overrides = inlineOverridesState,
                         textStyle = bodyStyle,
                         scrollState = bodyScroll,
                         textLayout = textLayout,
@@ -1512,10 +1571,38 @@ private fun EditorCircleButton(
     }
 }
 
+private fun inlineActive(
+    state: TextFieldState,
+    overrides: InlineOverrides,
+    kind: InlineKind,
+): Boolean = if (state.selection.collapsed) {
+    overrides.value(kind) ?: isInlineStyleActive(state, styleFor(kind))
+} else {
+    isInlineStyleActive(state, styleFor(kind))
+}
+
+private fun headingActive(
+    state: TextFieldState,
+    pendingHeading: Int,
+    level: Int,
+): Boolean {
+    if (state.selection.collapsed) {
+        val line = currentLineBounds(state)
+        if (line.start == line.end) {
+            return if (level == 0) pendingHeading <= 0 else pendingHeading == level
+        }
+    }
+    return isHeadingActive(state, level)
+}
+
 @Composable
 private fun EditorToolbar(
     state: TextFieldState,
+    inlineOverrides: InlineOverrides,
+    pendingHeading: Int,
     onFormat: (() -> Unit) -> Unit,
+    onInlineToggle: (InlineKind) -> Unit,
+    onHeading: (Int) -> Unit,
 ) {
     Surface(
         modifier = Modifier
@@ -1536,20 +1623,20 @@ private fun EditorToolbar(
                     FormatIconSegment(
                         iconRes = R.drawable.ic_format_h1,
                         description = stringResource(R.string.heading_1),
-                        active = isHeadingActive(state, 1),
-                        onClick = { onFormat { toggleHeading(state, 1) } },
+                        active = headingActive(state, pendingHeading, 1),
+                        onClick = { onHeading(1) },
                     )
                     FormatIconSegment(
                         iconRes = R.drawable.ic_format_h2,
                         description = stringResource(R.string.heading_2),
-                        active = isHeadingActive(state, 2),
-                        onClick = { onFormat { toggleHeading(state, 2) } },
+                        active = headingActive(state, pendingHeading, 2),
+                        onClick = { onHeading(2) },
                     )
                     FormatIconSegment(
                         iconRes = R.drawable.ic_text_fields,
                         description = stringResource(R.string.body_text),
-                        active = isHeadingActive(state, 0),
-                        onClick = { onFormat { toggleHeading(state, 0) } },
+                        active = headingActive(state, pendingHeading, 0),
+                        onClick = { onHeading(0) },
                     )
                 }
                 FormatGroup(Modifier.weight(1f)) {
@@ -1583,26 +1670,26 @@ private fun EditorToolbar(
                     FormatIconSegment(
                         iconRes = R.drawable.ic_format_bold,
                         description = stringResource(R.string.bold),
-                        active = isInlineStyleActive(state, BoldStyle),
-                        onClick = { onFormat { toggleInlineStyle(state, BoldStyle) } },
+                        active = inlineActive(state, inlineOverrides, InlineKind.BOLD),
+                        onClick = { onInlineToggle(InlineKind.BOLD) },
                     )
                     FormatIconSegment(
                         iconRes = R.drawable.ic_format_italic,
                         description = stringResource(R.string.italic),
-                        active = isInlineStyleActive(state, ItalicStyle),
-                        onClick = { onFormat { toggleInlineStyle(state, ItalicStyle) } },
+                        active = inlineActive(state, inlineOverrides, InlineKind.ITALIC),
+                        onClick = { onInlineToggle(InlineKind.ITALIC) },
                     )
                     FormatIconSegment(
                         iconRes = R.drawable.ic_format_underline,
                         description = stringResource(R.string.underline),
-                        active = isInlineStyleActive(state, UnderlineStyle),
-                        onClick = { onFormat { toggleInlineStyle(state, UnderlineStyle) } },
+                        active = inlineActive(state, inlineOverrides, InlineKind.UNDERLINE),
+                        onClick = { onInlineToggle(InlineKind.UNDERLINE) },
                     )
                     FormatIconSegment(
                         iconRes = R.drawable.ic_format_strikethrough,
                         description = stringResource(R.string.strikethrough),
-                        active = isInlineStyleActive(state, StrikeStyle),
-                        onClick = { onFormat { toggleInlineStyle(state, StrikeStyle) } },
+                        active = inlineActive(state, inlineOverrides, InlineKind.STRIKE),
+                        onClick = { onInlineToggle(InlineKind.STRIKE) },
                     )
                 }
             }
@@ -1683,6 +1770,7 @@ private fun RowScope.FormatIconSegment(
 @Composable
 private fun NoteBodyField(
     state: TextFieldState,
+    overrides: State<InlineOverrides>,
     textStyle: TextStyle,
     scrollState: ScrollState,
     textLayout: TextLayoutResult?,
@@ -1694,7 +1782,7 @@ private fun NoteBodyField(
     containerColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    val input = remember { listContinuationTransformation() }
+    val input = remember { noteInputTransformation(overrides) }
     val output = remember { checkboxOutputTransformation() }
 
     BasicTextField(
