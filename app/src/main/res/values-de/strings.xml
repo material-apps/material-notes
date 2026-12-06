@@ -201,4 +201,9 @@
     <string name="image_failed">Bild konnte nicht hinzugefügt werden</string>
     <string name="note_theme">Notizdesign</string>
     <string name="note_theme_default">App-Design verwenden</string>
+    <string name="archive">Archiv</string>
+    <string name="unarchive_note">Notiz wiederherstellen</string>
+    <string name="make_copy">Kopie erstellen</string>
+    <string name="no_archived_title">Keine archivierten Notizen</string>
+    <string name="no_archived_hint">Archivierte Notizen erscheinen hier.</string>
 </resources>

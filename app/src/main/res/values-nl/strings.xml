@@ -201,4 +201,9 @@
     <string name="image_failed">Afbeelding toevoegen mislukt</string>
     <string name="note_theme">Notitiethema</string>
     <string name="note_theme_default">App-thema gebruiken</string>
+    <string name="archive">Archief</string>
+    <string name="unarchive_note">Notitie uit archief halen</string>
+    <string name="make_copy">Kopie maken</string>
+    <string name="no_archived_title">Geen gearchiveerde notities</string>
+    <string name="no_archived_hint">Gearchiveerde notities verschijnen hier.</string>
 </resources>

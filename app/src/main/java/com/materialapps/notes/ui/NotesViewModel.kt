@@ -25,6 +25,7 @@ import java.util.UUID
 
 sealed interface NoteFilter {
     data object All : NoteFilter
+    data object Archived : NoteFilter
     data class InFolder(val id: String) : NoteFilter
 }
 
@@ -111,8 +112,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     val visibleNotes: List<Note>
         get() {
             val filtered = when (val current = filter) {
-                NoteFilter.All -> notes
-                is NoteFilter.InFolder -> notes.filter { it.folderId == current.id }
+                NoteFilter.All -> notes.filter { !it.archived }
+                NoteFilter.Archived -> notes.filter { it.archived }
+                is NoteFilter.InFolder -> notes.filter {
+                    it.folderId == current.id && !it.archived
+                }
             }
             val searched = if (searchQuery.isBlank()) {
                 filtered
@@ -189,6 +193,43 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                     runCatching { NoteStore.save(getApplication(), next) }.isSuccess
                 }
                 if (!saved) storageError = StorageError.SAVE
+            }
+        }
+    }
+
+    fun duplicateNote(source: Note, onCreated: (String) -> Unit) {
+        viewModelScope.launch {
+            val copyId = UUID.randomUUID().toString()
+            mutex.withLock {
+                val images = withContext(Dispatchers.IO) {
+                    AttachmentStore.copyNote(
+                        getApplication(),
+                        source.id,
+                        copyId,
+                        source.images,
+                    )
+                }
+                val now = System.currentTimeMillis()
+                val copy = source.copy(
+                    id = copyId,
+                    createdAt = now,
+                    updatedAt = now,
+                    images = images,
+                )
+                val next = notes.toMutableList()
+                val sourceIndex = next.indexOfFirst { it.id == source.id }
+                if (sourceIndex >= 0) {
+                    next[sourceIndex] = source
+                } else {
+                    next.add(source)
+                }
+                next.add(copy)
+                notes = next
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching { NoteStore.save(getApplication(), next) }.isSuccess
+                }
+                if (!saved) storageError = StorageError.SAVE
+                onCreated(copyId)
             }
         }
     }

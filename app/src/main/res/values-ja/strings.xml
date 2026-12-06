@@ -196,4 +196,9 @@
     <string name="image_failed">画像を追加できませんでした</string>
     <string name="note_theme">メモのテーマ</string>
     <string name="note_theme_default">アプリのテーマを使用</string>
+    <string name="archive">アーカイブ</string>
+    <string name="unarchive_note">メモのアーカイブを解除</string>
+    <string name="make_copy">コピーを作成</string>
+    <string name="no_archived_title">アーカイブされたメモはありません</string>
+    <string name="no_archived_hint">アーカイブしたメモがここに表示されます。</string>
 </resources>

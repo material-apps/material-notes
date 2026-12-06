@@ -158,6 +158,7 @@ fun EditorScreen(
     onClose: () -> Unit,
     onShowAction: (message: String, actionLabel: String, action: () -> Unit) -> Unit,
     onShowMessage: (String) -> Unit,
+    onOpenNote: (String) -> Unit,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -175,6 +176,7 @@ fun EditorScreen(
         LaunchedEffect(noteId) { onClose() }
         return
     }
+    val isArchived = existing?.archived == true
 
     val generatedId = rememberSaveable { UUID.randomUUID().toString() }
     val id = noteId ?: generatedId
@@ -290,41 +292,61 @@ fun EditorScreen(
         revision++
     }
 
+    fun currentSnapshot(archived: Boolean = isArchived): Note = Note(
+        id = id,
+        title = title.trim(),
+        body = body.text.toString(),
+        createdAt = createdAt,
+        updatedAt = System.currentTimeMillis(),
+        spans = serializeSpans(body),
+        folderId = folderId,
+        tint = tint,
+        images = images.toList(),
+        archived = archived,
+    )
+
     fun save(): Boolean {
         if (deleted) return false
-        val text = body.text.toString()
-        val cleanTitle = title.trim()
-        if (!saved && cleanTitle.isEmpty() && text.isBlank() && images.isEmpty()) return false
-        val spans = serializeSpans(body)
+        val snapshot = currentSnapshot()
+        if (!saved &&
+            snapshot.title.isEmpty() &&
+            snapshot.body.isBlank() &&
+            images.isEmpty()
+        ) {
+            return false
+        }
         val current = viewModel.noteById(id)
         if (current != null &&
-            current.title == cleanTitle &&
-            current.body == text &&
-            current.spans == spans &&
+            current.title == snapshot.title &&
+            current.body == snapshot.body &&
+            current.spans == snapshot.spans &&
             current.folderId == folderId &&
             current.tint == tint &&
-            current.images == images.toList()
+            current.images == images.toList() &&
+            current.archived == snapshot.archived
         ) {
             saved = true
             dirty = false
             return true
         }
-        viewModel.saveNote(
-            Note(
-                id = id,
-                title = cleanTitle,
-                body = text,
-                createdAt = createdAt,
-                updatedAt = System.currentTimeMillis(),
-                spans = spans,
-                folderId = folderId,
-                tint = tint,
-                images = images.toList(),
-            ),
-        )
+        viewModel.saveNote(snapshot)
         saved = true
         dirty = false
         return true
+    }
+
+    fun setArchived(archived: Boolean) {
+        val snapshot = currentSnapshot(archived = archived)
+        // Prevent the editor from auto-saving its old archive state while the route closes.
+        deleted = true
+        viewModel.saveNote(snapshot)
+        keyboard?.hide()
+        focusManager.clearFocus()
+        onClose()
+    }
+
+    fun duplicateNote() {
+        viewModel.duplicateNote(currentSnapshot()) { copyId -> onOpenNote(copyId) }
     }
 
     fun removeImage(path: String) {
@@ -356,6 +378,7 @@ fun EditorScreen(
             folderId = folderId,
             tint = tint,
             images = images.toList(),
+            archived = isArchived,
         )
         val wasSaved = saved
         deleted = true
@@ -791,6 +814,7 @@ fun EditorScreen(
             contentFade = { contentFade.value },
             panelAlpha = { panelAlpha.value },
             interactive = panelOpen,
+            isArchived = isArchived,
             origin = topCardBounds,
             bounds = panelBounds,
             onBounds = { if (it != panelBounds) panelBounds = it },
@@ -806,9 +830,13 @@ fun EditorScreen(
                 onShowMessage(featureUnavailable)
                 panelOpen = false
             },
-            onArchive = {
-                onShowMessage(featureUnavailable)
+            onCopy = {
                 panelOpen = false
+                duplicateNote()
+            },
+            onArchive = {
+                panelOpen = false
+                setArchived(!isArchived)
             },
             onDelete = {
                 panelOpen = false
@@ -1397,12 +1425,14 @@ private fun NoteActionsPanel(
     contentFade: () -> Float,
     panelAlpha: () -> Float,
     interactive: Boolean,
+    isArchived: Boolean,
     origin: Rect?,
     bounds: Rect?,
     onBounds: (Rect) -> Unit,
     onPin: () -> Unit,
     onLabel: () -> Unit,
     onFind: () -> Unit,
+    onCopy: () -> Unit,
     onArchive: () -> Unit,
     onDelete: () -> Unit,
     onInfo: () -> Unit,
@@ -1498,8 +1528,21 @@ private fun NoteActionsPanel(
                             enabled = interactive,
                         )
                         NoteActionRow(
+                            iconRes = R.drawable.ic_content_copy,
+                            label = stringResource(R.string.make_copy),
+                            shape = RoundedCornerShape(0.dp),
+                            onClick = onCopy,
+                            enabled = interactive,
+                        )
+                        NoteActionRow(
                             iconRes = R.drawable.ic_archive,
-                            label = stringResource(R.string.archive_note),
+                            label = stringResource(
+                                if (isArchived) {
+                                    R.string.unarchive_note
+                                } else {
+                                    R.string.archive_note
+                                },
+                            ),
                             shape = RoundedCornerShape(0.dp),
                             onClick = onArchive,
                             enabled = interactive,

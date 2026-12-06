@@ -201,4 +201,9 @@
     <string name="image_failed">Görsel eklenemedi</string>
     <string name="note_theme">Not teması</string>
     <string name="note_theme_default">Uygulama temasını kullan</string>
+    <string name="archive">Arşiv</string>
+    <string name="unarchive_note">Notu arşivden çıkar</string>
+    <string name="make_copy">Kopya oluştur</string>
+    <string name="no_archived_title">Arşivlenmiş not yok</string>
+    <string name="no_archived_hint">Arşivlenen notlar burada görünür.</string>
 </resources>

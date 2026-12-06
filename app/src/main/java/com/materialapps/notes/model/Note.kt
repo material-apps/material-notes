@@ -10,6 +10,7 @@ data class Note(
     val folderId: String = "",
     val tint: String = "",
     val images: List<String> = emptyList(),
+    val archived: Boolean = false,
 )
 
 data class NoteSpan(

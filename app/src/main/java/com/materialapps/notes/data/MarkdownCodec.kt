@@ -43,6 +43,9 @@ object MarkdownCodec {
             if (images.isNotEmpty()) {
                 append("images: ").append(images.joinToString(",")).append('\n')
             }
+            if (note.archived) {
+                append("archived: true\n")
+            }
             append("---\n")
             append(body)
         }
@@ -85,6 +88,7 @@ object MarkdownCodec {
                 .split(',')
                 .map { it.trim() }
                 .filter { AttachmentStore.isSafePath(it) },
+            archived = meta["archived"].toBoolean(),
         )
     }
 

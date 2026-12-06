@@ -196,4 +196,9 @@
     <string name="image_failed">无法添加图片</string>
     <string name="note_theme">笔记主题</string>
     <string name="note_theme_default">使用应用主题</string>
+    <string name="archive">归档</string>
+    <string name="unarchive_note">取消归档</string>
+    <string name="make_copy">创建副本</string>
+    <string name="no_archived_title">没有已归档的笔记</string>
+    <string name="no_archived_hint">归档的笔记会显示在这里。</string>
 </resources>

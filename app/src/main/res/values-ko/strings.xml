@@ -196,4 +196,9 @@
     <string name="image_failed">이미지를 추가할 수 없음</string>
     <string name="note_theme">메모 테마</string>
     <string name="note_theme_default">앱 테마 사용</string>
+    <string name="archive">보관함</string>
+    <string name="unarchive_note">메모 보관 취소</string>
+    <string name="make_copy">복사본 만들기</string>
+    <string name="no_archived_title">보관된 메모가 없습니다</string>
+    <string name="no_archived_hint">보관한 메모가 여기에 표시됩니다.</string>
 </resources>

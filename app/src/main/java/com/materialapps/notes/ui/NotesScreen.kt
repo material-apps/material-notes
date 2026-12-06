@@ -222,21 +222,19 @@ fun NotesScreen(
                         )
                     }
                 } else if (viewModel.loaded) {
+                    val emptyTitle = when (viewModel.filter) {
+                        NoteFilter.Archived -> R.string.no_archived_title
+                        is NoteFilter.InFolder -> R.string.no_folder_notes_title
+                        else -> R.string.no_notes_title
+                    }
+                    val emptyHint = when (viewModel.filter) {
+                        NoteFilter.Archived -> R.string.no_archived_hint
+                        is NoteFilter.InFolder -> R.string.no_folder_notes_hint
+                        else -> R.string.no_notes_hint
+                    }
                     EmptyState(
-                        title = stringResource(
-                            if (viewModel.filter is NoteFilter.InFolder) {
-                                R.string.no_folder_notes_title
-                            } else {
-                                R.string.no_notes_title
-                            },
-                        ),
-                        hint = stringResource(
-                            if (viewModel.filter is NoteFilter.InFolder) {
-                                R.string.no_folder_notes_hint
-                            } else {
-                                R.string.no_notes_hint
-                            },
-                        ),
+                        title = stringResource(emptyTitle),
+                        hint = stringResource(emptyHint),
                         modifier = Modifier.align(Alignment.Center),
                     )
                 }

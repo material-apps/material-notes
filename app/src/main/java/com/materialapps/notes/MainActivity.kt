@@ -210,6 +210,10 @@ private fun NotesApp(viewModel: NotesViewModel) {
                     viewModel.updateFilter(NoteFilter.All)
                     openNotes()
                 },
+                onSelectArchive = {
+                    viewModel.updateFilter(NoteFilter.Archived)
+                    openNotes()
+                },
                 onSelectFolder = { id ->
                     viewModel.updateFilter(NoteFilter.InFolder(id))
                     openNotes()
@@ -271,6 +275,13 @@ private fun NotesApp(viewModel: NotesViewModel) {
                         showAction(message, label, action)
                     },
                     onShowMessage = { showMessage(it) },
+                    onOpenNote = { copyId ->
+                        routeKey = if (routeKey.contains('|')) {
+                            routeKey.substringBeforeLast('|') + "|editor:$copyId"
+                        } else {
+                            "editor:$copyId"
+                        }
+                    },
                 )
 
                 else -> NotesScreen(
@@ -340,6 +351,7 @@ private fun NotesDrawer(
     viewModel: NotesViewModel,
     drawerState: androidx.compose.material3.DrawerState,
     onSelectAll: () -> Unit,
+    onSelectArchive: () -> Unit,
     onSelectFolder: (String) -> Unit,
     onManageCollections: () -> Unit,
     onSettings: () -> Unit,
@@ -410,6 +422,30 @@ private fun NotesDrawer(
                     icon = {
                         Icon(
                             painter = painterResource(R.drawable.ic_notes),
+                            contentDescription = null,
+                        )
+                    },
+                )
+
+                NavigationDrawerItem(
+                    label = {
+                        Text(
+                            stringResource(R.string.archive),
+                            style = if (viewModel.filter == NoteFilter.Archived) {
+                                MaterialTheme.typography.labelLargeEmphasized
+                            } else {
+                                MaterialTheme.typography.labelLarge
+                            },
+                        )
+                    },
+                    selected = viewModel.filter == NoteFilter.Archived,
+                    onClick = {
+                        onSelectArchive()
+                        close()
+                    },
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_archive),
                             contentDescription = null,
                         )
                     },

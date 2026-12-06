@@ -197,4 +197,9 @@
     <string name="image_failed">Gambar tidak dapat ditambahkan</string>
     <string name="note_theme">Tema catatan</string>
     <string name="note_theme_default">Gunakan tema aplikasi</string>
+    <string name="archive">Arsip</string>
+    <string name="unarchive_note">Keluarkan catatan dari arsip</string>
+    <string name="make_copy">Buat salinan</string>
+    <string name="no_archived_title">Tidak ada catatan di arsip</string>
+    <string name="no_archived_hint">Catatan yang diarsipkan akan muncul di sini.</string>
 </resources>

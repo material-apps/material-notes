@@ -221,4 +221,9 @@
     <string name="image_failed">تعذرت إضافة الصورة</string>
     <string name="note_theme">سمة الملاحظة</string>
     <string name="note_theme_default">استخدام سمة التطبيق</string>
+    <string name="archive">الأرشيف</string>
+    <string name="unarchive_note">إلغاء أرشفة الملاحظة</string>
+    <string name="make_copy">إنشاء نسخة</string>
+    <string name="no_archived_title">لا توجد ملاحظات مؤرشفة</string>
+    <string name="no_archived_hint">ستظهر الملاحظات المؤرشفة هنا.</string>
 </resources>

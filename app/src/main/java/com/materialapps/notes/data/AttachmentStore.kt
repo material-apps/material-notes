@@ -152,6 +152,40 @@ object AttachmentStore {
     }
 
     /**
+     * Copies a note's photos into a new note folder, keeping the original file names.
+     * Paths outside `attachments/<sourceNoteId>/`, duplicates, and missing files are skipped.
+     */
+    fun copyNote(
+        context: Context,
+        sourceNoteId: String,
+        targetNoteId: String,
+        paths: List<String>,
+    ): List<String> {
+        if (!isSafeSegment(sourceNoteId) || !isSafeSegment(targetNoteId)) return emptyList()
+        val sourcePrefix = "$ROOT/$sourceNoteId/"
+        val copied = mutableListOf<String>()
+        val seen = mutableSetOf<String>()
+        try {
+            val targetDir = File(attachmentsDir(context), targetNoteId).apply { mkdirs() }
+            paths.forEach { path ->
+                if (!isSafePath(path) || !path.startsWith(sourcePrefix)) return@forEach
+                val name = path.removePrefix(sourcePrefix)
+                if (!isSafeSegment(name) || !seen.add(name)) return@forEach
+                try {
+                    val source = file(context, path)?.takeIf { it.isFile } ?: return@forEach
+                    source.copyTo(File(targetDir, name), overwrite = true)
+                    copied.add("$ROOT/$targetNoteId/$name")
+                } catch (_: Exception) {
+                    // Skip an individual file that cannot be copied.
+                }
+            }
+        } catch (_: Exception) {
+            // Return whatever was copied before the failure.
+        }
+        return copied
+    }
+
+    /**
      * Moves a note's attachments into a cache trash folder so deleting a note can be
      * undone. The trash is cleared on the next launch, after the undo window has passed.
      */

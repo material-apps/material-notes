@@ -201,4 +201,9 @@
     <string name="image_failed">छवि जोड़ी नहीं जा सकी</string>
     <string name="note_theme">नोट थीम</string>
     <string name="note_theme_default">ऐप थीम का उपयोग करें</string>
+    <string name="archive">संग्रह</string>
+    <string name="unarchive_note">नोट संग्रह से हटाएँ</string>
+    <string name="make_copy">प्रतिलिपि बनाएँ</string>
+    <string name="no_archived_title">कोई संग्रहीत नोट नहीं</string>
+    <string name="no_archived_hint">संग्रहीत नोट यहाँ दिखेंगे।</string>
 </resources>

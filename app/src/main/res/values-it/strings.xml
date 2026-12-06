@@ -201,4 +201,9 @@
     <string name="image_failed">Impossibile aggiungere l’immagine</string>
     <string name="note_theme">Tema della nota</string>
     <string name="note_theme_default">Usa il tema dell’app</string>
+    <string name="archive">Archivio</string>
+    <string name="unarchive_note">Rimuovi nota dall’archivio</string>
+    <string name="make_copy">Crea una copia</string>
+    <string name="no_archived_title">Nessuna nota archiviata</string>
+    <string name="no_archived_hint">Le note archiviate appariranno qui.</string>
 </resources>

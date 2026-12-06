@@ -196,4 +196,9 @@
     <string name="image_failed">無法新增圖片</string>
     <string name="note_theme">筆記主題</string>
     <string name="note_theme_default">使用應用程式主題</string>
+    <string name="archive">封存</string>
+    <string name="unarchive_note">取消封存</string>
+    <string name="make_copy">建立副本</string>
+    <string name="no_archived_title">沒有已封存的筆記</string>
+    <string name="no_archived_hint">封存的筆記會顯示在這裡。</string>
 </resources>

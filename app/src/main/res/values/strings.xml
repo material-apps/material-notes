@@ -227,4 +227,9 @@
     <string name="image_failed">Could not add image</string>
     <string name="note_theme">Note theme</string>
     <string name="note_theme_default">Use app theme</string>
+    <string name="archive">Archive</string>
+    <string name="unarchive_note">Unarchive note</string>
+    <string name="make_copy">Make a copy</string>
+    <string name="no_archived_title">No archived notes</string>
+    <string name="no_archived_hint">Notes you archive will appear here.</string>
 </resources>
