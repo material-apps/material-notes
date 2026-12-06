@@ -271,76 +271,122 @@ fun toggleInlineStyle(state: TextFieldState, style: SpanStyle) {
 }
 
 fun toggleHeading(state: TextFieldState, level: Int) {
+    val text = state.text
+    val lines = selectedLineBounds(text, state.selection)
+    if (lines.isEmpty()) return
+    val nonEmpty = lines.filter { it.first < it.second }
+    if (nonEmpty.isEmpty()) return
     val target = headingStyle(level)
-    val line = lineRange(state.text, state.selection.start)
-    if (line.collapsed) return
     val active = if (target == null) {
-        isHeadingActive(state, 0)
+        nonEmpty.none { lineHasHeading(state, it) }
     } else {
-        hasFullCoverage(state, line, target)
+        nonEmpty.all { hasFullCoverage(state, TextRange(it.first, it.second), target) }
     }
+    val range = TextRange(lines.first().first, lines.last().second)
     state.edit {
-        removeStyles(line) { isHeadingStyle(it) }
+        removeStyles(range) { isHeadingStyle(it) }
         if (!active && target != null) {
-            addStyle(target, line, ExpandPolicy.InsideOnly)
+            nonEmpty.forEach { (start, end) ->
+                addStyle(target, TextRange(start, end), ExpandPolicy.InsideOnly)
+            }
         }
     }
 }
 
 fun isHeadingActive(state: TextFieldState, level: Int): Boolean {
-    val line = lineRange(state.text, state.selection.start)
+    val lines = selectedLineBounds(state.text, state.selection)
+    val nonEmpty = lines.filter { it.first < it.second }
     val style = headingStyle(level)
     return if (style == null) {
-        (1..4).none { hasFullCoverage(state, line, headingStyle(it)!!) }
+        nonEmpty.none { lineHasHeading(state, it) }
     } else {
-        hasFullCoverage(state, line, style)
+        nonEmpty.isNotEmpty() &&
+            nonEmpty.all { hasFullCoverage(state, TextRange(it.first, it.second), style) }
     }
+}
+
+private fun lineHasHeading(state: TextFieldState, line: Pair<Int, Int>): Boolean {
+    val range = TextRange(line.first, line.second)
+    if (range.collapsed) return false
+    return (1..4).any { hasFullCoverage(state, range, headingStyle(it)!!) }
 }
 
 enum class PrefixKind { BULLET, NUMBER, CHECK, QUOTE }
 
 fun togglePrefix(state: TextFieldState, kind: PrefixKind) {
     val text = state.text
-    val cursor = state.selection.start.coerceIn(0, text.length)
-    val (lineStart, lineEnd) = fullLineBounds(text, cursor)
-    val line = text.substring(lineStart, lineEnd)
-    val (oldPrefix, content) = splitLinePrefix(line)
-    val offset = (cursor - lineStart - oldPrefix.length).coerceIn(0, content.length)
-    val newPrefix = when (kind) {
-        PrefixKind.BULLET -> if (oldPrefix == BULLET) "" else BULLET
-        PrefixKind.QUOTE -> if (oldPrefix == QUOTE) "" else QUOTE
-        PrefixKind.CHECK -> when (oldPrefix) {
-            CHECK_OPEN, CHECK_OPEN_LEGACY -> CHECK_DONE
-            CHECK_DONE, CHECK_DONE_LEGACY -> ""
-            else -> CHECK_OPEN
+    val lines = selectedLineBounds(text, state.selection)
+    if (lines.isEmpty()) return
+    val allActive = lines.all { (start, end) ->
+        isPrefixFor(kind, splitLinePrefix(text.substring(start, end)).first)
+    }
+    val replacements = ArrayList<String>(lines.size)
+    if (allActive) {
+        lines.forEach { (start, end) ->
+            replacements.add(splitLinePrefix(text.substring(start, end)).second)
         }
+    } else {
+        var number = if (kind == PrefixKind.NUMBER) {
+            nextNumber(text, lines.first().first)
+        } else {
+            1
+        }
+        lines.forEach { (start, end) ->
+            val line = text.substring(start, end)
+            val (oldPrefix, content) = splitLinePrefix(line)
+            val replacement = when (kind) {
+                PrefixKind.BULLET -> BULLET + content
+                PrefixKind.QUOTE -> QUOTE + content
+                PrefixKind.CHECK -> if (isCheckPrefix(oldPrefix)) {
+                    oldPrefix + content
+                } else {
+                    CHECK_OPEN + content
+                }
 
-        PrefixKind.NUMBER -> if (numberOf(oldPrefix) != null) "" else {
-            "${nextNumber(text, lineStart)}. "
+                PrefixKind.NUMBER -> {
+                    val prefix = "$number. "
+                    number++
+                    prefix + content
+                }
+            }
+            replacements.add(replacement)
         }
     }
+    val lastLineEnd = lines.last().second
+    var delta = 0
+    lines.forEachIndexed { index, (start, end) ->
+        delta += replacements[index].length - (end - start)
+    }
     state.edit {
-        replace(lineStart, lineEnd, newPrefix + content)
-        placeCursor(this, lineStart + newPrefix.length + offset)
+        for (index in lines.indices.reversed()) {
+            val (start, end) = lines[index]
+            replace(start, end, replacements[index])
+        }
+        placeCursor(this, lastLineEnd + delta)
     }
 }
 
 fun isPrefixActive(state: TextFieldState, kind: PrefixKind): Boolean {
-    val line = lineRange(state.text, state.selection.start)
-    if (line.collapsed) return false
-    val text = state.text.substring(line.min, line.max)
-    val prefix = splitLinePrefix(text).first
-    return when (kind) {
-        PrefixKind.BULLET -> prefix == BULLET
-        PrefixKind.QUOTE -> prefix == QUOTE
-        PrefixKind.CHECK -> prefix == CHECK_OPEN ||
-            prefix == CHECK_DONE ||
-            prefix == CHECK_OPEN_LEGACY ||
-            prefix == CHECK_DONE_LEGACY
-
-        PrefixKind.NUMBER -> numberOf(prefix) != null
+    val text = state.text
+    val lines = selectedLineBounds(text, state.selection)
+    if (lines.isEmpty()) return false
+    return lines.all { (start, end) ->
+        isPrefixFor(kind, splitLinePrefix(text.substring(start, end)).first)
     }
 }
+
+private fun isPrefixFor(kind: PrefixKind, prefix: String): Boolean = when (kind) {
+    PrefixKind.BULLET -> prefix == BULLET
+    PrefixKind.QUOTE -> prefix == QUOTE
+    PrefixKind.CHECK -> isCheckPrefix(prefix)
+    PrefixKind.NUMBER -> numberOf(prefix) != null
+}
+
+private fun isCheckPrefix(prefix: String): Boolean =
+    prefix == CHECK_OPEN ||
+        prefix == CHECK_DONE ||
+        prefix == CHECK_OPEN_LEGACY ||
+        prefix == CHECK_DONE_LEGACY
 
 fun toggleCheckAt(state: TextFieldState, lineStart: Int, lineEnd: Int) {
     val text = state.text
@@ -456,6 +502,9 @@ fun listContinuationTransformation(): InputTransformation = InputTransformation 
     val buffer = asCharSequence()
     if (inserted.start >= length || buffer[inserted.start] != '\n') return@InputTransformation
 
+    // The new line starts as Body: strip heading styles that expanded through the newline.
+    removeStyles(TextRange(inserted.start, length)) { isHeadingStyle(it) }
+
     val cursor = inserted.start
     val lineStart = buffer.lastIndexOf('\n', (cursor - 1).coerceAtLeast(0))
         .let { if (it < 0) 0 else it + 1 }
@@ -510,6 +559,30 @@ private fun lineRange(text: CharSequence, cursor: Int): TextRange {
 private fun fullLineBounds(text: CharSequence, cursor: Int): Pair<Int, Int> {
     val range = lineRange(text, cursor)
     return range.min to range.max
+}
+
+private fun selectedLineBounds(text: CharSequence, selection: TextRange): List<Pair<Int, Int>> {
+    val first = lineRange(text, selection.min)
+    val last = if (selection.collapsed) {
+        first
+    } else {
+        lineRange(text, selection.max - 1)
+    }
+    if (first.min == last.min) return listOf(first.min to first.max)
+    val bounds = mutableListOf<Pair<Int, Int>>()
+    var lineStart = first.min
+    while (lineStart <= last.min) {
+        val newline = text.indexOf('\n', lineStart)
+        val lineEnd = when {
+            newline < 0 -> text.length
+            newline > last.max -> last.max
+            else -> newline
+        }
+        bounds.add(lineStart to lineEnd)
+        if (lineEnd >= last.max) break
+        lineStart = lineEnd + 1
+    }
+    return bounds.distinct()
 }
 
 private fun splitLinePrefix(line: String): Pair<String, String> {

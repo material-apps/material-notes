@@ -108,14 +108,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -255,6 +252,7 @@ fun EditorScreen(
 
     val bodyFocus = remember { FocusRequester() }
     val bodyScroll = rememberScrollState()
+    val contentScroll = rememberScrollState()
 
     val deletedMessage = stringResource(R.string.note_deleted)
     val featureUnavailable = stringResource(R.string.feature_unavailable)
@@ -577,10 +575,10 @@ fun EditorScreen(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(
-                                text = stringResource(R.string.format_text_symbol),
-                                style = MaterialTheme.typography.titleMedium,
-                                textDecoration = TextDecoration.Underline,
+                            Icon(
+                                painter = painterResource(R.drawable.ic_text_format),
+                                contentDescription = formatting,
+                                modifier = Modifier.size(24.dp),
                             )
                         }
                     }
@@ -597,6 +595,7 @@ fun EditorScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .verticalScroll(contentScroll)
                     .padding(start = 20.dp, end = 20.dp, top = 24.dp),
             ) {
                 BasicTextField(
@@ -635,8 +634,7 @@ fun EditorScreen(
 
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
+                        .fillMaxWidth(),
                 ) {
                     NoteBodyField(
                         state = body,
@@ -653,11 +651,21 @@ fun EditorScreen(
                         mutedColor = palette.muted,
                         containerColor = palette.container,
                         modifier = Modifier
-                            .fillMaxSize()
+                            .fillMaxWidth()
                             .focusRequester(bodyFocus)
                             .onFocusChanged { if (it.isFocused) isWriting = true },
                     )
                 }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(160.dp)
+                        .clickable {
+                            placeCursorAt(body, body.text.length)
+                            bodyFocus.requestFocus()
+                        },
+                )
 
                 if (images.isNotEmpty()) {
                     LazyRow(
@@ -1525,14 +1533,14 @@ private fun EditorToolbar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FormatGroup(Modifier.weight(3f)) {
-                    FormatTextSegment(
-                        label = stringResource(R.string.format_h1_symbol),
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_format_h1,
                         description = stringResource(R.string.heading_1),
                         active = isHeadingActive(state, 1),
                         onClick = { onFormat { toggleHeading(state, 1) } },
                     )
-                    FormatTextSegment(
-                        label = stringResource(R.string.format_h2_symbol),
+                    FormatIconSegment(
+                        iconRes = R.drawable.ic_format_h2,
                         description = stringResource(R.string.heading_2),
                         active = isHeadingActive(state, 2),
                         onClick = { onFormat { toggleHeading(state, 2) } },
@@ -1648,31 +1656,6 @@ private fun RowScope.FormatSegment(
         contentAlignment = Alignment.Center,
     ) {
         content()
-    }
-}
-
-@Composable
-private fun RowScope.FormatTextSegment(
-    label: String,
-    description: String,
-    active: Boolean,
-    onClick: () -> Unit,
-) {
-    FormatSegment(active = active, description = description, onClick = onClick) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (active) {
-                MaterialTheme.colorScheme.onPrimary
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clearAndSetSemantics {
-                contentDescription = description
-            },
-        )
     }
 }
 
