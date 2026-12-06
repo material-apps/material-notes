@@ -131,6 +131,8 @@ class MainActivity : ComponentActivity() {
 private fun routeName(key: String): String =
     key.substringAfterLast('|').substringBefore(':')
 
+private fun routeDepth(key: String): Int = key.count { it == '|' }
+
 private fun isPageRoute(name: String): Boolean =
     name == "settings" || name == "archive" || name == "label" ||
         name == "about" || name == "collections"
@@ -314,13 +316,22 @@ private fun NotesApp(viewModel: NotesViewModel) {
                                     tween(360, easing = FastOutSlowInEasing),
                                 ) { it }
 
-                        isPageRoute(target) && isPageRoute(initial) ->
+                        isPageRoute(target) && isPageRoute(initial) &&
+                            routeDepth(targetState) >= routeDepth(initialState) ->
                             slideInVertically(
                                 tween(360, easing = FastOutSlowInEasing),
                             ) { it } togetherWith
                                 slideOutVertically(
                                     tween(360, easing = FastOutSlowInEasing),
                                 ) { -it }
+
+                        isPageRoute(initial) && isPageRoute(target) ->
+                            slideInVertically(
+                                tween(360, easing = FastOutSlowInEasing),
+                            ) { -it } togetherWith
+                                slideOutVertically(
+                                    tween(360, easing = FastOutSlowInEasing),
+                                ) { it }
 
                         else -> fadeIn(tween(180, easing = FastOutSlowInEasing)) togetherWith
                             fadeOut(tween(180, easing = FastOutSlowInEasing))
