@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,10 +16,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -74,7 +76,8 @@ fun SeedSwatch(color: Color, size: Dp) {
 
 /**
  * One seed-color bottom sheet for both app and note themes. The optional Default row lets a
- * note fall back to the app theme; the grid is the shared [SeedColorOptions] spectrum.
+ * note fall back to the app theme; the presets scroll horizontally as one row of the shared
+ * [SeedColorOptions] spectrum.
  */
 @Composable
 fun ThemeColorSheet(
@@ -83,6 +86,7 @@ fun ThemeColorSheet(
     selected: Color?,
     defaultSelected: Boolean = false,
     defaultLabel: String? = null,
+    defaultSwatch: Color = MaterialTheme.colorScheme.primary,
     onSelect: (Color) -> Unit,
     onDefault: (() -> Unit)? = null,
     onDismiss: () -> Unit,
@@ -95,7 +99,6 @@ fun ThemeColorSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp),
         ) {
             Text(
@@ -148,7 +151,7 @@ fun ThemeColorSheet(
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        SeedSwatch(MaterialTheme.colorScheme.primary, 36.dp)
+                        SeedSwatch(defaultSwatch, 36.dp)
                     }
                     Spacer(Modifier.size(12.dp))
                     Text(
@@ -158,57 +161,50 @@ fun ThemeColorSheet(
                     )
                 }
             }
-            SeedColorOptions.chunked(4).forEach { rowOptions ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    rowOptions.forEach { option ->
-                        val isSelected = !defaultSelected && selected == option.color
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 72.dp)
-                                .selectable(
-                                    selected = isSelected,
-                                    role = Role.RadioButton,
-                                    onClick = { onSelect(option.color) },
-                                )
-                                .padding(vertical = 4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .then(
-                                        if (isSelected) {
-                                            Modifier.border(
-                                                width = 2.dp,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                shape = CircleShape,
-                                            )
-                                        } else {
-                                            Modifier
-                                        },
-                                    ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                SeedSwatch(color = option.color, size = 36.dp)
-                            }
-                            Text(
-                                text = stringResource(option.nameRes),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(top = 2.dp),
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(SeedColorOptions) { option ->
+                    val isSelected = !defaultSelected && selected == option.color
+                    Column(
+                        modifier = Modifier
+                            .width(64.dp)
+                            .selectable(
+                                selected = isSelected,
+                                role = Role.RadioButton,
+                                onClick = { onSelect(option.color) },
                             )
+                            .padding(vertical = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .then(
+                                    if (isSelected) {
+                                        Modifier.border(
+                                            width = 2.dp,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            shape = CircleShape,
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            SeedSwatch(color = option.color, size = 36.dp)
                         }
-                    }
-                    repeat(4 - rowOptions.size) {
-                        Spacer(Modifier.weight(1f))
+                        Text(
+                            text = stringResource(option.nameRes),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
                     }
                 }
             }

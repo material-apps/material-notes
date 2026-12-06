@@ -518,6 +518,7 @@ fun EditorScreen(
         }
     }
 
+    val appPrimary = MaterialTheme.colorScheme.primary
     val notePage = notePageColor(tint)
     val palette = notePalette(tint, page = true)
     val bodyStyle = MaterialTheme.typography.bodyLarge.copy(
@@ -527,6 +528,7 @@ fun EditorScreen(
     )
     val inlineOverridesState = rememberUpdatedState(inlineOverrides)
 
+    NoteContentTheme(tint) {
     Box(Modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier
@@ -672,7 +674,6 @@ fun EditorScreen(
             }
         },
     ) { padding ->
-        NoteContentTheme(tint) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -757,8 +758,6 @@ fun EditorScreen(
                 }
 
                 Spacer(Modifier.height(24.dp))
-            }
-
             }
         }
     }
@@ -964,6 +963,7 @@ fun EditorScreen(
             selected = noteSeedColor(tint),
             defaultSelected = noteSeedColor(tint) == null,
             defaultLabel = stringResource(R.string.note_theme_default),
+            defaultSwatch = appPrimary,
             onSelect = { color ->
                 tint = noteSeedString(color)
                 markChanged()
@@ -976,6 +976,7 @@ fun EditorScreen(
             },
             onDismiss = { showColorSheet = false },
         )
+    }
     }
 }
 
