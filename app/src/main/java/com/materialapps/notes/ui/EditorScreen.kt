@@ -5,9 +5,15 @@
 
 package com.materialapps.notes.ui
 
+import android.content.Context
+import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,6 +36,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -54,8 +62,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -79,6 +90,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -86,8 +98,10 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -105,10 +119,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.materialapps.notes.R
+import com.materialapps.notes.data.AttachmentStore
 import com.materialapps.notes.model.Note
 import com.materialapps.notes.notesCardColor
 import com.materialapps.notes.notesPageColor
@@ -121,6 +139,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.text.DateFormat
 import java.util.Date
 import java.util.UUID
@@ -136,6 +155,8 @@ fun EditorScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     if (!viewModel.loaded) {
         Box(Modifier.fillMaxSize())
@@ -169,8 +190,13 @@ fun EditorScreen(
     var deleted by remember { mutableStateOf(false) }
     var showFolderPicker by remember { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
-    var showAddSheet by remember { mutableStateOf(false) }
+    var showImageSheet by remember { mutableStateOf(false) }
     var showColorSheet by remember { mutableStateOf(false) }
+    var fullImage by remember { mutableStateOf<String?>(null) }
+    var cameraFile by remember { mutableStateOf<File?>(null) }
+    val images = remember(id) {
+        mutableStateListOf<String>().apply { addAll(existing?.images.orEmpty()) }
+    }
     var showFormatting by rememberSaveable { mutableStateOf(false) }
     var isWriting by rememberSaveable(id) { mutableStateOf(existing == null) }
     var revision by remember { mutableIntStateOf(0) }
@@ -232,6 +258,7 @@ fun EditorScreen(
 
     val deletedMessage = stringResource(R.string.note_deleted)
     val featureUnavailable = stringResource(R.string.feature_unavailable)
+    val imageFailed = stringResource(R.string.image_failed)
     val undoLabel = stringResource(R.string.undo_action)
     val wordLabel = pluralStringResource(R.plurals.word_count, wordCount, wordCount)
     val characterLabel = pluralStringResource(
@@ -257,7 +284,7 @@ fun EditorScreen(
         if (deleted) return false
         val text = body.text.toString()
         val cleanTitle = title.trim()
-        if (!saved && cleanTitle.isEmpty() && text.isBlank()) return false
+        if (!saved && cleanTitle.isEmpty() && text.isBlank() && images.isEmpty()) return false
         val spans = serializeSpans(body)
         val current = viewModel.noteById(id)
         if (current != null &&
@@ -265,7 +292,8 @@ fun EditorScreen(
             current.body == text &&
             current.spans == spans &&
             current.folderId == folderId &&
-            current.tint == tint
+            current.tint == tint &&
+            current.images == images.toList()
         ) {
             saved = true
             dirty = false
@@ -281,6 +309,7 @@ fun EditorScreen(
                 spans = spans,
                 folderId = folderId,
                 tint = tint,
+                images = images.toList(),
             ),
         )
         saved = true
@@ -305,17 +334,86 @@ fun EditorScreen(
             spans = serializeSpans(body),
             folderId = folderId,
             tint = tint,
+            images = images.toList(),
         )
         val wasSaved = saved
         deleted = true
         viewModel.deleteNote(id)
+        // Move photos to a cache trash during the undo window. The trash is cleared
+        // on the next launch, or restored if the user taps Undo.
+        AttachmentStore.trashNote(context, id)
         keyboard?.hide()
         focusManager.clearFocus()
         onClose()
         if (wasSaved) {
             onShowAction(deletedMessage, undoLabel) {
+                AttachmentStore.restoreNote(context, id)
                 viewModel.saveNote(snapshot)
             }
+        }
+    }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val path = withContext(Dispatchers.IO) {
+                    AttachmentStore.saveFromUri(context, id, uri)
+                }
+                if (path != null) {
+                    images.add(path)
+                    markChanged()
+                    save()
+                } else {
+                    onShowMessage(imageFailed)
+                }
+            }
+        }
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture(),
+    ) { success ->
+        val source = cameraFile
+        cameraFile = null
+        if (success && source != null) {
+            scope.launch {
+                val path = withContext(Dispatchers.IO) {
+                    try {
+                        AttachmentStore.saveFromFile(context, id, source)
+                    } finally {
+                        source.delete()
+                    }
+                }
+                if (path != null) {
+                    images.add(path)
+                    markChanged()
+                    save()
+                } else {
+                    onShowMessage(imageFailed)
+                }
+            }
+        } else {
+            source?.delete()
+        }
+    }
+
+    fun launchCamera() {
+        try {
+            val dir = File(context.cacheDir, "camera").apply { mkdirs() }
+            val file = File(dir, "${UUID.randomUUID()}.jpg").apply { createNewFile() }
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                file,
+            )
+            cameraFile = file
+            cameraLauncher.launch(uri)
+        } catch (_: Exception) {
+            cameraFile?.delete()
+            cameraFile = null
+            onShowMessage(imageFailed)
         }
     }
 
@@ -445,10 +543,10 @@ fun EditorScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     EditorCircleButton(
-                        iconRes = R.drawable.ic_add,
-                        description = stringResource(R.string.add_to_note),
+                        iconRes = R.drawable.ic_photo_camera,
+                        description = stringResource(R.string.add_image),
                         enabled = isWriting,
-                        onClick = { showAddSheet = true },
+                        onClick = { showImageSheet = true },
                     )
                     EditorCircleButton(
                         iconRes = R.drawable.ic_palette,
@@ -559,6 +657,34 @@ fun EditorScreen(
                             .focusRequester(bodyFocus)
                             .onFocusChanged { if (it.isFocused) isWriting = true },
                     )
+                }
+
+                if (images.isNotEmpty()) {
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp)
+                            .height(96.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        itemsIndexed(images) { _, path ->
+                            NoteImageThumbnail(
+                                context = context,
+                                path = path,
+                                onRemove = {
+                                    images.remove(path)
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) {
+                                            AttachmentStore.delete(context, path)
+                                        }
+                                    }
+                                    markChanged()
+                                    save()
+                                },
+                                onOpen = { fullImage = path },
+                            )
+                        }
+                    }
                 }
             }
 
@@ -702,16 +828,16 @@ fun EditorScreen(
         )
     }
 
-    if (showAddSheet) {
+    if (showImageSheet) {
         ModalBottomSheet(
-            onDismissRequest = { showAddSheet = false },
+            onDismissRequest = { showImageSheet = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             shape = MaterialTheme.shapes.sheetTop,
             dragHandle = null,
             containerColor = notesSheetColor(),
         ) {
             Text(
-                text = stringResource(R.string.add_to_note),
+                text = stringResource(R.string.add_image),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(
@@ -728,23 +854,35 @@ fun EditorScreen(
                     .padding(bottom = 8.dp),
             ) {
                 AddActionRow(
-                    iconRes = R.drawable.ic_image,
-                    label = stringResource(R.string.image),
+                    iconRes = R.drawable.ic_photo_camera,
+                    label = stringResource(R.string.take_photo),
                     onClick = {
-                        showAddSheet = false
-                        onShowMessage(featureUnavailable)
+                        showImageSheet = false
+                        launchCamera()
                     },
                 )
                 AddActionRow(
-                    iconRes = R.drawable.ic_checklist,
-                    label = stringResource(R.string.checklist),
+                    iconRes = R.drawable.ic_photo_library,
+                    label = stringResource(R.string.choose_from_gallery),
                     onClick = {
-                        showAddSheet = false
-                        applyFormat { togglePrefix(body, PrefixKind.CHECK) }
+                        showImageSheet = false
+                        galleryLauncher.launch(
+                            PickVisualMediaRequest(
+                                ActivityResultContracts.PickVisualMedia.ImageOnly,
+                            ),
+                        )
                     },
                 )
             }
         }
+    }
+
+    fullImage?.let { path ->
+        FullImageDialog(
+            context = context,
+            path = path,
+            onDismiss = { fullImage = null },
+        )
     }
 
     if (showColorSheet) {
@@ -815,6 +953,111 @@ private fun AddActionRow(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
+    }
+}
+
+@Composable
+private fun NoteImageThumbnail(
+    context: Context,
+    path: String,
+    onRemove: () -> Unit,
+    onOpen: () -> Unit,
+) {
+    val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
+        value = withContext(Dispatchers.IO) {
+            AttachmentStore.load(context, path, 512)
+        }
+    }
+    val removeLabel = stringResource(R.string.remove_image)
+    Box(
+        modifier = Modifier
+            .size(96.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .clickable(onClick = onOpen),
+    ) {
+        bitmap?.let {
+            Image(
+                bitmap = it.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(4.dp)
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .clickable(onClick = onRemove)
+                .semantics { contentDescription = removeLabel },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_close),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FullImageDialog(
+    context: Context,
+    path: String,
+    onDismiss: () -> Unit,
+) {
+    val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
+        value = withContext(Dispatchers.IO) {
+            AttachmentStore.load(context, path, 2048)
+        }
+    }
+    val closeLabel = stringResource(R.string.cancel)
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.92f))
+                .clickable(onClick = onDismiss),
+            contentAlignment = Alignment.Center,
+        ) {
+            bitmap?.let {
+                Image(
+                    bitmap = it.asImageBitmap(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {},
+                        ),
+                )
+            }
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(8.dp)
+                    .semantics { contentDescription = closeLabel },
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_close),
+                    contentDescription = null,
+                    tint = Color.White,
+                )
+            }
+        }
     }
 }
 

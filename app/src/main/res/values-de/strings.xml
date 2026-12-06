@@ -193,4 +193,9 @@
     <string name="add_to_note">Zur Notiz hinzufügen</string>
     <string name="image">Bild</string>
     <string name="background_color">Hintergrundfarbe</string>
+    <string name="add_image">Bild hinzufügen</string>
+    <string name="take_photo">Foto aufnehmen</string>
+    <string name="choose_from_gallery">Aus Galerie auswählen</string>
+    <string name="remove_image">Bild entfernen</string>
+    <string name="image_failed">Bild konnte nicht hinzugefügt werden</string>
 </resources>

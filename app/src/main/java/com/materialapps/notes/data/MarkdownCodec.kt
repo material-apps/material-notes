@@ -39,6 +39,10 @@ object MarkdownCodec {
             append("updated: ").append(note.updatedAt).append('\n')
             append("folder: ").append(quote(note.folderId)).append('\n')
             append("tint: ").append(note.tint).append('\n')
+            val images = note.images.filter { AttachmentStore.isSafePath(it) }
+            if (images.isNotEmpty()) {
+                append("images: ").append(images.joinToString(",")).append('\n')
+            }
             append("---\n")
             append(body)
         }
@@ -77,6 +81,10 @@ object MarkdownCodec {
             spans = parsed.second,
             folderId = unquote(meta["folder"].orEmpty()),
             tint = meta["tint"].orEmpty(),
+            images = meta["images"].orEmpty()
+                .split(',')
+                .map { it.trim() }
+                .filter { AttachmentStore.isSafePath(it) },
         )
     }
 

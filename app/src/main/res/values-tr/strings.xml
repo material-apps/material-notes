@@ -193,4 +193,9 @@
     <string name="add_to_note">Nota ekle</string>
     <string name="image">Görsel</string>
     <string name="background_color">Arka plan rengi</string>
+    <string name="add_image">Görsel ekle</string>
+    <string name="take_photo">Fotoğraf çek</string>
+    <string name="choose_from_gallery">Galeriden seç</string>
+    <string name="remove_image">Görseli kaldır</string>
+    <string name="image_failed">Görsel eklenemedi</string>
 </resources>

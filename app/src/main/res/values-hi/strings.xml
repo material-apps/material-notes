@@ -193,4 +193,9 @@
     <string name="add_to_note">नोट में जोड़ें</string>
     <string name="image">छवि</string>
     <string name="background_color">पृष्ठभूमि रंग</string>
+    <string name="add_image">छवि जोड़ें</string>
+    <string name="take_photo">फ़ोटो लें</string>
+    <string name="choose_from_gallery">गैलरी से चुनें</string>
+    <string name="remove_image">छवि हटाएँ</string>
+    <string name="image_failed">छवि जोड़ी नहीं जा सकी</string>
 </resources>

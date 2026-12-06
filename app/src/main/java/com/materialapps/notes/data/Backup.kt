@@ -13,9 +13,13 @@ import java.util.zip.ZipOutputStream
 object Backup {
 
     private const val FORMAT = "material-notes"
-    private const val VERSION = 2
+    private const val VERSION = 3
 
-    fun encode(notes: List<Note>, folders: List<Folder>): ByteArray {
+    fun encode(
+        notes: List<Note>,
+        folders: List<Folder>,
+        readAttachment: (String) -> ByteArray? = { null },
+    ): ByteArray {
         val bytes = ByteArrayOutputStream()
         ZipOutputStream(bytes).use { zip ->
             zip.putNextEntry(ZipEntry("manifest.json"))
@@ -39,6 +43,17 @@ object Backup {
                 zip.write(MarkdownCodec.encode(note).toByteArray())
                 zip.closeEntry()
             }
+
+            val paths = notes
+                .flatMap { it.images }
+                .distinct()
+                .filter { AttachmentStore.isSafePath(it) }
+            paths.forEach { path ->
+                val data = runCatching { readAttachment(path) }.getOrNull() ?: return@forEach
+                zip.putNextEntry(ZipEntry(path))
+                zip.write(data)
+                zip.closeEntry()
+            }
         }
         return bytes.toByteArray()
     }
@@ -56,6 +71,7 @@ object Backup {
     private fun decodeZip(bytes: ByteArray): BackupData? {
         var folders: List<Folder> = emptyList()
         val notes = mutableListOf<Note>()
+        val attachments = mutableMapOf<String, ByteArray>()
         try {
             ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
                 var entry = zip.nextEntry
@@ -68,6 +84,12 @@ object Backup {
                                 folders = FolderStore.decode(
                                     JSONArray(String(data, Charsets.UTF_8)),
                                 )
+
+                            name.startsWith("attachments/") -> {
+                                if (AttachmentStore.isSafePath(name)) {
+                                    attachments[name] = data
+                                }
+                            }
 
                             name.endsWith(".md") -> {
                                 val id = name.substringAfterLast('/').removeSuffix(".md")
@@ -89,6 +111,7 @@ object Backup {
         return BackupData(
             notes = notes.distinctBy { it.id },
             folders = folders,
+            attachments = attachments,
         )
     }
 
@@ -108,6 +131,7 @@ object Backup {
                 folders = root.optJSONArray("folders")
                     ?.let(FolderStore::decode)
                     .orEmpty(),
+                attachments = emptyMap(),
             )
         }
     } catch (_: Exception) {
@@ -117,5 +141,6 @@ object Backup {
     data class BackupData(
         val notes: List<Note>,
         val folders: List<Folder>,
+        val attachments: Map<String, ByteArray> = emptyMap(),
     )
 }

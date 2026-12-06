@@ -193,4 +193,9 @@
     <string name="add_to_note">Aan notitie toevoegen</string>
     <string name="image">Afbeelding</string>
     <string name="background_color">Achtergrondkleur</string>
+    <string name="add_image">Afbeelding toevoegen</string>
+    <string name="take_photo">Foto maken</string>
+    <string name="choose_from_gallery">Kiezen uit galerij</string>
+    <string name="remove_image">Afbeelding verwijderen</string>
+    <string name="image_failed">Afbeelding toevoegen mislukt</string>
 </resources>

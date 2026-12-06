@@ -189,4 +189,9 @@
     <string name="add_to_note">Tambahkan ke catatan</string>
     <string name="image">Gambar</string>
     <string name="background_color">Warna latar</string>
+    <string name="add_image">Tambah gambar</string>
+    <string name="take_photo">Ambil foto</string>
+    <string name="choose_from_gallery">Pilih dari galeri</string>
+    <string name="remove_image">Hapus gambar</string>
+    <string name="image_failed">Gambar tidak dapat ditambahkan</string>
 </resources>

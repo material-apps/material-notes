@@ -213,4 +213,9 @@
     <string name="add_to_note">إضافة إلى الملاحظة</string>
     <string name="image">صورة</string>
     <string name="background_color">لون الخلفية</string>
+    <string name="add_image">إضافة صورة</string>
+    <string name="take_photo">التقاط صورة</string>
+    <string name="choose_from_gallery">اختيار من المعرض</string>
+    <string name="remove_image">إزالة الصورة</string>
+    <string name="image_failed">تعذرت إضافة الصورة</string>
 </resources>

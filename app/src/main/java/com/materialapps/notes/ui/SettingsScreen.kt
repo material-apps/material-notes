@@ -104,9 +104,11 @@ fun SettingsScreen(
     ) { uri ->
         if (uri != null) {
             scope.launch {
-                val data = viewModel.exportData()
+                // Build the ZIP and read image attachments off the main thread; a photo
+                // library can make exportData() several megabytes of file I/O.
                 val ok = withContext(Dispatchers.IO) {
                     runCatching {
+                        val data = viewModel.exportData()
                         context.contentResolver.openOutputStream(uri)?.use { stream ->
                             stream.write(data)
                         } ?: error("No output stream")

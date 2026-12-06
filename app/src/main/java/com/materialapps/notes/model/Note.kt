@@ -9,6 +9,7 @@ data class Note(
     val spans: List<NoteSpan> = emptyList(),
     val folderId: String = "",
     val tint: String = "",
+    val images: List<String> = emptyList(),
 )
 
 data class NoteSpan(

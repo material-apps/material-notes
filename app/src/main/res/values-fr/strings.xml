@@ -193,4 +193,9 @@
     <string name="add_to_note">Ajouter à la note</string>
     <string name="image">Image</string>
     <string name="background_color">Couleur de fond</string>
+    <string name="add_image">Ajouter une image</string>
+    <string name="take_photo">Prendre une photo</string>
+    <string name="choose_from_gallery">Choisir dans la galerie</string>
+    <string name="remove_image">Supprimer l’image</string>
+    <string name="image_failed">Impossible d’ajouter l’image</string>
 </resources>

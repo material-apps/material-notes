@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.materialapps.notes.data.AppLocale
+import com.materialapps.notes.data.AttachmentStore
 import com.materialapps.notes.data.Backup
 import com.materialapps.notes.data.FolderStore
 import com.materialapps.notes.data.NoteStore
@@ -89,7 +90,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             mutex.withLock {
                 val loadedData = withContext(Dispatchers.IO) {
                     runCatching {
-                        NoteStore.load(getApplication()) to FolderStore.load(getApplication())
+                        val storedNotes = NoteStore.load(getApplication())
+                        // Deleted notes stay in a cache trash until the next launch so the
+                        // delete undo can still restore their photos.
+                        AttachmentStore.clearTrash(getApplication())
+                        storedNotes to FolderStore.load(getApplication())
                     }
                 }
                 loadedData.onSuccess { (loadedNotes, loadedFolders) ->
@@ -296,7 +301,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         dynamicColor = false
     }
 
-    fun exportData(): ByteArray = Backup.encode(notes, folders)
+    fun exportData(): ByteArray = Backup.encode(notes, folders) { path ->
+        AttachmentStore.file(getApplication(), path)
+            ?.takeIf { it.isFile }
+            ?.readBytes()
+    }
 
     fun replaceAll(data: Backup.BackupData) {
         viewModelScope.launch {
@@ -305,6 +314,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                     runCatching {
                         NoteStore.save(getApplication(), data.notes)
                         FolderStore.save(getApplication(), data.folders)
+                        check(AttachmentStore.replaceAll(getApplication(), data.attachments))
+                        AttachmentStore.clearTrash(getApplication())
                     }.isSuccess
                 }
                 notes = data.notes
