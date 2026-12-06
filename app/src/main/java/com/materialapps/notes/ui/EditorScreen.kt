@@ -36,8 +36,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -688,7 +686,7 @@ fun EditorScreen(
                     .padding(start = 20.dp, end = 20.dp, top = 24.dp),
             ) {
                 if (images.isNotEmpty()) {
-                    NoteImageHeader(
+                    NotePhotoCollage(
                         context = context,
                         images = images,
                         isWriting = isWriting,
@@ -1011,83 +1009,176 @@ private fun AddActionRow(
 }
 
 @Composable
-private fun NoteImageHeader(
+private fun NotePhotoCollage(
     context: Context,
     images: List<String>,
     isWriting: Boolean,
     onOpen: (String) -> Unit,
     onRemove: (String) -> Unit,
 ) {
-    val pagerState = rememberPagerState(pageCount = { images.size })
-    val removeLabel = stringResource(R.string.remove_image)
-    LaunchedEffect(images.size) {
-        val lastIndex = images.lastIndex.coerceAtLeast(0)
-        if (pagerState.currentPage > lastIndex) {
-            pagerState.scrollToPage(lastIndex)
-        }
-    }
-    Box(modifier = Modifier.fillMaxWidth()) {
-        HorizontalPager(
-            state = pagerState,
+    if (images.isEmpty()) return
+    val gap = 4.dp
+    when (images.size) {
+        1 -> CollageTile(
+            context = context,
+            path = images[0],
+            isWriting = isWriting,
+            onOpen = onOpen,
+            onRemove = onRemove,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(200.dp),
-            pageSpacing = 8.dp,
-        ) { page ->
-            if (page !in images.indices) return@HorizontalPager
-            val path = images[page]
-            val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
-                value = withContext(Dispatchers.IO) {
-                    AttachmentStore.load(context, path, 1024)
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                        shape = RoundedCornerShape(24.dp),
-                    )
-                    .clickable { onOpen(path) },
-            ) {
-                bitmap?.let {
-                    Image(
-                        bitmap = it.asImageBitmap(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-            }
-        }
-        if (images.size > 1) {
-            val current = pagerState.currentPage.coerceIn(0, images.lastIndex)
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = 12.dp, top = 12.dp),
-                shape = CircleShape,
-                color = Color.Black.copy(alpha = 0.55f),
-                contentColor = Color.White,
-            ) {
-                Text(
-                    text = "${current + 1}/${images.size}",
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                .height(220.dp),
+        )
+        2 -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            images.forEach { path ->
+                CollageTile(
+                    context = context,
+                    path = path,
+                    isWriting = isWriting,
+                    onOpen = onOpen,
+                    onRemove = onRemove,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(170.dp),
                 )
             }
         }
+        3 -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            CollageTile(
+                context = context,
+                path = images[0],
+                isWriting = isWriting,
+                onOpen = onOpen,
+                onRemove = onRemove,
+                modifier = Modifier
+                    .weight(2f)
+                    .height(210.dp),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                CollageTile(
+                    context = context,
+                    path = images[1],
+                    isWriting = isWriting,
+                    onOpen = onOpen,
+                    onRemove = onRemove,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(103.dp),
+                )
+                CollageTile(
+                    context = context,
+                    path = images[2],
+                    isWriting = isWriting,
+                    onOpen = onOpen,
+                    onRemove = onRemove,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(103.dp),
+                )
+            }
+        }
+        4 -> Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                images.take(2).forEach { path ->
+                    CollageTile(
+                        context = context,
+                        path = path,
+                        isWriting = isWriting,
+                        onOpen = onOpen,
+                        onRemove = onRemove,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(120.dp),
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                images.drop(2).forEach { path ->
+                    CollageTile(
+                        context = context,
+                        path = path,
+                        isWriting = isWriting,
+                        onOpen = onOpen,
+                        onRemove = onRemove,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(120.dp),
+                    )
+                }
+            }
+        }
+        else -> Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            images.chunked(3).forEach { row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                    row.forEach { path ->
+                        CollageTile(
+                            context = context,
+                            path = path,
+                            isWriting = isWriting,
+                            onOpen = onOpen,
+                            onRemove = onRemove,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(110.dp),
+                        )
+                    }
+                    repeat(3 - row.size) {
+                        Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CollageTile(
+    context: Context,
+    path: String,
+    isWriting: Boolean,
+    onOpen: (String) -> Unit,
+    onRemove: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val removeLabel = stringResource(R.string.remove_image)
+    val shape = RoundedCornerShape(12.dp)
+    val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
+        value = withContext(Dispatchers.IO) {
+            AttachmentStore.load(context, path, 768)
+        }
+    }
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                shape = shape,
+            )
+            .clickable { onOpen(path) },
+    ) {
+        bitmap?.let {
+            Image(
+                bitmap = it.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         if (isWriting) {
-            val current = pagerState.currentPage.coerceIn(0, images.lastIndex)
             Surface(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(12.dp)
-                    .size(32.dp)
-                    .clickable { onRemove(images[current]) },
+                    .padding(4.dp)
+                    .size(24.dp)
+                    .clickable { onRemove(path) },
                 shape = CircleShape,
                 color = Color.Black.copy(alpha = 0.55f),
                 contentColor = Color.White,
@@ -1099,39 +1190,8 @@ private fun NoteImageHeader(
                     Icon(
                         painter = painterResource(R.drawable.ic_close),
                         contentDescription = removeLabel,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(14.dp),
                     )
-                }
-            }
-        }
-        if (images.size > 1) {
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 12.dp),
-                shape = CircleShape,
-                color = Color.Black.copy(alpha = 0.35f),
-                contentColor = Color.White,
-            ) {
-                val current = pagerState.currentPage.coerceIn(0, images.lastIndex)
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    repeat(images.size) { index ->
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (index == current) {
-                                        Color.White
-                                    } else {
-                                        Color.White.copy(alpha = 0.45f)
-                                    },
-                                ),
-                        )
-                    }
                 }
             }
         }
