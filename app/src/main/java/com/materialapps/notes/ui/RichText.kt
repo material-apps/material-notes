@@ -12,11 +12,13 @@ import androidx.compose.foundation.text.input.placeCursorAtEnd
 import androidx.compose.runtime.State
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.sp
 import com.materialapps.notes.NotesBoldFontFamily
 import com.materialapps.notes.model.NoteSpan
@@ -541,6 +543,16 @@ fun checkboxOutputTransformation(
         val prefix = splitLinePrefix(line).first
         if (prefix.isNotEmpty()) {
             val prefixEnd = lineStart + prefix.length
+            addStyle(
+                ParagraphStyle(
+                    textIndent = TextIndent(
+                        firstLine = 0.sp,
+                        restLine = blockIndent(prefix),
+                    ),
+                ),
+                lineStart,
+                lineEnd,
+            )
             // The marker characters stay in the buffer for Markdown round-trips, but
             // render at zero size. The last prefix character carries the block indent,
             // so removing the prefix removes the indent with it.
@@ -610,8 +622,9 @@ private fun blockIndent(prefix: String) = when {
         prefix == CHECK_OPEN_LEGACY ||
         prefix == CHECK_DONE_LEGACY -> 34.sp
 
-    numberOf(prefix) != null -> 28.sp
-    else -> 24.sp
+    else -> numberOf(prefix)
+        ?.let { (24 + 8 * (it.toString().length - 1)).sp }
+        ?: 24.sp
 }
 
 /** Keeps the caret out of the hidden marker characters. */
@@ -783,7 +796,7 @@ private fun selectedLineBounds(text: CharSequence, selection: TextRange): List<P
     return bounds.distinct()
 }
 
-private fun splitLinePrefix(line: String): Pair<String, String> {
+internal fun splitLinePrefix(line: String): Pair<String, String> {
     for (prefix in listOf(
         BULLET,
         CHECK_OPEN,
@@ -798,7 +811,7 @@ private fun splitLinePrefix(line: String): Pair<String, String> {
     return "" to line
 }
 
-private fun numberOf(prefix: String): Int? =
+internal fun numberOf(prefix: String): Int? =
     NUMBER_PREFIX.find(prefix)?.groupValues?.getOrNull(1)?.toIntOrNull()
 
 private fun nextNumber(text: CharSequence, lineStart: Int): Int {
