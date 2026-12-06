@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.materialapps.notes.NotesBoldFontFamily
 import com.materialapps.notes.model.NoteSpan
@@ -530,46 +531,96 @@ fun placeCursorAt(state: TextFieldState, offset: Int) {
     }
 }
 
+private data class OutputLine(
+    val start: Int,
+    val end: Int,
+    val hasNewline: Boolean,
+    val prefix: String,
+    val indent: TextUnit?,
+)
+
 fun checkboxOutputTransformation(
     highlight: TextRange? = null,
     highlightColor: Color = Color.Unspecified,
 ): OutputTransformation = OutputTransformation {
     val buffer = asCharSequence()
+    val lines = ArrayList<OutputLine>()
     var lineStart = 0
-    while (lineStart < length) {
+    while (lineStart <= length) {
         val newline = buffer.indexOf('\n', lineStart)
         val lineEnd = if (newline < 0) length else newline
         val line = buffer.subSequence(lineStart, lineEnd).toString()
         val prefix = splitLinePrefix(line).first
-        if (prefix.isNotEmpty()) {
-            val prefixEnd = lineStart + prefix.length
-            addStyle(
+        lines.add(
+            OutputLine(
+                start = lineStart,
+                end = lineEnd,
+                hasNewline = newline >= 0,
+                prefix = prefix,
+                indent = if (prefix.isEmpty()) null else blockIndent(prefix),
+            ),
+        )
+        if (newline < 0) break
+        lineStart = newline + 1
+    }
+
+    val styleCache = mutableMapOf<TextUnit, ParagraphStyle>()
+    val styles = lines.map { line ->
+        line.indent?.let { indent ->
+            styleCache.getOrPut(indent) {
                 ParagraphStyle(
-                    textIndent = TextIndent(
-                        firstLine = 0.sp,
-                        restLine = blockIndent(prefix),
-                    ),
-                ),
-                lineStart,
-                lineEnd,
-            )
+                    textIndent = TextIndent(firstLine = 0.sp, restLine = indent),
+                )
+            }
+        }
+    }
+
+    // Plain ParagraphStyle in this text field splits paragraphs at style boundaries
+    // and adds an extra empty line at a trailing newline. Replacing only boundary
+    // newlines with U+FEFF keeps the style break without the extra line; the 1:1
+    // replacement leaves every offset unchanged.
+    val replaced = BooleanArray(lines.size)
+    for (index in 0 until lines.lastIndex) {
+        if (styles[index] != styles[index + 1]) {
+            val newline = lines[index].end
+            replace(newline, newline + 1, "\uFEFF")
+            replaced[index] = true
+        }
+    }
+
+    lines.forEachIndexed { index, line ->
+        // Keep the separator inside the styled paragraph so the style range itself
+        // supplies the break instead of starting a default-style paragraph here.
+        val style = styles[index]
+        if (style != null) {
+            val styleEnd = if (line.hasNewline) line.end + 1 else line.end
+            addStyle(style, line.start, styleEnd)
+        }
+
+        if (line.prefix.isNotEmpty()) {
+            val prefixEnd = line.start + line.prefix.length
             // The marker characters stay in the buffer for Markdown round-trips, but
             // render at zero size. The last prefix character carries the block indent,
             // so removing the prefix removes the indent with it.
             addStyle(
                 SpanStyle(fontSize = 0.sp, color = Color.Transparent),
-                lineStart,
+                line.start,
                 prefixEnd,
             )
             addStyle(
-                SpanStyle(letterSpacing = blockIndent(prefix)),
+                SpanStyle(letterSpacing = blockIndent(line.prefix)),
                 prefixEnd - 1,
                 prefixEnd,
             )
         }
+    }
 
-        if (newline < 0) break
-        lineStart = newline + 1
+    // A replaced trailing newline would otherwise leave no paragraph for the caret.
+    if (lines.size > 1) {
+        val last = lines.last()
+        if (last.start == last.end && replaced[lines.lastIndex - 1]) {
+            append("\u200B")
+        }
     }
 
     if (highlight != null && !highlight.collapsed && highlightColor != Color.Unspecified) {
