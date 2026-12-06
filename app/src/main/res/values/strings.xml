@@ -11,6 +11,8 @@
     <string name="new_note">New note</string>
     <string name="open_menu">Open menu</string>
     <string name="search_notes">Search notes</string>
+    <string name="search_archive">Search archive</string>
+    <string name="search_label">Search label</string>
     <string name="clear_search">Clear search</string>
     <string name="close_search">Close search</string>
     <string name="view_show_single_column">Show one column</string>

@@ -12,6 +12,8 @@
     <string name="new_note">새 메모</string>
     <string name="open_menu">메뉴 열기</string>
     <string name="search_notes">메모 검색</string>
+    <string name="search_archive">보관함 검색</string>
+    <string name="search_label">라벨 검색</string>
     <string name="clear_search">검색 지우기</string>
     <string name="close_search">검색 닫기</string>
     <string name="view_show_single_column">한 열로 표시</string>

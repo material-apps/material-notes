@@ -12,6 +12,8 @@
     <string name="new_note">ملاحظة جديدة</string>
     <string name="open_menu">فتح القائمة</string>
     <string name="search_notes">البحث في الملاحظات</string>
+    <string name="search_archive">البحث في الأرشيف</string>
+    <string name="search_label">البحث في التسمية</string>
     <string name="clear_search">مسح البحث</string>
     <string name="close_search">إغلاق البحث</string>
     <string name="view_show_single_column">إظهار عمود واحد</string>

@@ -6,7 +6,10 @@
 
 package com.materialapps.notes.ui
 
+import android.content.Context
+import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
@@ -15,6 +18,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -50,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -65,10 +70,12 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -83,15 +90,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.materialapps.notes.R
+import com.materialapps.notes.data.AttachmentStore
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.full
 import com.materialapps.notes.model.Note
 import com.materialapps.notes.notesCardColor
 import com.materialapps.notes.notesPageColor
 import com.materialapps.notes.notePalette
+import com.materialapps.notes.noteSeedColor
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Content starts fading in once the capsule is this far through the morph. */
 private const val SEARCH_CONTENT_FADE_START = 0.6f
@@ -709,6 +720,7 @@ internal fun NoteCard(
     val context = LocalContext.current
     val labelNames = viewModel.labelNames(note.labelIds)
     val palette = notePalette(note.tint, page = false)
+    val tinted = noteSeedColor(note.tint) != null
     val resolvedDateLabel = dateLabel ?: if (viewModel.sortOrder == SettingsPrefs.SORT_CREATED) {
         stringResource(R.string.created_label, relativeTime(context, note.createdAt))
     } else {
@@ -719,10 +731,16 @@ internal fun NoteCard(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = palette.outline,
-                shape = MaterialTheme.shapes.extraLarge,
+            .then(
+                if (tinted) {
+                    Modifier
+                } else {
+                    Modifier.border(
+                        width = 1.dp,
+                        color = palette.outline,
+                        shape = MaterialTheme.shapes.extraLarge,
+                    )
+                },
             ),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
@@ -730,44 +748,96 @@ internal fun NoteCard(
             contentColor = palette.content,
         ),
     ) {
-        Column(Modifier.padding(20.dp)) {
-            if (labelNames.isNotEmpty()) {
-                Text(
-                    text = labelNames.joinToString(" · "),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = palette.muted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(bottom = 6.dp),
+        Column {
+            if (note.images.isNotEmpty()) {
+                NoteCardImages(
+                    context = context,
+                    images = note.images.take(3),
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.padding(20.dp)) {
+                if (labelNames.isNotEmpty()) {
+                    Text(
+                        text = labelNames.joinToString(" · "),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = note.title.ifBlank { stringResource(R.string.untitled) },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.content,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = resolvedDateLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.muted,
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = 12.dp),
+                    )
+                }
                 Text(
-                    text = note.title.ifBlank { stringResource(R.string.untitled) },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.content,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = resolvedDateLabel,
-                    style = MaterialTheme.typography.labelSmall,
+                    text = previewFor(note.body).ifBlank {
+                        stringResource(R.string.no_additional_text)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
                     color = palette.muted,
-                    maxLines = 1,
-                    modifier = Modifier.padding(start = 12.dp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            Text(
-                text = previewFor(note.body).ifBlank {
-                    stringResource(R.string.no_additional_text)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.muted,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+        }
+    }
+}
+
+@Composable
+private fun NoteCardImages(
+    context: Context,
+    images: List<String>,
+) {
+    val aspects by produceState<Map<String, Float>>(emptyMap(), images) {
+        value = withContext(Dispatchers.IO) {
+            images.associateWith { AttachmentStore.aspect(context, it) ?: 1f }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = 2.dp
+        val totalAspect = images.sumOf { (aspects[it] ?: 1f).toDouble() }.toFloat()
+        val usable = maxWidth - gap * (images.size - 1)
+        val height = usable / totalAspect
+        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            images.forEach { path ->
+                val ratio = (aspects[path] ?: 1f) / totalAspect
+                val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
+                    value = withContext(Dispatchers.IO) {
+                        AttachmentStore.load(context, path, 512)
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .width(usable * ratio)
+                        .height(height)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                ) {
+                    val image = bitmap
+                    if (image != null) {
+                        Image(
+                            bitmap = image.asImageBitmap(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
         }
     }
 }

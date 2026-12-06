@@ -12,6 +12,8 @@
     <string name="new_note">Nieuwe notitie</string>
     <string name="open_menu">Menu openen</string>
     <string name="search_notes">Notities zoeken</string>
+    <string name="search_archive">Archief doorzoeken</string>
+    <string name="search_label">Label doorzoeken</string>
     <string name="clear_search">Zoekopdracht wissen</string>
     <string name="close_search">Zoeken sluiten</string>
     <string name="view_show_single_column">Eén kolom tonen</string>

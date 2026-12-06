@@ -12,6 +12,8 @@
     <string name="new_note">Nota nueva</string>
     <string name="open_menu">Abrir menú</string>
     <string name="search_notes">Buscar notas</string>
+    <string name="search_archive">Buscar en el archivo</string>
+    <string name="search_label">Buscar en la etiqueta</string>
     <string name="clear_search">Borrar búsqueda</string>
     <string name="close_search">Cerrar búsqueda</string>
     <string name="view_show_single_column">Mostrar una columna</string>

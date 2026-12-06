@@ -13,6 +13,8 @@
     <string name="new_note">Catatan baru</string>
     <string name="open_menu">Buka menu</string>
     <string name="search_notes">Cari catatan</string>
+    <string name="search_archive">Cari di arsip</string>
+    <string name="search_label">Cari di label</string>
     <string name="clear_search">Hapus pencarian</string>
     <string name="close_search">Tutup pencarian</string>
     <string name="view_show_single_column">Tampilkan satu kolom</string>

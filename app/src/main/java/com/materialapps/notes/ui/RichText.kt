@@ -12,13 +12,11 @@ import androidx.compose.foundation.text.input.placeCursorAtEnd
 import androidx.compose.runtime.State
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.sp
 import com.materialapps.notes.NotesBoldFontFamily
 import com.materialapps.notes.model.NoteSpan
@@ -535,16 +533,10 @@ fun checkboxOutputTransformation(
     highlightColor: Color = Color.Unspecified,
 ): OutputTransformation = OutputTransformation {
     val buffer = asCharSequence()
-    val blockGap = SpanStyle(letterSpacing = 2.sp)
-    val bulletIndent = ParagraphStyle(
-        textIndent = TextIndent(firstLine = 8.sp, restLine = 24.sp),
-    )
-    val checkIndent = ParagraphStyle(
-        textIndent = TextIndent(firstLine = 8.sp, restLine = 34.sp),
-    )
-    val numberIndent = ParagraphStyle(
-        textIndent = TextIndent(firstLine = 8.sp, restLine = 28.sp),
-    )
+    // Wider marker gap instead of paragraph indents: ParagraphStyle ranges inside the
+    // output transformation duplicated paragraph boundaries (extra blank lines and
+    // phantom checkboxes) on this Compose version.
+    val blockGap = SpanStyle(letterSpacing = 6.sp)
     var lineStart = 0
     while (lineStart < length) {
         val newline = buffer.indexOf('\n', lineStart)
@@ -573,18 +565,6 @@ fun checkboxOutputTransformation(
                     addStyle(blockGap, space, space + 1)
                 }
             }
-        }
-
-        val indent = when {
-            (first == '☐' || first == '☑') && hasSpace -> checkIndent
-            (first == '•' || first == '❝') && hasSpace -> bulletIndent
-            NUMBER_PREFIX.find(
-                buffer.subSequence(lineStart, lineEnd).toString(),
-            ) != null -> numberIndent
-            else -> null
-        }
-        if (indent != null && lineStart < lineEnd) {
-            addStyle(indent, lineStart, lineEnd)
         }
 
         if (newline < 0) break

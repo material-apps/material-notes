@@ -90,11 +90,14 @@ fun ArchiveScreen(
                         contentDescription = stringResource(R.string.back),
                     )
                 }
-                Text(
-                    text = stringResource(R.string.archive),
-                    style = MaterialTheme.typography.titleLarge,
+                HeaderSearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = stringResource(R.string.search_archive),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp),
                 )
-                Spacer(Modifier.weight(1f))
                 IconButton(onClick = viewModel::toggleViewMode) {
                     Icon(
                         painter = painterResource(
@@ -129,7 +132,6 @@ fun ArchiveScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            NotesSearchField(query = query, onQueryChange = { query = it })
             Box(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -12,6 +12,8 @@
     <string name="new_note">新しいメモ</string>
     <string name="open_menu">メニューを開く</string>
     <string name="search_notes">メモを検索</string>
+    <string name="search_archive">アーカイブを検索</string>
+    <string name="search_label">ラベルを検索</string>
     <string name="clear_search">検索をクリア</string>
     <string name="close_search">検索を閉じる</string>
     <string name="view_show_single_column">1列で表示</string>

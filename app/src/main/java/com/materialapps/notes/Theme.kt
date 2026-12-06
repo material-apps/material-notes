@@ -373,10 +373,10 @@ fun notePageColor(tint: String): Color {
 @Composable
 fun noteCardColor(tint: String): Color {
     val scheme = noteColorScheme(tint)
-    return if (isNotesDarkScheme()) {
-        scheme.surfaceContainerHigh
-    } else {
-        scheme.surfaceContainerLowest
+    return when {
+        noteSeedColor(tint) != null -> scheme.primaryContainer
+        isNotesDarkScheme() -> scheme.surfaceContainerHigh
+        else -> scheme.surfaceContainerLowest
     }
 }
 
@@ -411,10 +411,16 @@ data class NotePalette(
 @Composable
 fun notePalette(tint: String, page: Boolean): NotePalette {
     val scheme = noteColorScheme(tint)
+    val tinted = noteSeedColor(tint) != null
     return NotePalette(
         container = if (page) notePageColor(tint) else noteCardColor(tint),
-        content = scheme.onSurface,
-        muted = scheme.onSurfaceVariant,
+        // Tinted cards use the seed's pastel container; text roles must follow it.
+        content = if (tinted && !page) scheme.onPrimaryContainer else scheme.onSurface,
+        muted = if (tinted && !page) {
+            scheme.onPrimaryContainer.copy(alpha = 0.76f)
+        } else {
+            scheme.onSurfaceVariant
+        },
         outline = scheme.outlineVariant,
     )
 }

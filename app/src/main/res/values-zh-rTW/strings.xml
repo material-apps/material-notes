@@ -12,6 +12,8 @@
     <string name="new_note">新增筆記</string>
     <string name="open_menu">開啟選單</string>
     <string name="search_notes">搜尋筆記</string>
+    <string name="search_archive">搜尋封存</string>
+    <string name="search_label">搜尋標籤</string>
     <string name="clear_search">清除搜尋</string>
     <string name="close_search">關閉搜尋</string>
     <string name="view_show_single_column">顯示單欄</string>

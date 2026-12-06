@@ -12,6 +12,8 @@
     <string name="new_note">Yeni not</string>
     <string name="open_menu">Menüyü aç</string>
     <string name="search_notes">Notlarda ara</string>
+    <string name="search_archive">Arşivde ara</string>
+    <string name="search_label">Etikette ara</string>
     <string name="clear_search">Aramayı temizle</string>
     <string name="close_search">Aramayı kapat</string>
     <string name="view_show_single_column">Tek sütun göster</string>

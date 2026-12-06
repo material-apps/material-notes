@@ -96,14 +96,14 @@ fun LabelScreen(
                         contentDescription = stringResource(R.string.back),
                     )
                 }
-                Text(
-                    text = label.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                HeaderSearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = stringResource(R.string.search_label),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp),
                 )
-                Spacer(Modifier.width(8.dp))
                 IconButton(onClick = viewModel::toggleViewMode) {
                     Icon(
                         painter = painterResource(
@@ -138,7 +138,6 @@ fun LabelScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            NotesSearchField(query = query, onQueryChange = { query = it })
             Box(
                 modifier = Modifier
                     .fillMaxWidth()

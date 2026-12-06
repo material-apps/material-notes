@@ -12,6 +12,8 @@
     <string name="new_note">Neue Notiz</string>
     <string name="open_menu">Menü öffnen</string>
     <string name="search_notes">Notizen durchsuchen</string>
+    <string name="search_archive">Archiv durchsuchen</string>
+    <string name="search_label">Label durchsuchen</string>
     <string name="clear_search">Suche leeren</string>
     <string name="close_search">Suche schließen</string>
     <string name="view_show_single_column">Eine Spalte anzeigen</string>

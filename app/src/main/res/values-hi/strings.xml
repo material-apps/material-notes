@@ -12,6 +12,8 @@
     <string name="new_note">नया नोट</string>
     <string name="open_menu">मेन्यू खोलें</string>
     <string name="search_notes">नोट्स खोजें</string>
+    <string name="search_archive">संग्रह खोजें</string>
+    <string name="search_label">लेबल खोजें</string>
     <string name="clear_search">खोज साफ़ करें</string>
     <string name="close_search">खोज बंद करें</string>
     <string name="view_show_single_column">एक कॉलम दिखाएँ</string>
