@@ -213,6 +213,8 @@
         <item quantity="other">%d ملاحظة</item>
     </plurals>
     <string name="pin_note">تثبيت الملاحظة</string>
+    <string name="pinned_section">مثبتة</string>
+    <string name="others_section">أخرى</string>
     <string name="archive_note">أرشفة الملاحظة</string>
     <string name="feature_unavailable">غير متاح بعد</string>
     <string name="pin">تثبيت</string>

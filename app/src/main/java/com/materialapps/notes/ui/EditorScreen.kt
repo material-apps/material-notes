@@ -8,6 +8,7 @@ package com.materialapps.notes.ui
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Paint
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -60,6 +61,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -108,7 +110,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -221,6 +226,7 @@ fun EditorScreen(
         labelDatesText = dates.entries.joinToString(",") { "${it.key}=${it.value}" }
     }
     var tint by rememberSaveable(id) { mutableStateOf(existing?.tint.orEmpty()) }
+    var pinned by rememberSaveable(id) { mutableStateOf(existing?.pinned == true) }
     val body = rememberSaveable(id, saver = RichTextStateSaver) {
         createRichTextState(
             existing?.body.orEmpty(),
@@ -373,7 +379,8 @@ fun EditorScreen(
             current.tint == tint &&
             current.images == images.toList() &&
             current.archived == snapshot.archived &&
-            current.archivedAt == snapshot.archivedAt
+            current.archivedAt == snapshot.archivedAt &&
+            current.pinned == snapshot.pinned
         ) {
             saved = true
             dirty = false
@@ -672,6 +679,7 @@ fun EditorScreen(
                 canUndo = body.undoState.canUndo,
                 canRedo = body.undoState.canRedo,
                 contentColor = MaterialTheme.colorScheme.onSurface,
+                pinned = pinned,
                 onBack = { close() },
                 onUndo = {
                     body.undoState.undo()
@@ -688,7 +696,12 @@ fun EditorScreen(
                     isWriting = false
                     panelOpen = false
                 },
-                onPin = { onShowMessage(featureUnavailable) },
+                onPin = {
+                    pinned = !pinned
+                    markChanged()
+                    save()
+                },
+                pinned = pinned,
                 onLabel = { showLabelPicker = true },
                 onMore = {
                     keyboard?.hide()
@@ -978,9 +991,12 @@ fun EditorScreen(
             bounds = panelBounds,
             onBounds = { if (it != panelBounds) panelBounds = it },
             onPin = {
-                onShowMessage(featureUnavailable)
+                pinned = !pinned
+                markChanged()
+                save()
                 panelOpen = false
             },
+            pinned = pinned,
             onLabel = {
                 panelOpen = false
                 showLabelPicker = true
@@ -1655,6 +1671,7 @@ private fun EditorTopRow(
     canUndo: Boolean,
     canRedo: Boolean,
     contentColor: Color,
+    pinned: Boolean,
     onBack: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
@@ -1733,6 +1750,7 @@ private fun EditorTopRow(
                 EditorPillIconButton(
                     iconRes = R.drawable.ic_push_pin,
                     description = stringResource(R.string.pin_note),
+                    tint = if (pinned) MaterialTheme.colorScheme.primary else null,
                     onClick = onPin,
                 )
                 EditorPillIconButton(
@@ -1774,6 +1792,7 @@ private fun EditorPillIconButton(
     iconRes: Int,
     description: String,
     enabled: Boolean = true,
+    tint: Color? = null,
     onClick: () -> Unit,
 ) {
     IconButton(
@@ -1787,6 +1806,7 @@ private fun EditorPillIconButton(
             painter = painterResource(iconRes),
             contentDescription = description,
             modifier = Modifier.size(24.dp),
+            tint = tint ?: LocalContentColor.current,
         )
     }
 }
@@ -1802,6 +1822,7 @@ private fun NoteActionsPanel(
     bounds: Rect?,
     onBounds: (Rect) -> Unit,
     onPin: () -> Unit,
+    pinned: Boolean,
     onLabel: () -> Unit,
     onFind: () -> Unit,
     onCopy: () -> Unit,
@@ -1880,6 +1901,7 @@ private fun NoteActionsPanel(
                             label = stringResource(R.string.pin),
                             onClick = onPin,
                             enabled = interactive,
+                            tint = if (pinned) MaterialTheme.colorScheme.primary else null,
                             modifier = Modifier.weight(1f),
                         )
                         NoteActionTile(
@@ -1951,6 +1973,7 @@ private fun NoteActionTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    tint: Color? = null,
 ) {
     Surface(
         onClick = onClick,
@@ -1968,7 +1991,7 @@ private fun NoteActionTile(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = tint ?: MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
             Text(
@@ -2271,6 +2294,9 @@ private fun NoteBodyField(
     val output = remember(highlight, highlightColor) {
         checkboxOutputTransformation(highlight, highlightColor)
     }
+    LaunchedEffect(state.text, state.selection) {
+        clampPrefixSelection(state)
+    }
 
     BasicTextField(
         state = state,
@@ -2278,7 +2304,7 @@ private fun NoteBodyField(
             .drawWithContent {
                 drawContent()
                 textLayout?.let { layout ->
-                    drawCheckboxes(
+                    drawBlockMarkers(
                         layout = layout,
                         text = state.text,
                         scrollOffset = scrollState.value,
@@ -2351,7 +2377,9 @@ private fun NoteBodyField(
     )
 }
 
-private fun DrawScope.drawCheckboxes(
+private val MARKER_NUMBER = Regex("^(\\d+)\\.\\s+")
+
+private fun DrawScope.drawBlockMarkers(
     layout: TextLayoutResult,
     text: CharSequence,
     scrollOffset: Int,
@@ -2359,57 +2387,107 @@ private fun DrawScope.drawCheckboxes(
     mutedColor: Color,
     containerColor: Color,
 ) {
+    val rtl = layoutDirection == LayoutDirection.Rtl
+    val paint = Paint().apply {
+        isAntiAlias = true
+        color = textColor.toArgb()
+        textSize = 14.sp.toPx()
+        textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
+    }
     clipRect(0f, 0f, size.width, size.height) {
+        var number = 0
         for (line in 0 until layout.lineCount) {
             val start = layout.getLineStart(line)
             if (start >= text.length) continue
-            val checked = text[start] == '☑'
-            val hasSpace = start + 1 < text.length && text[start + 1] == ' '
-            if ((text[start] != '☐' && !checked) || !hasSpace) continue
+            val end = minOf(layout.getLineEnd(line), text.length)
+            val lineText = text.subSequence(start, end).toString()
+            val numbered = MARKER_NUMBER.containsMatchIn(lineText)
+            if (numbered) number++ else number = 0
 
             val lineTop = layout.getLineTop(line) - scrollOffset
             val lineHeight = layout.getLineBottom(line) - layout.getLineTop(line)
-            val boxSize = minOf(17.dp.toPx(), lineHeight - 3.dp.toPx())
-                .coerceAtLeast(13.dp.toPx())
-            val top = lineTop + (lineHeight - boxSize) / 2f
-            val rtl = layoutDirection == LayoutDirection.Rtl
+            val baseline = layout.getLineBaseline(line) - scrollOffset
             val anchor = if (rtl) {
                 layout.getLineRight(line)
             } else {
                 layout.getLineLeft(line)
             }
-            val left = if (rtl) anchor - boxSize - 1.dp.toPx() else anchor + 1.dp.toPx()
-            val corner = CornerRadius(3.dp.toPx())
-
-            if (checked) {
-                drawRoundRect(
-                    color = textColor,
-                    topLeft = Offset(left, top),
-                    size = Size(boxSize, boxSize),
-                    cornerRadius = corner,
-                )
-                val check = Path().apply {
-                    moveTo(left + boxSize * 0.22f, top + boxSize * 0.54f)
-                    lineTo(left + boxSize * 0.43f, top + boxSize * 0.73f)
-                    lineTo(left + boxSize * 0.80f, top + boxSize * 0.31f)
+            val first = text[start]
+            when {
+                (first == '☐' || first == '☑') &&
+                    start + 1 < text.length && text[start + 1] == ' ' -> {
+                    val checked = first == '☑'
+                    val boxSize = minOf(17.dp.toPx(), lineHeight - 3.dp.toPx())
+                        .coerceAtLeast(13.dp.toPx())
+                    val top = lineTop + (lineHeight - boxSize) / 2f
+                    val left = if (rtl) {
+                        anchor - boxSize - 1.dp.toPx()
+                    } else {
+                        anchor + 1.dp.toPx()
+                    }
+                    val corner = CornerRadius(3.dp.toPx())
+                    if (checked) {
+                        drawRoundRect(
+                            color = textColor,
+                            topLeft = Offset(left, top),
+                            size = Size(boxSize, boxSize),
+                            cornerRadius = corner,
+                        )
+                        val check = Path().apply {
+                            moveTo(left + boxSize * 0.22f, top + boxSize * 0.54f)
+                            lineTo(left + boxSize * 0.43f, top + boxSize * 0.73f)
+                            lineTo(left + boxSize * 0.80f, top + boxSize * 0.31f)
+                        }
+                        drawPath(
+                            path = check,
+                            color = containerColor,
+                            style = Stroke(
+                                width = 1.9.dp.toPx(),
+                                cap = StrokeCap.Round,
+                                join = StrokeJoin.Round,
+                            ),
+                        )
+                    } else {
+                        drawRoundRect(
+                            color = mutedColor,
+                            topLeft = Offset(left, top),
+                            size = Size(boxSize, boxSize),
+                            cornerRadius = corner,
+                            style = Stroke(1.35.dp.toPx()),
+                        )
+                    }
                 }
-                drawPath(
-                    path = check,
-                    color = containerColor,
-                    style = Stroke(
-                        width = 1.9.dp.toPx(),
-                        cap = StrokeCap.Round,
-                        join = StrokeJoin.Round,
-                    ),
-                )
-            } else {
-                drawRoundRect(
-                    color = mutedColor,
-                    topLeft = Offset(left, top),
-                    size = Size(boxSize, boxSize),
-                    cornerRadius = corner,
-                    style = Stroke(1.35.dp.toPx()),
-                )
+
+                first == '•' -> {
+                    val centerX = if (rtl) {
+                        anchor - 7.dp.toPx()
+                    } else {
+                        anchor + 7.dp.toPx()
+                    }
+                    drawCircle(
+                        color = textColor,
+                        radius = 2.2.dp.toPx(),
+                        center = Offset(centerX, lineTop + lineHeight / 2f),
+                    )
+                }
+
+                first == '❝' -> drawIntoCanvas { canvas ->
+                    canvas.nativeCanvas.drawText(
+                        "❝",
+                        if (rtl) anchor - 1.dp.toPx() else anchor + 1.dp.toPx(),
+                        baseline,
+                        paint,
+                    )
+                }
+
+                numbered -> drawIntoCanvas { canvas ->
+                    canvas.nativeCanvas.drawText(
+                        "$number.",
+                        if (rtl) anchor - 1.dp.toPx() else anchor + 1.dp.toPx(),
+                        baseline,
+                        paint,
+                    )
+                }
             }
         }
     }

@@ -36,7 +36,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -677,6 +679,9 @@ private fun NotesList(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues,
 ) {
+    val pinned = notes.filter { it.pinned }
+    val others = notes.filterNot { it.pinned }
+    val sections = pinned.isNotEmpty()
     if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Fixed(2),
@@ -685,7 +690,24 @@ private fun NotesList(
             verticalItemSpacing = 12.dp,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            staggeredItems(notes, key = { it.id }) { note ->
+            if (sections) {
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    NotesSectionHeader(stringResource(R.string.pinned_section))
+                }
+                staggeredItems(pinned, key = { it.id }) { note ->
+                    NoteCard(
+                        note = note,
+                        viewModel = viewModel,
+                        onClick = { onOpenNote(note) },
+                    )
+                }
+            }
+            if (sections && others.isNotEmpty()) {
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    NotesSectionHeader(stringResource(R.string.others_section))
+                }
+            }
+            staggeredItems(others, key = { it.id }) { note ->
                 NoteCard(
                     note = note,
                     viewModel = viewModel,
@@ -699,7 +721,20 @@ private fun NotesList(
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(notes, key = { it.id }) { note ->
+            if (sections) {
+                item { NotesSectionHeader(stringResource(R.string.pinned_section)) }
+                items(pinned, key = { it.id }) { note ->
+                    NoteCard(
+                        note = note,
+                        viewModel = viewModel,
+                        onClick = { onOpenNote(note) },
+                    )
+                }
+            }
+            if (sections && others.isNotEmpty()) {
+                item { NotesSectionHeader(stringResource(R.string.others_section)) }
+            }
+            items(others, key = { it.id }) { note ->
                 NoteCard(
                     note = note,
                     viewModel = viewModel,
@@ -708,6 +743,16 @@ private fun NotesList(
             }
         }
     }
+}
+
+@Composable
+private fun NotesSectionHeader(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp),
+    )
 }
 
 @Composable
@@ -721,11 +766,7 @@ internal fun NoteCard(
     val labelNames = viewModel.labelNames(note.labelIds)
     val palette = notePalette(note.tint, page = false)
     val tinted = noteSeedColor(note.tint) != null
-    val resolvedDateLabel = dateLabel ?: if (viewModel.sortOrder == SettingsPrefs.SORT_CREATED) {
-        stringResource(R.string.created_label, relativeTime(context, note.createdAt))
-    } else {
-        stringResource(R.string.edited_label, relativeTime(context, note.updatedAt))
-    }
+    val cardShape = RoundedCornerShape(18.dp)
 
     Card(
         onClick = onClick,
@@ -738,11 +779,11 @@ internal fun NoteCard(
                     Modifier.border(
                         width = 1.dp,
                         color = palette.outline,
-                        shape = MaterialTheme.shapes.extraLarge,
+                        shape = cardShape,
                     )
                 },
             ),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = cardShape,
         colors = CardDefaults.cardColors(
             containerColor = palette.container,
             contentColor = palette.content,
@@ -766,23 +807,13 @@ internal fun NoteCard(
                         modifier = Modifier.padding(bottom = 6.dp),
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = note.title.ifBlank { stringResource(R.string.untitled) },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.content,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = resolvedDateLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.muted,
-                        maxLines = 1,
-                        modifier = Modifier.padding(start = 12.dp),
-                    )
-                }
+                Text(
+                    text = note.title.ifBlank { stringResource(R.string.untitled) },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.content,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     text = previewFor(note.body).ifBlank {
                         stringResource(R.string.no_additional_text)

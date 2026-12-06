@@ -193,6 +193,8 @@
         <item quantity="other">%d Notizen</item>
     </plurals>
     <string name="pin_note">Notiz anheften</string>
+    <string name="pinned_section">Angeheftet</string>
+    <string name="others_section">Andere</string>
     <string name="archive_note">Notiz archivieren</string>
     <string name="feature_unavailable">Noch nicht verfügbar</string>
     <string name="pin">Anheften</string>

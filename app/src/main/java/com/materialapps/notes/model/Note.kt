@@ -13,6 +13,7 @@ data class Note(
     val images: List<String> = emptyList(),
     val archived: Boolean = false,
     val archivedAt: Long = 0L,
+    val pinned: Boolean = false,
 )
 
 data class NoteSpan(

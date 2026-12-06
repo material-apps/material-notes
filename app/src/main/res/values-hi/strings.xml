@@ -193,6 +193,8 @@
         <item quantity="other">%d नोट्स</item>
     </plurals>
     <string name="pin_note">नोट पिन करें</string>
+    <string name="pinned_section">पिन किए गए</string>
+    <string name="others_section">अन्य</string>
     <string name="archive_note">नोट संग्रहीत करें</string>
     <string name="feature_unavailable">अभी उपलब्ध नहीं है</string>
     <string name="pin">पिन करें</string>

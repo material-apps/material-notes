@@ -193,6 +193,8 @@
         <item quantity="other">%d notities</item>
     </plurals>
     <string name="pin_note">Notitie vastzetten</string>
+    <string name="pinned_section">Vastgezet</string>
+    <string name="others_section">Overige</string>
     <string name="archive_note">Notitie archiveren</string>
     <string name="feature_unavailable">Nog niet beschikbaar</string>
     <string name="pin">Vastzetten</string>

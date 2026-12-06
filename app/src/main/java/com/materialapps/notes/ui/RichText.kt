@@ -533,38 +533,27 @@ fun checkboxOutputTransformation(
     highlightColor: Color = Color.Unspecified,
 ): OutputTransformation = OutputTransformation {
     val buffer = asCharSequence()
-    // Wider marker gap instead of paragraph indents: ParagraphStyle ranges inside the
-    // output transformation duplicated paragraph boundaries (extra blank lines and
-    // phantom checkboxes) on this Compose version.
-    val blockGap = SpanStyle(letterSpacing = 6.sp)
     var lineStart = 0
     while (lineStart < length) {
         val newline = buffer.indexOf('\n', lineStart)
         val lineEnd = if (newline < 0) length else newline
-        val first = buffer[lineStart]
-        val hasSpace = lineStart + 1 < lineEnd && buffer[lineStart + 1] == ' '
-
-        when {
-            (first == '☐' || first == '☑') && hasSpace -> {
-                addStyle(
-                    SpanStyle(color = Color.Transparent),
-                    lineStart,
-                    lineStart + 1,
-                )
-            }
-
-            (first == '•' || first == '❝') && hasSpace -> {
-                addStyle(blockGap, lineStart + 1, lineStart + 2)
-            }
-
-            else -> {
-                val line = buffer.subSequence(lineStart, lineEnd).toString()
-                val number = NUMBER_PREFIX.find(line)
-                if (number != null) {
-                    val space = lineStart + number.value.lastIndexOf(' ')
-                    addStyle(blockGap, space, space + 1)
-                }
-            }
+        val line = buffer.subSequence(lineStart, lineEnd).toString()
+        val prefix = splitLinePrefix(line).first
+        if (prefix.isNotEmpty()) {
+            val prefixEnd = lineStart + prefix.length
+            // The marker characters stay in the buffer for Markdown round-trips, but
+            // render at zero size. The last prefix character carries the block indent,
+            // so removing the prefix removes the indent with it.
+            addStyle(
+                SpanStyle(fontSize = 0.sp, color = Color.Transparent),
+                lineStart,
+                prefixEnd,
+            )
+            addStyle(
+                SpanStyle(letterSpacing = blockIndent(prefix)),
+                prefixEnd - 1,
+                prefixEnd,
+            )
         }
 
         if (newline < 0) break
@@ -615,7 +604,68 @@ private fun TextFieldBuffer.applyInlineOverrides(range: TextRange, overrides: In
     }
 }
 
+private fun blockIndent(prefix: String) = when {
+    prefix == CHECK_OPEN ||
+        prefix == CHECK_DONE ||
+        prefix == CHECK_OPEN_LEGACY ||
+        prefix == CHECK_DONE_LEGACY -> 34.sp
+
+    numberOf(prefix) != null -> 28.sp
+    else -> 24.sp
+}
+
+/** Keeps the caret out of the hidden marker characters. */
+fun clampPrefixSelection(state: TextFieldState) {
+    val text = state.text
+    if (text.isEmpty()) return
+
+    fun clamp(position: Int): Int {
+        val pos = position.coerceIn(0, text.length)
+        val line = lineRange(text, pos)
+        val lineText = text.subSequence(line.min, line.max).toString()
+        val prefix = splitLinePrefix(lineText).first
+        if (prefix.isEmpty()) return pos
+        val contentStart = line.min + prefix.length
+        return if (pos < contentStart) contentStart else pos
+    }
+
+    val selection = state.selection
+    val start = clamp(selection.start)
+    val end = clamp(selection.max)
+    if (start != selection.start || end != selection.max) {
+        state.edit { selection = TextRange(start, end) }
+    }
+}
+
+/**
+ * Backspace inside a list marker removes the whole block formatting for the line
+ * instead of deleting one hidden character. The text is left untouched.
+ */
+private fun TextFieldBuffer.removePrefixOnDelete(): Boolean {
+    if (changes.changeCount != 1) return false
+    val inserted = changes.getRange(0)
+    val original = changes.getOriginalRange(0)
+    if (inserted.length != 0 || original.length != 1) return false
+    val source = originalText
+    val deletedAt = original.start
+    if (deletedAt < 0 || deletedAt >= source.length) return false
+    val lineStart = source.lastIndexOf('\n', (deletedAt - 1).coerceAtLeast(0))
+        .let { if (it < 0) 0 else it + 1 }
+    val lineEnd = source.indexOf('\n', lineStart).let {
+        if (it < 0) source.length else it
+    }
+    val prefix = splitLinePrefix(source.subSequence(lineStart, lineEnd).toString()).first
+    if (prefix.isEmpty()) return false
+    val contentStart = lineStart + prefix.length
+    if (deletedAt < lineStart || deletedAt >= contentStart) return false
+    val remaining = prefix.length - 1
+    if (remaining > 0) replace(lineStart, lineStart + remaining, "")
+    placeCursor(this, lineStart)
+    return true
+}
+
 fun noteInputTransformation(overrides: State<InlineOverrides>): InputTransformation = InputTransformation {
+    if (removePrefixOnDelete()) return@InputTransformation
     val current = overrides.value
     if (!current.isEmpty) {
         for (index in 0 until changes.changeCount) {
@@ -649,8 +699,21 @@ fun noteInputTransformation(overrides: State<InlineOverrides>): InputTransformat
     if (prefix.isEmpty()) return@InputTransformation
 
     if (content.isBlank()) {
-        replace(lineStart, cursor + 1, "")
-        placeCursor(this, lineStart)
+        // Second Enter on an empty list item: keep the line, drop its formatting.
+        revertAllChanges()
+        val currentCursor = selection.start.coerceIn(0, length)
+        val text = asCharSequence()
+        val currentStart = text.lastIndexOf(
+            '\n',
+            (currentCursor - 1).coerceAtLeast(0),
+        ).let { if (it < 0) 0 else it + 1 }
+        val currentPrefix = splitLinePrefix(
+            text.subSequence(currentStart, currentCursor).toString(),
+        ).first
+        if (currentPrefix.isNotEmpty()) {
+            replace(currentStart, currentCursor, "")
+        }
+        placeCursor(this, currentStart)
         return@InputTransformation
     }
 

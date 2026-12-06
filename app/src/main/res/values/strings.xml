@@ -219,6 +219,8 @@
         <item quantity="other">%d notes</item>
     </plurals>
     <string name="pin_note">Pin note</string>
+    <string name="pinned_section">Pinned</string>
+    <string name="others_section">Others</string>
     <string name="archive_note">Archive note</string>
     <string name="feature_unavailable">Not available yet</string>
     <string name="pin">Pin</string>

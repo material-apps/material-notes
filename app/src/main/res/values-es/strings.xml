@@ -193,6 +193,8 @@
         <item quantity="other">%d notas</item>
     </plurals>
     <string name="pin_note">Fijar nota</string>
+    <string name="pinned_section">Fijadas</string>
+    <string name="others_section">Otras</string>
     <string name="archive_note">Archivar nota</string>
     <string name="feature_unavailable">Todavía no disponible</string>
     <string name="pin">Fijar</string>

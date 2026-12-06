@@ -188,6 +188,8 @@
         <item quantity="other">%d개의 메모</item>
     </plurals>
     <string name="pin_note">메모 고정</string>
+    <string name="pinned_section">고정됨</string>
+    <string name="others_section">기타</string>
     <string name="archive_note">메모 보관</string>
     <string name="feature_unavailable">아직 사용할 수 없음</string>
     <string name="pin">고정</string>

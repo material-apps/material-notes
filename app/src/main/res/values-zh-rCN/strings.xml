@@ -188,6 +188,8 @@
         <item quantity="other">%d 条笔记</item>
     </plurals>
     <string name="pin_note">固定笔记</string>
+    <string name="pinned_section">已固定</string>
+    <string name="others_section">其他</string>
     <string name="archive_note">归档笔记</string>
     <string name="feature_unavailable">尚不可用</string>
     <string name="pin">固定</string>

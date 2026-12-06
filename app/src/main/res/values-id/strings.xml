@@ -189,6 +189,8 @@
         <item quantity="other">%d catatan</item>
     </plurals>
     <string name="pin_note">Sematkan catatan</string>
+    <string name="pinned_section">Disematkan</string>
+    <string name="others_section">Lainnya</string>
     <string name="archive_note">Arsipkan catatan</string>
     <string name="feature_unavailable">Belum tersedia</string>
     <string name="pin">Sematkan</string>

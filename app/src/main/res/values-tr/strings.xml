@@ -193,6 +193,8 @@
         <item quantity="other">%d not</item>
     </plurals>
     <string name="pin_note">Notu sabitle</string>
+    <string name="pinned_section">Sabitlenenler</string>
+    <string name="others_section">Diğerleri</string>
     <string name="archive_note">Notu arşivle</string>
     <string name="feature_unavailable">Henüz kullanılamıyor</string>
     <string name="pin">Sabitle</string>
