@@ -569,7 +569,7 @@ fun checkboxOutputTransformation(
         line.indent?.let { indent ->
             styleCache.getOrPut(indent) {
                 ParagraphStyle(
-                    textIndent = TextIndent(firstLine = 0.sp, restLine = indent),
+                    textIndent = TextIndent(firstLine = indent, restLine = indent),
                 )
             }
         }
@@ -600,16 +600,11 @@ fun checkboxOutputTransformation(
         if (line.prefix.isNotEmpty()) {
             val prefixEnd = line.start + line.prefix.length
             // The marker characters stay in the buffer for Markdown round-trips, but
-            // render at zero size. The last prefix character carries the block indent,
-            // so removing the prefix removes the indent with it.
+            // render at zero size. The paragraph text indent carries the alignment for
+            // both first and wrapped lines; the prefix only hides the marker glyphs.
             addStyle(
                 SpanStyle(fontSize = 0.sp, color = Color.Transparent),
                 line.start,
-                prefixEnd,
-            )
-            addStyle(
-                SpanStyle(letterSpacing = blockIndent(line.prefix)),
-                prefixEnd - 1,
                 prefixEnd,
             )
         }

@@ -2332,11 +2332,7 @@ private fun NoteBodyField(
                     if (line != null) {
                         val lineIndex = layout.getLineForOffset(line.first)
                         val rtl = layout.layoutInput.layoutDirection == LayoutDirection.Rtl
-                        val anchor = if (rtl) {
-                            layout.getLineRight(lineIndex)
-                        } else {
-                            layout.getLineLeft(lineIndex)
-                        }
+                        val anchor = if (rtl) layout.size.width.toFloat() else 0f
                         val contentY = down.position.y + scrollState.value
                         val inBox = (if (rtl) {
                             down.position.x >= anchor - 30.dp.toPx() &&
@@ -2408,11 +2404,7 @@ private fun DrawScope.drawBlockMarkers(
                 val lineTop = layout.getLineTop(line) - scrollOffset
                 val lineHeight = layout.getLineBottom(line) - layout.getLineTop(line)
                 val baseline = layout.getLineBaseline(line) - scrollOffset
-                val anchor = if (rtl) {
-                    layout.getLineRight(line)
-                } else {
-                    layout.getLineLeft(line)
-                }
+                val anchor = if (rtl) size.width else 0f
                 val first = prefix.first()
                 when {
                     first == '☐' || first == '☑' -> {

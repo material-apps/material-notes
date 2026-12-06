@@ -84,6 +84,8 @@ import com.materialapps.notes.ui.SettingsScreen
 import com.materialapps.notes.ui.StorageError
 import kotlinx.coroutines.launch
 
+private const val PAGE_TRANSITION_MS = 240
+
 class MainActivity : ComponentActivity() {
 
     private val notesViewModel: NotesViewModel by viewModels()
@@ -301,36 +303,36 @@ private fun NotesApp(viewModel: NotesViewModel) {
                         // Stacked pages scroll up from the bottom and tile with the outgoing page.
                         isPageRoute(target) && !isPageRoute(initial) ->
                             slideInVertically(
-                                tween(360, easing = FastOutSlowInEasing),
+                                tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
                             ) { it } togetherWith
                                 slideOutVertically(
-                                    tween(360, easing = FastOutSlowInEasing),
+                                    tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
                                 ) { -it }
 
                         // Going back scrolls the page down, revealing the previous page above.
                         isPageRoute(initial) && !isPageRoute(target) ->
                             slideInVertically(
-                                tween(360, easing = FastOutSlowInEasing),
+                                tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
                             ) { -it } togetherWith
                                 slideOutVertically(
-                                    tween(360, easing = FastOutSlowInEasing),
+                                    tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
                                 ) { it }
 
                         isPageRoute(target) && isPageRoute(initial) &&
                             routeDepth(targetState) >= routeDepth(initialState) ->
                             slideInVertically(
-                                tween(360, easing = FastOutSlowInEasing),
+                                tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
                             ) { it } togetherWith
                                 slideOutVertically(
-                                    tween(360, easing = FastOutSlowInEasing),
+                                    tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
                                 ) { -it }
 
                         isPageRoute(initial) && isPageRoute(target) ->
                             slideInVertically(
-                                tween(360, easing = FastOutSlowInEasing),
+                                tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
                             ) { -it } togetherWith
                                 slideOutVertically(
-                                    tween(360, easing = FastOutSlowInEasing),
+                                    tween(PAGE_TRANSITION_MS, easing = FastOutSlowInEasing),
                                 ) { it }
 
                         else -> fadeIn(tween(180, easing = FastOutSlowInEasing)) togetherWith
