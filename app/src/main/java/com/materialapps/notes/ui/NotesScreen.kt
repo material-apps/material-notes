@@ -15,6 +15,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -119,6 +120,9 @@ fun NotesScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var selectedIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var showBatchLabels by rememberSaveable { mutableStateOf(false) }
+    var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
     // Kept composed while the capsule collapses so the exit morph has content to fade.
     var searchPresent by remember { mutableStateOf(false) }
     // Docked pill bounds in root coordinates, measured once per layout and used as morph origin.
@@ -130,6 +134,14 @@ fun NotesScreen(
         derivedStateOf { viewModel.visibleNotes }
     }
     val countLabel = pluralStringResource(R.plurals.note_count, notes.size, notes.size)
+    val selectedNotes = notes.filter { it.id in selectedIds }
+    val selectionMode = selectedIds.isNotEmpty()
+
+    fun toggleSelection(id: String) {
+        selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
+    }
+
+    BackHandler(enabled = selectionMode) { selectedIds = emptyList() }
 
     // Single spatial driver for the morph. The value is only read in the draw phase below, so the
     // expansion never recomposes or re-measures the notes grid. A separate effects driver fades
@@ -180,31 +192,81 @@ fun NotesScreen(
         Scaffold(
             containerColor = notesPageColor(),
             topBar = {
-                NotesTopBar(
-                    viewMode = viewModel.viewMode,
-                    onMenu = onMenu,
-                    onSearch = { searchOpen = true },
-                    onToggleView = viewModel::toggleViewMode,
-                    onSort = { showSortSheet = true },
-                    onPillBounds = { bounds ->
-                        if (bounds != pillBounds) pillBounds = bounds
-                    },
-                )
+                if (selectionMode) {
+                    SelectionTopBar(
+                        count = selectedNotes.size,
+                        onClose = { selectedIds = emptyList() },
+                    ) {
+                        val ids = selectedNotes.map { it.id }.toSet()
+                        val allPinned = selectedNotes.isNotEmpty() &&
+                            selectedNotes.all { it.pinned }
+                        IconButton(
+                            onClick = { viewModel.setPinned(ids, !allPinned) },
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_push_pin),
+                                contentDescription = stringResource(R.string.pin_note),
+                                tint = if (allPinned) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                        }
+                        IconButton(onClick = { showBatchLabels = true }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_label),
+                                contentDescription = stringResource(R.string.move_to_folder),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        val actions = listOf(
+                            SelectionAction(
+                                iconRes = R.drawable.ic_archive,
+                                label = stringResource(R.string.archive_note),
+                                onClick = {
+                                    viewModel.setArchived(ids, true)
+                                    selectedIds = emptyList()
+                                },
+                            ),
+                            SelectionAction(
+                                iconRes = R.drawable.ic_delete,
+                                label = stringResource(R.string.delete_note),
+                                destructive = true,
+                                onClick = { showDeleteConfirm = true },
+                            ),
+                        )
+                        SelectionMoreMenu(actions)
+                    }
+                } else {
+                    NotesTopBar(
+                        viewMode = viewModel.viewMode,
+                        onMenu = onMenu,
+                        onSearch = { searchOpen = true },
+                        onToggleView = viewModel::toggleViewMode,
+                        onSort = { showSortSheet = true },
+                        onPillBounds = { bounds ->
+                            if (bounds != pillBounds) pillBounds = bounds
+                        },
+                    )
+                }
             },
             floatingActionButton = {
-                ExtendedFloatingActionButton(
-                    text = { Text(stringResource(R.string.new_note)) },
-                    icon = {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_add),
-                            contentDescription = null,
-                        )
-                    },
-                    onClick = onNewNote,
-                    shape = MaterialTheme.shapes.extraLarge,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
+                if (!selectionMode) {
+                    ExtendedFloatingActionButton(
+                        text = { Text(stringResource(R.string.new_note)) },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_add),
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = onNewNote,
+                        shape = MaterialTheme.shapes.extraLarge,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
             },
         ) { padding ->
             Box(
@@ -214,17 +276,29 @@ fun NotesScreen(
             ) {
                 if (notes.isNotEmpty()) {
                     Column(Modifier.fillMaxSize()) {
-                        Text(
-                            text = countLabel,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 4.dp),
-                        )
+                        if (!selectionMode) {
+                            Text(
+                                text = countLabel,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(
+                                    start = 20.dp,
+                                    top = 4.dp,
+                                    bottom = 4.dp,
+                                ),
+                            )
+                        }
                         NotesList(
                             notes = notes,
                             viewModel = viewModel,
                             viewMode = viewModel.viewMode,
-                            onOpenNote = onOpenNote,
+                            selectedIds = selectedIds.toSet(),
+                            onNoteClick = { note ->
+                                if (selectionMode) toggleSelection(note.id) else onOpenNote(note)
+                            },
+                            onNoteLongClick = { note ->
+                                if (note.id !in selectedIds) selectedIds = selectedIds + note.id
+                            },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(
                                 start = 16.dp,
@@ -288,6 +362,52 @@ fun NotesScreen(
                 showSortSheet = false
             },
             onDismiss = { showSortSheet = false },
+        )
+    }
+
+    if (showBatchLabels) {
+        val ids = selectedNotes.map { it.id }.toSet()
+        var batchLabels by remember(ids) {
+            mutableStateOf(
+                selectedNotes.map { it.labelIds.toSet() }
+                    .reduceOrNull { acc, labels -> acc intersect labels }
+                    ?.toList()
+                    .orEmpty(),
+            )
+        }
+        LabelPickerDialog(
+            selected = batchLabels,
+            labels = viewModel.folders,
+            onToggle = { labelId ->
+                val enabled = labelId !in batchLabels
+                batchLabels = if (enabled) {
+                    batchLabels + labelId
+                } else {
+                    batchLabels - labelId
+                }
+                viewModel.setLabel(ids, labelId, enabled)
+            },
+            onCreate = { name ->
+                viewModel.createFolder(name)?.let { folder ->
+                    batchLabels = batchLabels + folder.id
+                    viewModel.setLabel(ids, folder.id, true)
+                    true
+                } ?: false
+            },
+            onDismiss = { showBatchLabels = false },
+        )
+    }
+
+    if (showDeleteConfirm) {
+        val ids = selectedNotes.map { it.id }.toSet()
+        DeleteNotesDialog(
+            count = selectedNotes.size,
+            onConfirm = {
+                viewModel.deleteNotes(ids)
+                selectedIds = emptyList()
+                showDeleteConfirm = false
+            },
+            onDismiss = { showDeleteConfirm = false },
         )
     }
 }
@@ -675,7 +795,9 @@ private fun NotesList(
     notes: List<Note>,
     viewModel: NotesViewModel,
     viewMode: String,
-    onOpenNote: (Note) -> Unit,
+    selectedIds: Set<String>,
+    onNoteClick: (Note) -> Unit,
+    onNoteLongClick: (Note) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues,
 ) {
@@ -698,7 +820,9 @@ private fun NotesList(
                     NoteCard(
                         note = note,
                         viewModel = viewModel,
-                        onClick = { onOpenNote(note) },
+                        onClick = { onNoteClick(note) },
+                        onLongClick = { onNoteLongClick(note) },
+                        selected = note.id in selectedIds,
                     )
                 }
             }
@@ -711,7 +835,9 @@ private fun NotesList(
                 NoteCard(
                     note = note,
                     viewModel = viewModel,
-                    onClick = { onOpenNote(note) },
+                    onClick = { onNoteClick(note) },
+                    onLongClick = { onNoteLongClick(note) },
+                    selected = note.id in selectedIds,
                 )
             }
         }
@@ -727,7 +853,9 @@ private fun NotesList(
                     NoteCard(
                         note = note,
                         viewModel = viewModel,
-                        onClick = { onOpenNote(note) },
+                        onClick = { onNoteClick(note) },
+                        onLongClick = { onNoteLongClick(note) },
+                        selected = note.id in selectedIds,
                     )
                 }
             }
@@ -738,7 +866,9 @@ private fun NotesList(
                 NoteCard(
                     note = note,
                     viewModel = viewModel,
-                    onClick = { onOpenNote(note) },
+                    onClick = { onNoteClick(note) },
+                    onLongClick = { onNoteLongClick(note) },
+                    selected = note.id in selectedIds,
                 )
             }
         }
@@ -761,6 +891,8 @@ internal fun NoteCard(
     viewModel: NotesViewModel,
     onClick: () -> Unit,
     dateLabel: String? = null,
+    onLongClick: (() -> Unit)? = null,
+    selected: Boolean = false,
 ) {
     val context = LocalContext.current
     val labelNames = viewModel.labelNames(note.labelIds)
@@ -769,14 +901,24 @@ internal fun NoteCard(
     val cardShape = RoundedCornerShape(18.dp)
 
     Card(
-        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
+            .clip(cardShape)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
             .then(
-                if (tinted) {
-                    Modifier
-                } else {
-                    Modifier.border(
+                when {
+                    selected -> Modifier.border(
+                        width = 2.dp,
+                        color = MaterialTheme.colorScheme.primary,
+                        shape = cardShape,
+                    )
+
+                    tinted -> Modifier
+
+                    else -> Modifier.border(
                         width = 1.dp,
                         color = palette.outline,
                         shape = cardShape,

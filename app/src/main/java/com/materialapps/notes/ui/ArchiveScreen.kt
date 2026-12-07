@@ -5,6 +5,7 @@
 
 package com.materialapps.notes.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,8 @@ fun ArchiveScreen(
     var sort by rememberSaveable { mutableStateOf(SettingsPrefs.archiveSort(context)) }
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
+    var selectedIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
 
     val archived = viewModel.notes.filter { it.archived }
     val searched = if (query.isBlank()) {
@@ -73,56 +76,94 @@ fun ArchiveScreen(
         }
     }
 
+    val selectedNotes = notes.filter { it.id in selectedIds }
+    val selectionMode = selectedIds.isNotEmpty()
+
+    fun toggleSelection(id: String) {
+        selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
+    }
+
+    BackHandler(enabled = selectionMode) { selectedIds = emptyList() }
+
     Scaffold(
         containerColor = notesPageColor(),
         topBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .height(64.dp)
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_back),
-                        contentDescription = stringResource(R.string.back),
+            if (selectionMode) {
+                SelectionTopBar(
+                    count = selectedNotes.size,
+                    onClose = { selectedIds = emptyList() },
+                ) {
+                    val ids = selectedNotes.map { it.id }.toSet()
+                    IconButton(
+                        onClick = {
+                            viewModel.setArchived(ids, false)
+                            selectedIds = emptyList()
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_archive),
+                            contentDescription = stringResource(R.string.unarchive_note),
+                        )
+                    }
+                    val actions = listOf(
+                        SelectionAction(
+                            iconRes = R.drawable.ic_delete,
+                            label = stringResource(R.string.delete_note),
+                            destructive = true,
+                            onClick = { showDeleteConfirm = true },
+                        ),
                     )
+                    SelectionMoreMenu(actions)
                 }
-                HeaderSearchField(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = stringResource(R.string.search_archive),
+            } else {
+                Row(
                     modifier = Modifier
-                        .weight(1f)
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .height(64.dp)
                         .padding(horizontal = 8.dp),
-                )
-                IconButton(onClick = viewModel::toggleViewMode) {
-                    Icon(
-                        painter = painterResource(
-                            if (viewModel.viewMode == SettingsPrefs.VIEW_STAGGERED) {
-                                R.drawable.ic_view_list
-                            } else {
-                                R.drawable.ic_view_grid
-                            },
-                        ),
-                        contentDescription = stringResource(
-                            if (viewModel.viewMode == SettingsPrefs.VIEW_STAGGERED) {
-                                R.string.view_show_single_column
-                            } else {
-                                R.string.view_show_two_columns
-                            },
-                        ),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = stringResource(R.string.back),
+                        )
+                    }
+                    HeaderSearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        placeholder = stringResource(R.string.search_archive),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 8.dp),
                     )
-                }
-                IconButton(onClick = { showSortSheet = true }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_sort),
-                        contentDescription = stringResource(R.string.sort_notes),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    IconButton(onClick = viewModel::toggleViewMode) {
+                        Icon(
+                            painter = painterResource(
+                                if (viewModel.viewMode == SettingsPrefs.VIEW_STAGGERED) {
+                                    R.drawable.ic_view_list
+                                } else {
+                                    R.drawable.ic_view_grid
+                                },
+                            ),
+                            contentDescription = stringResource(
+                                if (viewModel.viewMode == SettingsPrefs.VIEW_STAGGERED) {
+                                    R.string.view_show_single_column
+                                } else {
+                                    R.string.view_show_two_columns
+                                },
+                            ),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = { showSortSheet = true }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_sort),
+                            contentDescription = stringResource(R.string.sort_notes),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         },
@@ -139,20 +180,22 @@ fun ArchiveScreen(
             ) {
                 if (notes.isNotEmpty()) {
                     Column(Modifier.fillMaxSize()) {
-                        Text(
-                            text = pluralStringResource(
-                                R.plurals.note_count,
-                                notes.size,
-                                notes.size,
-                            ),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(
-                                start = 20.dp,
-                                top = 4.dp,
-                                bottom = 4.dp,
-                            ),
-                        )
+                        if (!selectionMode) {
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.note_count,
+                                    notes.size,
+                                    notes.size,
+                                ),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(
+                                    start = 20.dp,
+                                    top = 4.dp,
+                                    bottom = 4.dp,
+                                ),
+                            )
+                        }
                         if (viewModel.viewMode == SettingsPrefs.VIEW_STAGGERED) {
                             LazyVerticalStaggeredGrid(
                                 columns = StaggeredGridCells.Fixed(2),
@@ -166,7 +209,19 @@ fun ArchiveScreen(
                                         note = note,
                                         sort = sort,
                                         viewModel = viewModel,
-                                        onClick = { onOpenNote(note) },
+                                        selected = note.id in selectedIds,
+                                        onClick = {
+                                            if (selectionMode) {
+                                                toggleSelection(note.id)
+                                            } else {
+                                                onOpenNote(note)
+                                            }
+                                        },
+                                        onLongClick = {
+                                            if (note.id !in selectedIds) {
+                                                selectedIds = selectedIds + note.id
+                                            }
+                                        },
                                     )
                                 }
                             }
@@ -181,7 +236,19 @@ fun ArchiveScreen(
                                         note = note,
                                         sort = sort,
                                         viewModel = viewModel,
-                                        onClick = { onOpenNote(note) },
+                                        selected = note.id in selectedIds,
+                                        onClick = {
+                                            if (selectionMode) {
+                                                toggleSelection(note.id)
+                                            } else {
+                                                onOpenNote(note)
+                                            }
+                                        },
+                                        onLongClick = {
+                                            if (note.id !in selectedIds) {
+                                                selectedIds = selectedIds + note.id
+                                            }
+                                        },
                                     )
                                 }
                             }
@@ -215,6 +282,19 @@ fun ArchiveScreen(
             onDismiss = { showSortSheet = false },
         )
     }
+
+    if (showDeleteConfirm) {
+        val ids = selectedNotes.map { it.id }.toSet()
+        DeleteNotesDialog(
+            count = selectedNotes.size,
+            onConfirm = {
+                viewModel.deleteNotes(ids)
+                selectedIds = emptyList()
+                showDeleteConfirm = false
+            },
+            onDismiss = { showDeleteConfirm = false },
+        )
+    }
 }
 
 @Composable
@@ -222,7 +302,9 @@ private fun ArchiveNoteCard(
     note: Note,
     sort: String,
     viewModel: NotesViewModel,
+    selected: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
 ) {
     val context = LocalContext.current
     val dateLabel = when (sort) {
@@ -242,5 +324,7 @@ private fun ArchiveNoteCard(
         viewModel = viewModel,
         onClick = onClick,
         dateLabel = dateLabel,
+        onLongClick = onLongClick,
+        selected = selected,
     )
 }

@@ -58,8 +58,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
@@ -145,7 +143,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.materialapps.notes.NoteContentTheme
 import com.materialapps.notes.R
 import com.materialapps.notes.data.AttachmentStore
-import com.materialapps.notes.model.Folder
 import com.materialapps.notes.model.Note
 import com.materialapps.notes.notePageColor
 import com.materialapps.notes.notePalette
@@ -1230,104 +1227,6 @@ private fun AddActionRow(
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
-}
-
-@Composable
-private fun LabelPickerDialog(
-    selected: List<String>,
-    labels: List<Folder>,
-    onToggle: (String) -> Unit,
-    onCreate: (String) -> Boolean,
-    onDismiss: () -> Unit,
-) {
-    var showNameDialog by remember { mutableStateOf(false) }
-
-    if (showNameDialog) {
-        FolderNameDialog(
-            title = stringResource(R.string.new_folder),
-            confirmLabel = stringResource(R.string.create),
-            initialName = "",
-            existingNames = labels.map { it.name }.toSet(),
-            onDismiss = { showNameDialog = false },
-            onConfirm = { name ->
-                if (onCreate(name)) showNameDialog = false
-            },
-        )
-        return
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        title = { Text(stringResource(R.string.move_to_folder)) },
-        text = {
-            Column(Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 360.dp)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    if (labels.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.move_to_folder_empty),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
-                        )
-                    }
-                    labels.forEach { label ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .clickable { onToggle(label.id) }
-                                .padding(horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(
-                                checked = label.id in selected,
-                                onCheckedChange = null,
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = label.name,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clickable { showNameDialog = true }
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_add),
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.new_folder),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.done))
-            }
-        },
-    )
 }
 
 @Composable
