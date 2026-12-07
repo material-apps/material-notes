@@ -19,6 +19,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,6 +72,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -995,6 +997,80 @@ private fun NotesList(
         dragAnchors = emptyMap()
         lastReorderOffset = Offset.Zero
         previewOrder = null
+    }
+
+    // Autoscroll brings notes that were off-screen into view, so their viewport centers have to
+    // join the anchor map before the hover math can compare against them.
+    fun addMissingDragAnchors() {
+        val visible: List<Pair<String, Float>> =
+            if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
+                gridState.layoutInfo.visibleItemsInfo.mapNotNull { item ->
+                    val key = item.key as? String ?: return@mapNotNull null
+                    if (!noteMap.containsKey(key)) return@mapNotNull null
+                    key to (item.offset.y + item.size.height / 2f)
+                }
+            } else {
+                listState.layoutInfo.visibleItemsInfo.mapNotNull { item ->
+                    val key = item.key as? String ?: return@mapNotNull null
+                    if (!noteMap.containsKey(key)) return@mapNotNull null
+                    key to (item.offset + item.size / 2f)
+                }
+            }
+        val missing = visible.filter { (key, _) -> key !in dragAnchors }
+        if (missing.isEmpty()) return
+        dragAnchors = dragAnchors + missing
+    }
+
+    // While the floating card is held near the top or bottom edge, scroll the list every frame.
+    // The preview slot follows the hover and keeps the source item composed; anchors shift with
+    // the actual consumed scroll, not with item animations, so the hover stays stable.
+    LaunchedEffect(draggedId) {
+        if (draggedId == null) return@LaunchedEffect
+        val (edge, maxSpeed) = with(density) {
+            96.dp.toPx() to 700.dp.toPx()
+        }
+        var lastFrame = 0L
+        while (true) {
+            val dt = withFrameNanos { frame ->
+                val elapsed = if (lastFrame == 0L) {
+                    0f
+                } else {
+                    ((frame - lastFrame) / 1_000_000_000f).coerceAtMost(0.05f)
+                }
+                lastFrame = frame
+                elapsed
+            }
+            val visual = dragVisual ?: break
+            val viewportHeight = dragViewport.height.toFloat()
+            if (viewportHeight <= 0f) continue
+            // Same raw card center as the hover math above; the drawn card is clamped, this is not.
+            val center = visual.offset.y + dragOffset.y + visual.size.height / 2f
+            val direction: Float
+            val intensity: Float
+            if (center < edge) {
+                direction = -1f
+                intensity = ((edge - center) / edge).coerceIn(0f, 1f)
+            } else if (center > viewportHeight - edge) {
+                direction = 1f
+                intensity = ((center - (viewportHeight - edge)) / edge).coerceIn(0f, 1f)
+            } else {
+                continue
+            }
+            // Keep a floor so the scroll starts as soon as the card enters the edge zone.
+            val speed = direction * maxSpeed * (0.2f + 0.8f * intensity)
+            val delta = speed * dt
+            if (delta == 0f) continue
+            val consumed = if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
+                gridState.scrollBy(delta)
+            } else {
+                listState.scrollBy(delta)
+            }
+            if (consumed != 0f) {
+                dragAnchors = dragAnchors.mapValues { (_, y) -> y - consumed }
+                addMissingDragAnchors()
+                maybeMovePreview(force = true)
+            }
+        }
     }
 
     LaunchedEffect(previewOrder, notes) {
