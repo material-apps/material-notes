@@ -74,6 +74,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
@@ -842,7 +843,9 @@ private fun NotesList(
     var dragVisual by remember { mutableStateOf<DragVisual?>(null) }
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
     var previewOrder by remember { mutableStateOf<List<String>?>(null) }
-    var lastTargetId by remember { mutableStateOf<String?>(null) }
+    var dropTargetId by remember { mutableStateOf<String?>(null) }
+    var dropAfter by remember { mutableStateOf(false) }
+    var dragAnchors by remember { mutableStateOf<Map<String, Float>>(emptyMap()) }
     var lastReorderOffset by remember { mutableStateOf(Offset.Zero) }
 
     // The preview list keeps the committed order untouched until the drop is accepted.
@@ -855,89 +858,102 @@ private fun NotesList(
     }
 
     fun beginDrag(id: String) {
-        val visual = (if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
-            gridState.layoutInfo.visibleItemsInfo
-                .firstOrNull { it.key == id }
-                ?.let { DragVisual(it.offset, it.size) }
+        val visual: DragVisual
+        val anchors: Map<String, Float>
+        if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
+            val info = gridState.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.key == id } ?: return
+            visual = DragVisual(info.offset, info.size)
+            anchors = gridState.layoutInfo.visibleItemsInfo.mapNotNull { item ->
+                val key = item.key as? String ?: return@mapNotNull null
+                if (!noteMap.containsKey(key)) return@mapNotNull null
+                key to (item.offset.y + item.size.height / 2f)
+            }.toMap()
         } else {
             val info = listState.layoutInfo.visibleItemsInfo
-                .firstOrNull { it.key == id }
-            info?.let {
-                val start = with(density) {
-                    contentPadding.calculateStartPadding(layoutDirection).roundToPx()
-                }
-                val end = with(density) {
-                    contentPadding.calculateEndPadding(layoutDirection).roundToPx()
-                }
-                DragVisual(
-                    offset = IntOffset(start, it.offset),
-                    size = IntSize(
-                        (listState.layoutInfo.viewportSize.width - start - end)
-                            .coerceAtLeast(0),
-                        it.size,
-                    ),
-                )
+                .firstOrNull { it.key == id } ?: return
+            val start = with(density) {
+                contentPadding.calculateStartPadding(layoutDirection).roundToPx()
             }
-        }) ?: return
+            val end = with(density) {
+                contentPadding.calculateEndPadding(layoutDirection).roundToPx()
+            }
+            visual = DragVisual(
+                offset = IntOffset(start, info.offset),
+                size = IntSize(
+                    (listState.layoutInfo.viewportSize.width - start - end)
+                        .coerceAtLeast(0),
+                    info.size,
+                ),
+            )
+            anchors = listState.layoutInfo.visibleItemsInfo.mapNotNull { item ->
+                val key = item.key as? String ?: return@mapNotNull null
+                if (!noteMap.containsKey(key)) return@mapNotNull null
+                key to (item.offset + item.size / 2f)
+            }.toMap()
+        }
         draggedId = id
         dragVisual = visual
         dragOffset = Offset.Zero
         previewOrder = notes.map { it.id }
-        lastTargetId = null
+        dropTargetId = null
+        dropAfter = false
+        dragAnchors = anchors
         lastReorderOffset = Offset.Zero
     }
 
-    fun maybeMovePreview() {
+    fun maybeMovePreview(force: Boolean = false) {
         val id = draggedId ?: return
         val visual = dragVisual ?: return
         val preview = previewOrder ?: return
-        val placeholderCenterY = (if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
-            gridState.layoutInfo.visibleItemsInfo
-                .firstOrNull { it.key == id }
-                ?.let { it.offset.y + it.size.height / 2f }
-        } else {
-            listState.layoutInfo.visibleItemsInfo
-                .firstOrNull { it.key == id }
-                ?.let { it.offset + it.size / 2f }
-        }) ?: return
-        val floatingCenterY = visual.offset.y + visual.size.height / 2f + dragOffset.y
-        if ((dragOffset - lastReorderOffset).getDistance() < reorderThreshold) return
-        val draggedIndex = preview.indexOf(id)
-        if (draggedIndex < 0) return
-        val draggedNote = noteMap[id] ?: return
-        val next = preview.drop(draggedIndex + 1)
-            .firstOrNull { noteMap[it]?.pinned == draggedNote.pinned }
-        val prev = preview.take(draggedIndex)
-            .lastOrNull { noteMap[it]?.pinned == draggedNote.pinned }
-        val movingDown = floatingCenterY > placeholderCenterY + reorderThreshold
-        val movingUp = floatingCenterY < placeholderCenterY - reorderThreshold
-        val target = when {
-            movingDown && next != null -> next
-            movingUp && prev != null -> prev
-            else -> return
+        val dragged = noteMap[id] ?: return
+        if (!force && (dragOffset - lastReorderOffset).getDistance() < reorderThreshold) {
+            return
         }
-        val reduced = preview.filterNot { it == id }
-        val targetIndex = reduced.indexOf(target)
-        if (targetIndex < 0) return
-        previewOrder = reduced.toMutableList().apply {
-            add(if (movingDown) targetIndex + 1 else targetIndex, id)
+        val floatCenterY = visual.offset.y + visual.size.height / 2f + dragOffset.y
+        val base = notes.map { it.id }.filterNot { it == id }
+        val group = base.filter { noteMap[it]?.pinned == dragged.pinned }
+        if (group.isEmpty()) return
+        var insertAt = group.size
+        for (i in group.indices) {
+            val center = dragAnchors[group[i]] ?: continue
+            if (floatCenterY < center) {
+                insertAt = i
+                break
+            }
         }
-        lastTargetId = target
+        val target = if (insertAt < group.size) group[insertAt] else group.last()
+        val after = insertAt >= group.size
+        val nextPreview = base.toMutableList().apply {
+            val index = indexOf(target)
+            add(index + if (after) 1 else 0, id)
+        }
+        if (nextPreview != preview) {
+            previewOrder = nextPreview
+            dropTargetId = target
+            dropAfter = after
+        }
+        // Thresholds use the drag-start anchors, not the animating layout, so item animations
+        // cannot feed back into the hover decision and make it oscillate.
         lastReorderOffset = dragOffset
     }
 
     fun finishDrop() {
+        // Capture the final hover position before the drag visuals are torn down.
+        maybeMovePreview(force = true)
         val id = draggedId
-        val target = lastTargetId
+        val target = dropTargetId
+        val after = dropAfter
         val preview = previewOrder
         val original = notes.map { it.id }
         draggedId = null
         dragVisual = null
         dragOffset = Offset.Zero
-        lastTargetId = null
-        lastReorderOffset = Offset.Zero
+        dropTargetId = null
+        dropAfter = false
+        dragAnchors = emptyMap()
         if (id != null && target != null && preview != null && preview != original) {
-            viewModel.moveNote(id, target)
+            viewModel.moveNote(id, target, placeAfter = after)
             // Keep the preview order until the committed notes match it, avoiding a snap.
         } else {
             previewOrder = null
@@ -948,7 +964,9 @@ private fun NotesList(
         draggedId = null
         dragVisual = null
         dragOffset = Offset.Zero
-        lastTargetId = null
+        dropTargetId = null
+        dropAfter = false
+        dragAnchors = emptyMap()
         lastReorderOffset = Offset.Zero
         previewOrder = null
     }
@@ -1091,6 +1109,14 @@ private fun NotesList(
                             )
                         }
                         .width(with(density) { visual.size.width.toDp() })
+                        .graphicsLayer {
+                            scaleX = 1.02f
+                            scaleY = 1.02f
+                        }
+                        .shadow(
+                            elevation = 6.dp,
+                            shape = RoundedCornerShape(18.dp),
+                        )
                         .zIndex(2f),
                 ) {
                     NoteCard(

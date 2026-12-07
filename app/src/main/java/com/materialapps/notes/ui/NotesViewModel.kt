@@ -243,28 +243,30 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Moves [draggedId] next to [targetId] within the same Pinned/Others group and renumbers
-     * the list so the persisted custom order mirrors the visual order.
+     * Moves [draggedId] immediately before or after [targetId] within the same Pinned/Others
+     * group and renumbers the list so the persisted custom order mirrors the visual order.
      */
-    fun moveNote(draggedId: String, targetId: String) {
+    fun moveNote(draggedId: String, targetId: String, placeAfter: Boolean = false) {
         if (draggedId == targetId) return
         viewModelScope.launch {
             mutex.withLock {
                 val dragged = notes.firstOrNull { it.id == draggedId } ?: return@withLock
                 val target = notes.firstOrNull { it.id == targetId } ?: return@withLock
                 if (dragged.pinned != target.pinned) return@withLock
-                val from = notes.indexOfFirst { it.id == draggedId }
-                val to = notes.indexOfFirst { it.id == targetId }
-                if (from < 0 || to < 0) return@withLock
-                val reordered = notes.toMutableList().apply {
-                    removeAt(from)
-                    // After removal the target shifts one slot earlier when moving down, so
-                    // inserting at its original index lands after it; moving up lands before it.
-                    add(to, dragged)
-                }.mapIndexed { index, note -> note.copy(order = index + 1L) }
-                notes = reordered
+                val reordered = notes.toMutableList()
+                val from = reordered.indexOfFirst { it.id == draggedId }
+                if (from < 0) return@withLock
+                reordered.removeAt(from)
+                val targetIndex = reordered.indexOfFirst { it.id == targetId }
+                if (targetIndex < 0) return@withLock
+                reordered.add(targetIndex + if (placeAfter) 1 else 0, dragged)
+                if (reordered.map { it.id } == notes.map { it.id }) return@withLock
+                val renumbered = reordered.mapIndexed { index, note ->
+                    note.copy(order = index + 1L)
+                }
+                notes = renumbered
                 val saved = withContext(Dispatchers.IO) {
-                    runCatching { NoteStore.save(getApplication(), reordered) }.isSuccess
+                    runCatching { NoteStore.save(getApplication(), renumbered) }.isSuccess
                 }
                 if (!saved) storageError = StorageError.SAVE
             }
