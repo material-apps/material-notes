@@ -359,11 +359,18 @@ fun noteColorScheme(tint: String): ColorScheme {
     }
 }
 
-/** Note page background under the note scheme: the low container tone in both themes. */
+/**
+ * Note page background under the note scheme: the seed's container when tinted, otherwise the
+ * low container tone.
+ */
 @Composable
 fun notePageColor(tint: String): Color {
     val scheme = noteColorScheme(tint)
-    return scheme.surfaceContainerLow
+    return if (noteSeedColor(tint) != null) {
+        scheme.primaryContainer
+    } else {
+        scheme.surfaceContainerLow
+    }
 }
 
 /** Note card surface under the note scheme, matching [notesCardColor]'s light/dark rule. */
@@ -402,8 +409,9 @@ data class NotePalette(
 )
 
 /**
- * Per-note roles under the note's seed scheme. The default tint falls back to the app scheme,
- * so untinted notes keep the established page and card surfaces.
+ * Per-note roles under the note's seed scheme. A tinted page and card both sit on the seed's
+ * pastel container, so their content follows it; the default tint falls back to the app scheme
+ * and keeps the established page and card surfaces.
  */
 @Composable
 fun notePalette(tint: String, page: Boolean): NotePalette {
@@ -411,9 +419,9 @@ fun notePalette(tint: String, page: Boolean): NotePalette {
     val tinted = noteSeedColor(tint) != null
     return NotePalette(
         container = if (page) notePageColor(tint) else noteCardColor(tint),
-        // Tinted cards use the seed's pastel container; text roles must follow it.
-        content = if (tinted && !page) scheme.onPrimaryContainer else scheme.onSurface,
-        muted = if (tinted && !page) {
+        // Tinted pages and cards use the seed's pastel container; text roles must follow it.
+        content = if (tinted) scheme.onPrimaryContainer else scheme.onSurface,
+        muted = if (tinted) {
             scheme.onPrimaryContainer.copy(alpha = 0.76f)
         } else {
             scheme.onSurfaceVariant

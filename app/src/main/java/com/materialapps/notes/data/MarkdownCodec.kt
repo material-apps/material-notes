@@ -37,6 +37,7 @@ object MarkdownCodec {
             append("title: ").append(quote(note.title)).append('\n')
             append("created: ").append(note.createdAt).append('\n')
             append("updated: ").append(note.updatedAt).append('\n')
+            append("order: ").append(note.order).append('\n')
             if (note.labelIds.isNotEmpty()) {
                 append("labels: ").append(note.labelIds.joinToString(",")).append('\n')
                 val labeled = note.labelDates
@@ -132,6 +133,7 @@ object MarkdownCodec {
             archived = meta["archived"].toBoolean(),
             archivedAt = meta["archivedAt"]?.toLongOrNull() ?: 0L,
             pinned = meta["pinned"].toBoolean(),
+            order = meta["order"]?.toLongOrNull() ?: 0L,
         )
     }
 

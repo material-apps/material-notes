@@ -155,6 +155,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         newNoteLabelIds = (filter as? NoteFilter.InFolder)?.let { listOf(it.id) }.orEmpty()
     }
 
+    /** Next custom-order value; new notes append after the current maximum. */
+    fun nextNoteOrder(): Long = (notes.maxOfOrNull { it.order } ?: 0L) + 1L
+
     fun newNote(labelIds: List<String>): Note {
         val now = System.currentTimeMillis()
         return Note(
@@ -164,6 +167,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             createdAt = now,
             updatedAt = now,
             labelIds = labelIds,
+            order = nextNoteOrder(),
         )
     }
 
@@ -217,6 +221,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                     createdAt = now,
                     updatedAt = now,
                     images = images,
+                    // The copy appends after every existing note; the source keeps its order.
+                    order = (notes.maxOfOrNull { it.order } ?: 0L) + 1L,
                 )
                 val next = notes.toMutableList()
                 val sourceIndex = next.indexOfFirst { it.id == source.id }
@@ -232,6 +238,95 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 if (!saved) storageError = StorageError.SAVE
                 onCreated(copyId)
+            }
+        }
+    }
+
+    /**
+     * Moves [draggedId] next to [targetId] within the same Pinned/Others group and renumbers
+     * the list so the persisted custom order mirrors the visual order.
+     */
+    fun moveNote(draggedId: String, targetId: String) {
+        if (draggedId == targetId) return
+        viewModelScope.launch {
+            mutex.withLock {
+                val dragged = notes.firstOrNull { it.id == draggedId } ?: return@withLock
+                val target = notes.firstOrNull { it.id == targetId } ?: return@withLock
+                if (dragged.pinned != target.pinned) return@withLock
+                val from = notes.indexOfFirst { it.id == draggedId }
+                val to = notes.indexOfFirst { it.id == targetId }
+                if (from < 0 || to < 0) return@withLock
+                val reordered = notes.toMutableList().apply {
+                    removeAt(from)
+                    // After removal the target shifts one slot earlier when moving down, so
+                    // inserting at its original index lands after it; moving up lands before it.
+                    add(to, dragged)
+                }.mapIndexed { index, note -> note.copy(order = index + 1L) }
+                notes = reordered
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching { NoteStore.save(getApplication(), reordered) }.isSuccess
+                }
+                if (!saved) storageError = StorageError.SAVE
+            }
+        }
+    }
+
+    /**
+     * Applies [transform] to every note in [ids] and persists the list once. The transform gets
+     * the shared timestamp so archive and label changes stay consistent within the batch.
+     */
+    private fun updateNotes(ids: Set<String>, transform: (Note, Long) -> Note) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            mutex.withLock {
+                val now = System.currentTimeMillis()
+                val next = notes.map { note ->
+                    if (note.id in ids) transform(note, now).copy(updatedAt = now) else note
+                }
+                notes = next
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching { NoteStore.save(getApplication(), next) }.isSuccess
+                }
+                if (!saved) storageError = StorageError.SAVE
+            }
+        }
+    }
+
+    fun setPinned(ids: Set<String>, pinned: Boolean) =
+        updateNotes(ids) { note, _ -> note.copy(pinned = pinned) }
+
+    fun setArchived(ids: Set<String>, archived: Boolean) =
+        updateNotes(ids) { note, now ->
+            note.copy(archived = archived, archivedAt = if (archived) now else 0L)
+        }
+
+    fun setLabel(ids: Set<String>, labelId: String, enabled: Boolean) =
+        updateNotes(ids) { note, now ->
+            val labelIds = if (enabled) {
+                if (labelId in note.labelIds) note.labelIds else note.labelIds + labelId
+            } else {
+                note.labelIds - labelId
+            }
+            note.copy(
+                labelIds = labelIds,
+                labelDates = if (enabled) {
+                    note.labelDates + (labelId to (note.labelDates[labelId] ?: now))
+                } else {
+                    note.labelDates - labelId
+                },
+            )
+        }
+
+    fun deleteNotes(ids: Set<String>) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            mutex.withLock {
+                val next = notes.filterNot { it.id in ids }
+                notes = next
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching { NoteStore.save(getApplication(), next) }.isSuccess
+                }
+                if (!saved) storageError = StorageError.SAVE
             }
         }
     }

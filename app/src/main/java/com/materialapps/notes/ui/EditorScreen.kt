@@ -198,6 +198,7 @@ fun EditorScreen(
     val createdAt = rememberSaveable(id) {
         existing?.createdAt ?: System.currentTimeMillis()
     }
+    val order = rememberSaveable(id) { existing?.order ?: viewModel.nextNoteOrder() }
     var title by rememberSaveable(id) { mutableStateOf(existing?.title.orEmpty()) }
     var labelIdsText by rememberSaveable(id) {
         mutableStateOf((existing?.labelIds ?: viewModel.newNoteLabelIds).joinToString(","))
@@ -358,6 +359,7 @@ fun EditorScreen(
                 ?: System.currentTimeMillis()
         },
         pinned = pinned,
+        order = order,
     )
 
     fun save(): Boolean {
@@ -438,6 +440,7 @@ fun EditorScreen(
             images = images.toList(),
             archived = isArchived,
             pinned = pinned,
+            order = order,
         )
         val wasSaved = saved
         deleted = true
@@ -680,7 +683,7 @@ fun EditorScreen(
                 isWriting = isWriting,
                 canUndo = body.undoState.canUndo,
                 canRedo = body.undoState.canRedo,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = palette.content,
                 pinned = pinned,
                 onBack = { close() },
                 onUndo = {

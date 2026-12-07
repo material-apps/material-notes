@@ -14,6 +14,7 @@ data class Note(
     val archived: Boolean = false,
     val archivedAt: Long = 0L,
     val pinned: Boolean = false,
+    val order: Long = 0L,
 )
 
 data class NoteSpan(

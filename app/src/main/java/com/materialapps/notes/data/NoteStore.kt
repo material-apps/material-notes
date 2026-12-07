@@ -29,7 +29,7 @@ object NoteStore {
             } catch (_: Exception) {
                 null
             }
-        }
+        }.sortedWith(compareBy({ it.order }, { it.id }))
     }
 
     fun save(context: Context, notes: List<Note>) {
