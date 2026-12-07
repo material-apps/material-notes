@@ -942,16 +942,26 @@ private fun NotesList(
         val base = notes.map { it.id }.filterNot { it == id }
         val group = base.filter { noteMap[it]?.pinned == dragged.pinned }
         if (group.isEmpty()) return
-        var insertAt = group.size
+        // Compare against anchored (visible) items. When the finger passes the first or last
+        // visible item, insert next to that item rather than jumping to the absolute start or end
+        // of the list; autoscroll can then bring the remaining notes into view.
+        var insertAt = -1
+        var lastAnchored = -1
         for (i in group.indices) {
             val center = dragAnchors[group[i]] ?: continue
+            lastAnchored = i
             if (floatCenterY < center) {
                 insertAt = i
                 break
             }
         }
-        val target = if (insertAt < group.size) group[insertAt] else group.last()
-        val after = insertAt >= group.size
+        val targetIndex = when {
+            insertAt >= 0 -> insertAt
+            lastAnchored >= 0 -> lastAnchored
+            else -> 0
+        }
+        val target = group[targetIndex]
+        val after = insertAt < 0 && lastAnchored >= 0
         val nextPreview = base.toMutableList().apply {
             val index = indexOf(target)
             add(index + if (after) 1 else 0, id)
@@ -1000,8 +1010,9 @@ private fun NotesList(
     }
 
     // Autoscroll brings notes that were off-screen into view, so their viewport centers have to
-    // join the anchor map before the hover math can compare against them.
-    fun addMissingDragAnchors() {
+    // join the anchor map. Drop anchors that left the viewport so a later hover never targets an
+    // item that is no longer composed.
+    fun syncDragAnchors() {
         val visible: List<Pair<String, Float>> =
             if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
                 gridState.layoutInfo.visibleItemsInfo.mapNotNull { item ->
@@ -1016,9 +1027,10 @@ private fun NotesList(
                     key to (item.offset + item.size / 2f)
                 }
             }
-        val missing = visible.filter { (key, _) -> key !in dragAnchors }
-        if (missing.isEmpty()) return
-        dragAnchors = dragAnchors + missing
+        val visibleKeys = visible.map { it.first }.toSet()
+        val kept = dragAnchors.filterKeys { it in visibleKeys }
+        val added = visible.filter { (key, _) -> key !in kept }
+        dragAnchors = kept + added
     }
 
     // While the floating card is held near the top or bottom edge, scroll the list every frame.
@@ -1047,10 +1059,12 @@ private fun NotesList(
             val center = visual.offset.y + dragOffset.y + visual.size.height / 2f
             val direction: Float
             val intensity: Float
-            if (center < edge) {
+            // Only scroll in the direction the card is actually being pulled. A card that starts
+            // near an edge should not scroll until the finger moves that way.
+            if (center < edge && dragOffset.y < 0f) {
                 direction = -1f
                 intensity = ((edge - center) / edge).coerceIn(0f, 1f)
-            } else if (center > viewportHeight - edge) {
+            } else if (center > viewportHeight - edge && dragOffset.y > 0f) {
                 direction = 1f
                 intensity = ((center - (viewportHeight - edge)) / edge).coerceIn(0f, 1f)
             } else {
@@ -1067,7 +1081,7 @@ private fun NotesList(
             }
             if (consumed != 0f) {
                 dragAnchors = dragAnchors.mapValues { (_, y) -> y - consumed }
-                addMissingDragAnchors()
+                syncDragAnchors()
                 maybeMovePreview(force = true)
             }
         }
