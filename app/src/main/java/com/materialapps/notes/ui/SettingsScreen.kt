@@ -72,7 +72,6 @@ fun SettingsScreen(
     viewModel: NotesViewModel,
     onBack: () -> Unit,
     onFolders: () -> Unit,
-    onAbout: () -> Unit,
     onShowMessage: (String) -> Unit,
 ) {
     val context = LocalContext.current
@@ -258,7 +257,7 @@ fun SettingsScreen(
                             onClick = { exportLauncher.launch(backupFileName) },
                         )
                     }
-                    SettingsCard(position = SettingsCardPosition.Middle) {
+                    SettingsCard(position = SettingsCardPosition.Bottom) {
                         SettingsRow(
                             title = stringResource(R.string.import_backup),
                             supporting = stringResource(R.string.import_backup_hint),
@@ -272,12 +271,6 @@ fun SettingsScreen(
                                     ),
                                 )
                             },
-                        )
-                    }
-                    SettingsCard(position = SettingsCardPosition.Bottom) {
-                        SettingsRow(
-                            title = stringResource(R.string.about),
-                            onClick = onAbout,
                         )
                     }
                 }

@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -279,7 +280,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
             )
         },
     ) {
-        Box(Modifier.fillMaxSize()) {
+        // The page color paints the root behind the fade+scale transitions. Without it the
+        // window background can flash through when the app theme is forced dark on a light OS.
+        Box(Modifier.fillMaxSize().background(notesPageColor())) {
             AnimatedContent(
                 targetState = routeKey,
                 transitionSpec = {
@@ -351,7 +354,6 @@ private fun NotesApp(viewModel: NotesViewModel) {
                         viewModel = viewModel,
                         onBack = { pop() },
                         onFolders = { push("collections:edit") },
-                        onAbout = { push("about") },
                         onShowMessage = { showMessage(it) },
                     )
 
@@ -535,7 +537,7 @@ private fun NotesDrawer(
                     },
                     icon = {
                         Icon(
-                            painter = painterResource(R.drawable.ic_sticky_note_2),
+                            painter = painterResource(R.drawable.ic_notes),
                             contentDescription = null,
                         )
                     },
@@ -646,12 +648,12 @@ private fun NotesDrawer(
                     },
                 )
                 NavigationDrawerItem(
-                    label = { Text(stringResource(R.string.help_feedback)) },
+                    label = { Text(stringResource(R.string.about)) },
                     selected = false,
                     onClick = onAbout,
                     icon = {
                         Icon(
-                            painter = painterResource(R.drawable.ic_help),
+                            painter = painterResource(R.drawable.ic_info),
                             contentDescription = null,
                         )
                     },

@@ -300,15 +300,12 @@ fun NotesTheme(
 fun isNotesDarkScheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
 /**
- * Page background: the base surface in dark mode (containers sit above it) and the low
- * container tone in light mode, which keeps the established light layout unchanged.
+ * Page background: the low container tone in both themes. Keeping the page on the same
+ * container level in dark mode means a seed change visibly shifts the background, while the
+ * cards and bars stay one level above it.
  */
 @Composable
-fun notesPageColor(): Color = if (isNotesDarkScheme()) {
-    MaterialTheme.colorScheme.surface
-} else {
-    MaterialTheme.colorScheme.surfaceContainerLow
-}
+fun notesPageColor(): Color = MaterialTheme.colorScheme.surfaceContainerLow
 
 /**
  * Card and search-pill surface: a high container tone in dark mode for tonal separation from
@@ -362,11 +359,11 @@ fun noteColorScheme(tint: String): ColorScheme {
     }
 }
 
-/** Note page background under the note scheme, matching [notesPageColor]'s light/dark rule. */
+/** Note page background under the note scheme: the low container tone in both themes. */
 @Composable
 fun notePageColor(tint: String): Color {
     val scheme = noteColorScheme(tint)
-    return if (isNotesDarkScheme()) scheme.surface else scheme.surfaceContainerLow
+    return scheme.surfaceContainerLow
 }
 
 /** Note card surface under the note scheme, matching [notesCardColor]'s light/dark rule. */
