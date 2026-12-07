@@ -874,14 +874,14 @@ private fun NotesList(
             resetDrag()
             return
         }
-        val draggedCenter = base.offset.y + base.size.height / 2f + dragOffset.y
+        val draggedCenter = base.offset + base.size / 2f + dragOffset.y
         var bestId: String? = null
         var bestDistance = Float.MAX_VALUE
         listState.layoutInfo.visibleItemsInfo.forEach { item ->
             val targetId = item.key as? String ?: return@forEach
             val target = noteMap[targetId] ?: return@forEach
             if (targetId == id || target.pinned != dragged.pinned) return@forEach
-            val dy = item.offset.y + item.size.height / 2f - draggedCenter
+            val dy = item.offset + item.size / 2f - draggedCenter
             val distance = dy * dy
             if (distance < bestDistance) {
                 bestDistance = distance
