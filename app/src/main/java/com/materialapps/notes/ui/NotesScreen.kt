@@ -16,7 +16,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,6 +68,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -92,8 +95,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -1170,6 +1175,7 @@ private fun DraggableNoteItem(
                 onLongClick = { onNoteLongClick(note) },
                 selected = note.id in selectedIds,
                 showDragHandle = canReorder && note.id in selectedIds,
+                canReorder = canReorder,
                 onDragStart = onDragStart,
                 onDrag = onDrag,
                 onDragEnd = onDragEnd,
@@ -1198,12 +1204,23 @@ internal fun NoteCard(
     onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
     showDragHandle: Boolean = false,
+    canReorder: Boolean = false,
     onDragStart: () -> Unit = {},
     onDrag: (Offset) -> Unit = {},
     onDragEnd: () -> Unit = {},
     onDragCancel: () -> Unit = onDragEnd,
 ) {
     val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    // A drag long-press also produces a normal release; swallow that one click.
+    var longPressConsumed by remember { mutableStateOf(false) }
+    // The pointer input block is keyed by the note id and survives recompositions, so keep the
+    // drag callbacks current instead of capturing the composition they were first built with.
+    val currentOnLongClick by rememberUpdatedState(onLongClick)
+    val currentOnDragStart by rememberUpdatedState(onDragStart)
+    val currentOnDrag by rememberUpdatedState(onDrag)
+    val currentOnDragEnd by rememberUpdatedState(onDragEnd)
+    val currentOnDragCancel by rememberUpdatedState(onDragCancel)
     val labelNames = viewModel.labelNames(note.labelIds)
     val palette = notePalette(note.tint, page = false)
     val tinted = noteSeedColor(note.tint) != null
@@ -1214,23 +1231,46 @@ internal fun NoteCard(
             .fillMaxWidth()
             .clip(cardShape)
             .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick,
+                onClick = {
+                    if (canReorder && longPressConsumed) {
+                        // Release that ended a long-press drag: do not toggle/open the note.
+                        longPressConsumed = false
+                    } else {
+                        onClick()
+                    }
+                },
+                // Reorderable cards use the drag detector's long press below; leaving
+                // combinedClickable's handler on would consume every move after the press.
+                onLongClick = if (canReorder) null else onLongClick,
             )
             .then(
-                if (showDragHandle) {
-                    // Drag starts anywhere on a selected card; the handle itself stays visual.
-                    Modifier.pointerInput(note.id) {
-                        detectDragGestures(
-                            onDragStart = { onDragStart() },
-                            onDrag = { change, amount ->
-                                change.consume()
-                                onDrag(amount)
-                            },
-                            onDragEnd = onDragEnd,
-                            onDragCancel = onDragCancel,
-                        )
-                    }
+                if (canReorder) {
+                    // Long-press selects and lifts in one motion; the same gesture then drags.
+                    // The detector is always present so it is part of the pointer path from the
+                    // initial down instead of being attached after selection.
+                    Modifier
+                        .pointerInput(note.id) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false)
+                                longPressConsumed = false
+                            }
+                        }
+                        .pointerInput(note.id) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = {
+                                    longPressConsumed = true
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    currentOnLongClick?.invoke()
+                                    currentOnDragStart()
+                                },
+                                onDrag = { change, amount ->
+                                    change.consume()
+                                    currentOnDrag(amount)
+                                },
+                                onDragEnd = { currentOnDragEnd() },
+                                onDragCancel = { currentOnDragCancel() },
+                            )
+                        }
                 } else {
                     Modifier
                 },
