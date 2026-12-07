@@ -221,6 +221,13 @@ private fun NotesApp(viewModel: NotesViewModel) {
         routeKey = "notes"
     }
 
+    /** Returns to the all-notes home, clearing any filter and search. */
+    fun goHome() {
+        viewModel.updateFilter(NoteFilter.All)
+        viewModel.updateSearchQuery("")
+        routeKey = "notes"
+    }
+
     LaunchedEffect(viewModel.storageError) {
         val error = viewModel.storageError ?: return@LaunchedEffect
         viewModel.clearStorageError()
@@ -383,13 +390,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
                             showAction(message, label, action)
                         },
                         onShowMessage = { showMessage(it) },
-                        onOpenNote = { copyId ->
-                            routeKey = if (routeKey.contains('|')) {
-                                routeKey.substringBeforeLast('|') + "|editor:$copyId"
-                            } else {
-                                "editor:$copyId"
-                            }
-                        },
+                        onGoHome = { goHome() },
                     )
 
                     else -> NotesScreen(

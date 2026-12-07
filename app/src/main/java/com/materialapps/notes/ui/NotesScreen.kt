@@ -227,21 +227,31 @@ fun NotesScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        val actions = listOf(
-                            SelectionAction(
-                                iconRes = R.drawable.ic_archive,
-                                label = stringResource(R.string.archive_note),
+                        val actions = mutableListOf<SelectionAction>()
+                        if (selectedNotes.size == 1) {
+                            actions += SelectionAction(
+                                iconRes = R.drawable.ic_content_copy,
+                                label = stringResource(R.string.make_copy),
                                 onClick = {
-                                    viewModel.setArchived(ids, true)
-                                    selectedIds = emptyList()
+                                    viewModel.duplicateNote(selectedNotes.first()) {
+                                        selectedIds = emptyList()
+                                    }
                                 },
-                            ),
-                            SelectionAction(
-                                iconRes = R.drawable.ic_delete,
-                                label = stringResource(R.string.delete_note),
-                                destructive = true,
-                                onClick = { showDeleteConfirm = true },
-                            ),
+                            )
+                        }
+                        actions += SelectionAction(
+                            iconRes = R.drawable.ic_archive,
+                            label = stringResource(R.string.archive_note),
+                            onClick = {
+                                viewModel.setArchived(ids, true)
+                                selectedIds = emptyList()
+                            },
+                        )
+                        actions += SelectionAction(
+                            iconRes = R.drawable.ic_delete,
+                            label = stringResource(R.string.delete_note),
+                            destructive = true,
+                            onClick = { showDeleteConfirm = true },
                         )
                         SelectionMoreMenu(actions)
                     }
@@ -1080,6 +1090,24 @@ internal fun NoteCard(
                 onLongClick = onLongClick,
             )
             .then(
+                if (showDragHandle) {
+                    // Drag starts anywhere on a selected card; the handle itself stays visual.
+                    Modifier.pointerInput(note.id) {
+                        detectDragGestures(
+                            onDragStart = { onDragStart() },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                onDrag(amount)
+                            },
+                            onDragEnd = onDragEnd,
+                            onDragCancel = onDragCancel,
+                        )
+                    }
+                } else {
+                    Modifier
+                },
+            )
+            .then(
                 when {
                     selected -> Modifier.border(
                         width = 2.dp,
@@ -1150,18 +1178,7 @@ internal fun NoteCard(
                         .background(
                             MaterialTheme.colorScheme.surfaceContainerHighest
                                 .copy(alpha = 0.92f),
-                        )
-                        .pointerInput(note.id) {
-                            detectDragGestures(
-                                onDragStart = { onDragStart() },
-                                onDrag = { change, amount ->
-                                    change.consume()
-                                    onDrag(amount)
-                                },
-                                onDragEnd = onDragEnd,
-                                onDragCancel = onDragCancel,
-                            )
-                        },
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(

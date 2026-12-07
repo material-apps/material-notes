@@ -170,7 +170,7 @@ fun EditorScreen(
     onClose: () -> Unit,
     onShowAction: (message: String, actionLabel: String, action: () -> Unit) -> Unit,
     onShowMessage: (String) -> Unit,
-    onOpenNote: (String) -> Unit,
+    onGoHome: () -> Unit,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -403,7 +403,13 @@ fun EditorScreen(
     }
 
     fun duplicateNote() {
-        viewModel.duplicateNote(currentSnapshot()) { copyId -> onOpenNote(copyId) }
+        val snapshot = currentSnapshot()
+        save()
+        viewModel.duplicateNote(snapshot) { _ ->
+            keyboard?.hide()
+            focusManager.clearFocus()
+            onGoHome()
+        }
     }
 
     fun removeImage(path: String) {
