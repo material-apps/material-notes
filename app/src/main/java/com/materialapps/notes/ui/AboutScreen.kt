@@ -19,11 +19,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -186,6 +183,42 @@ private fun AboutContent(
 
             AboutCard {
                 Text(
+                    text = stringResource(R.string.privacy_section),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.privacy_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+                AboutLinkRow(
+                    leading = { RowIcon(R.drawable.ic_lock) },
+                    title = stringResource(R.string.privacy_policy),
+                    supporting = stringResource(R.string.privacy_policy_desc),
+                    external = true,
+                    onClick = { openLink(context, PRIVACY_URL) },
+                )
+                AboutLinkRow(
+                    leading = { RowIcon(R.drawable.ic_code) },
+                    title = stringResource(R.string.source_code),
+                    supporting = stringResource(R.string.source_code_desc),
+                    external = true,
+                    onClick = { openLink(context, NOTES_REPO_URL) },
+                )
+                AboutLinkRow(
+                    leading = { RowIcon(R.drawable.ic_menu_book) },
+                    title = stringResource(R.string.libraries_licenses),
+                    supporting = stringResource(R.string.libraries_licenses_desc),
+                    external = false,
+                    chevron = true,
+                    onClick = onOpenLicenses,
+                )
+            }
+
+            AboutCard {
+                Text(
                     text = stringResource(R.string.support_section),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -197,7 +230,7 @@ private fun AboutContent(
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
                 AboutLinkRow(
-                    leading = { BmcMark() },
+                    leading = { RowIcon(R.drawable.ic_bmc) },
                     title = stringResource(R.string.support_coffee),
                     supporting = stringResource(R.string.support_coffee_desc),
                     external = true,
@@ -217,41 +250,6 @@ private fun AboutContent(
                     external = true,
                     onClick = { openLink(context, NOTES_REPO_URL) },
                 )
-            }
-
-            AboutCard {
-                Text(
-                    text = stringResource(R.string.contact_section),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ContactItem(
-                        iconRes = R.drawable.ic_github,
-                        label = stringResource(R.string.contact_github),
-                        onClick = { openLink(context, NOTES_REPO_URL) },
-                    )
-                    ContactItem(
-                        iconRes = R.drawable.ic_x,
-                        label = stringResource(R.string.contact_x),
-                        onClick = { openLink(context, "https://x.com/potatameister") },
-                    )
-                    ContactItem(
-                        iconRes = R.drawable.ic_discord,
-                        label = stringResource(R.string.contact_discord),
-                        onClick = { openLink(context, "https://discord.gg/dSPXHWtHAX") },
-                    )
-                    ContactItem(
-                        iconRes = R.drawable.ic_mail,
-                        label = stringResource(R.string.contact_mail),
-                        onClick = { openLink(context, "mailto:potata@tuta.io") },
-                    )
-                }
             }
 
             val moreShape = MaterialTheme.shapes.extraLarge
@@ -308,38 +306,37 @@ private fun AboutContent(
 
             AboutCard {
                 Text(
-                    text = stringResource(R.string.privacy_section),
+                    text = stringResource(R.string.contact_section),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
-                    text = stringResource(R.string.privacy_summary),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
-                AboutLinkRow(
-                    leading = { RowIcon(R.drawable.ic_lock) },
-                    title = stringResource(R.string.privacy_policy),
-                    supporting = stringResource(R.string.privacy_policy_desc),
-                    external = true,
-                    onClick = { openLink(context, PRIVACY_URL) },
-                )
-                AboutLinkRow(
-                    leading = { RowIcon(R.drawable.ic_code) },
-                    title = stringResource(R.string.source_code),
-                    supporting = stringResource(R.string.source_code_desc),
-                    external = true,
-                    onClick = { openLink(context, NOTES_REPO_URL) },
-                )
-                AboutLinkRow(
-                    leading = { RowIcon(R.drawable.ic_menu_book) },
-                    title = stringResource(R.string.libraries_licenses),
-                    supporting = stringResource(R.string.libraries_licenses_desc),
-                    external = false,
-                    chevron = true,
-                    onClick = onOpenLicenses,
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    ContactItem(
+                        iconRes = R.drawable.ic_github,
+                        label = stringResource(R.string.contact_github),
+                        onClick = { openLink(context, NOTES_REPO_URL) },
+                    )
+                    ContactItem(
+                        iconRes = R.drawable.ic_x,
+                        label = stringResource(R.string.contact_x),
+                        onClick = { openLink(context, "https://x.com/potatameister") },
+                    )
+                    ContactItem(
+                        iconRes = R.drawable.ic_discord,
+                        label = stringResource(R.string.contact_discord),
+                        onClick = { openLink(context, "https://discord.gg/dSPXHWtHAX") },
+                    )
+                    ContactItem(
+                        iconRes = R.drawable.ic_mail,
+                        label = stringResource(R.string.contact_mail),
+                        onClick = { openLink(context, "mailto:potata@tuta.io") },
+                    )
+                }
             }
 
             Text(
@@ -665,25 +662,6 @@ private fun RowIcon(@DrawableRes iconRes: Int) {
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.size(24.dp),
     )
-}
-
-@Composable
-private fun BmcMark() {
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(Color(0xFFFFDD00)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_bmc),
-            contentDescription = null,
-            modifier = Modifier
-                .width(16.dp)
-                .height(22.dp),
-        )
-    }
 }
 
 @Composable

@@ -858,7 +858,7 @@ private fun NotesList(
     var dragViewport by remember { mutableStateOf(IntSize.Zero) }
 
     // Clamp the visual top to the list viewport so the floating copy never slides under the top
-    // bar. Only the placement/math uses this; the raw dragOffset keeps tracking the finger.
+    // bar. Only rendering uses this; the raw dragOffset keeps tracking the finger.
     fun clampedDragOffset(): Offset {
         val visual = dragVisual ?: return Offset.Zero
         val maxTop = (dragViewport.height - visual.size.height).coerceAtLeast(0).toFloat()
@@ -933,7 +933,10 @@ private fun NotesList(
         if (!force && (dragOffset - lastReorderOffset).getDistance() < reorderThreshold) {
             return
         }
-        val floatCenterY = visual.offset.y + visual.size.height / 2f + clampedDragOffset().y
+        // Hover math follows the raw finger position, not the clamped visual. The floating card
+        // stays inside the list viewport, but the logical drag keeps moving so a tall card's center
+        // can reach above the first card and land in slot 1; the gap preview is the feedback.
+        val floatCenterY = visual.offset.y + visual.size.height / 2f + dragOffset.y
         val base = notes.map { it.id }.filterNot { it == id }
         val group = base.filter { noteMap[it]?.pinned == dragged.pinned }
         if (group.isEmpty()) return
