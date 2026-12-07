@@ -929,6 +929,7 @@ private fun NotesList(
                             },
                             onDrag = { dragOffset += it },
                             onDragEnd = { finishGridDrop() },
+                            onDragCancel = { resetDrag() },
                         )
                     }
                 }
@@ -962,6 +963,7 @@ private fun NotesList(
                         },
                         onDrag = { dragOffset += it },
                         onDragEnd = { finishGridDrop() },
+                        onDragCancel = { resetDrag() },
                     )
                 }
             }
@@ -999,6 +1001,7 @@ private fun NotesList(
                             },
                             onDrag = { dragOffset += it },
                             onDragEnd = { finishListDrop() },
+                            onDragCancel = { resetDrag() },
                         )
                     }
                 }
@@ -1030,6 +1033,7 @@ private fun NotesList(
                         },
                         onDrag = { dragOffset += it },
                         onDragEnd = { finishListDrop() },
+                        onDragCancel = { resetDrag() },
                     )
                 }
             }
@@ -1059,6 +1063,7 @@ internal fun NoteCard(
     onDragStart: () -> Unit = {},
     onDrag: (Offset) -> Unit = {},
     onDragEnd: () -> Unit = {},
+    onDragCancel: () -> Unit = onDragEnd,
 ) {
     val context = LocalContext.current
     val labelNames = viewModel.labelNames(note.labelIds)
@@ -1154,7 +1159,7 @@ internal fun NoteCard(
                                     onDrag(amount)
                                 },
                                 onDragEnd = onDragEnd,
-                                onDragCancel = onDragEnd,
+                                onDragCancel = onDragCancel,
                             )
                         },
                     contentAlignment = Alignment.Center,
