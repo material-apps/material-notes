@@ -94,6 +94,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -853,6 +854,17 @@ private fun NotesList(
     var dropAfter by remember { mutableStateOf(false) }
     var dragAnchors by remember { mutableStateOf<Map<String, Float>>(emptyMap()) }
     var lastReorderOffset by remember { mutableStateOf(Offset.Zero) }
+    // Measured size of the list viewport, used to keep the floating card inside the list.
+    var dragViewport by remember { mutableStateOf(IntSize.Zero) }
+
+    // Clamp the visual top to the list viewport so the floating copy never slides under the top
+    // bar. Only the placement/math uses this; the raw dragOffset keeps tracking the finger.
+    fun clampedDragOffset(): Offset {
+        val visual = dragVisual ?: return Offset.Zero
+        val maxTop = (dragViewport.height - visual.size.height).coerceAtLeast(0).toFloat()
+        val top = (visual.offset.y + dragOffset.y).coerceIn(0f, maxTop)
+        return Offset(dragOffset.x, top - visual.offset.y)
+    }
 
     // The preview list keeps the committed order untouched until the drop is accepted.
     val orderedNotes = previewOrder?.mapNotNull { noteMap[it] } ?: notes
@@ -921,7 +933,7 @@ private fun NotesList(
         if (!force && (dragOffset - lastReorderOffset).getDistance() < reorderThreshold) {
             return
         }
-        val floatCenterY = visual.offset.y + visual.size.height / 2f + dragOffset.y
+        val floatCenterY = visual.offset.y + visual.size.height / 2f + clampedDragOffset().y
         val base = notes.map { it.id }.filterNot { it == id }
         val group = base.filter { noteMap[it]?.pinned == dragged.pinned }
         if (group.isEmpty()) return
@@ -989,7 +1001,11 @@ private fun NotesList(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .onSizeChanged { dragViewport = it },
+    ) {
         if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
             LazyVerticalStaggeredGrid(
                 columns = StaggeredGridCells.Fixed(2),
@@ -1114,9 +1130,10 @@ private fun NotesList(
                 Box(
                     modifier = Modifier
                         .offset {
+                            val clamped = clampedDragOffset()
                             IntOffset(
-                                (visual.offset.x + dragOffset.x).roundToInt(),
-                                (visual.offset.y + dragOffset.y).roundToInt(),
+                                (visual.offset.x + clamped.x).roundToInt(),
+                                (visual.offset.y + clamped.y).roundToInt(),
                             )
                         }
                         .width(with(density) { visual.size.width.toDp() })
