@@ -25,11 +25,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -68,6 +71,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
@@ -89,6 +93,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -97,6 +102,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.materialapps.notes.R
@@ -113,9 +120,13 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /** Content starts fading in once the capsule is this far through the morph. */
 private const val SEARCH_CONTENT_FADE_START = 0.6f
+
+/** Initial item bounds for the floating drag card. */
+private data class DragVisual(val offset: IntOffset, val size: IntSize)
 
 @Composable
 fun NotesScreen(
@@ -820,233 +831,324 @@ private fun NotesList(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues,
 ) {
-    val pinned = notes.filter { it.pinned }
-    val others = notes.filterNot { it.pinned }
-    val sections = pinned.isNotEmpty()
     val noteMap = remember(notes) { notes.associateBy { it.id } }
     val gridState = rememberLazyStaggeredGridState()
     val listState = rememberLazyListState()
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val reorderThreshold = with(density) { 8.dp.toPx() }
+
     var draggedId by remember { mutableStateOf<String?>(null) }
+    var dragVisual by remember { mutableStateOf<DragVisual?>(null) }
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
+    var previewOrder by remember { mutableStateOf<List<String>?>(null) }
+    var lastTargetId by remember { mutableStateOf<String?>(null) }
+    var lastReorderOffset by remember { mutableStateOf(Offset.Zero) }
 
-    fun resetDrag() {
-        draggedId = null
+    // The preview list keeps the committed order untouched until the drop is accepted.
+    val orderedNotes = previewOrder?.mapNotNull { noteMap[it] } ?: notes
+    val pinned = orderedNotes.filter { it.pinned }
+    val others = orderedNotes.filterNot { it.pinned }
+    val sections = pinned.isNotEmpty()
+    val placeholderHeight = with(density) {
+        (dragVisual?.size?.height ?: 0).toDp()
+    }
+
+    fun beginDrag(id: String) {
+        val visual = (if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
+            gridState.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.key == id }
+                ?.let { DragVisual(it.offset, it.size) }
+        } else {
+            val info = listState.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.key == id }
+            info?.let {
+                val start = with(density) {
+                    contentPadding.calculateStartPadding(layoutDirection).roundToPx()
+                }
+                val end = with(density) {
+                    contentPadding.calculateEndPadding(layoutDirection).roundToPx()
+                }
+                DragVisual(
+                    offset = IntOffset(start, it.offset),
+                    size = IntSize(
+                        (listState.layoutInfo.viewportSize.width - start - end)
+                            .coerceAtLeast(0),
+                        it.size,
+                    ),
+                )
+            }
+        }) ?: return
+        draggedId = id
+        dragVisual = visual
         dragOffset = Offset.Zero
+        previewOrder = notes.map { it.id }
+        lastTargetId = null
+        lastReorderOffset = Offset.Zero
     }
 
-    fun finishGridDrop() {
+    fun maybeMovePreview() {
+        val id = draggedId ?: return
+        val visual = dragVisual ?: return
+        val preview = previewOrder ?: return
+        val placeholderCenterY = (if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
+            gridState.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.key == id }
+                ?.let { it.offset.y + it.size.height / 2f }
+        } else {
+            listState.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.key == id }
+                ?.let { it.offset + it.size / 2f }
+        }) ?: return
+        val floatingCenterY = visual.offset.y + visual.size.height / 2f + dragOffset.y
+        if ((dragOffset - lastReorderOffset).getDistance() < reorderThreshold) return
+        val draggedIndex = preview.indexOf(id)
+        if (draggedIndex < 0) return
+        val draggedNote = noteMap[id] ?: return
+        val next = preview.drop(draggedIndex + 1)
+            .firstOrNull { noteMap[it]?.pinned == draggedNote.pinned }
+        val prev = preview.take(draggedIndex)
+            .lastOrNull { noteMap[it]?.pinned == draggedNote.pinned }
+        val movingDown = floatingCenterY > placeholderCenterY + reorderThreshold
+        val movingUp = floatingCenterY < placeholderCenterY - reorderThreshold
+        val target = when {
+            movingDown && next != null -> next
+            movingUp && prev != null -> prev
+            else -> return
+        }
+        val reduced = preview.filterNot { it == id }
+        val targetIndex = reduced.indexOf(target)
+        if (targetIndex < 0) return
+        previewOrder = reduced.toMutableList().apply {
+            add(if (movingDown) targetIndex + 1 else targetIndex, id)
+        }
+        lastTargetId = target
+        lastReorderOffset = dragOffset
+    }
+
+    fun finishDrop() {
         val id = draggedId
-        if (id == null) {
-            resetDrag()
-            return
+        val target = lastTargetId
+        val preview = previewOrder
+        val original = notes.map { it.id }
+        draggedId = null
+        dragVisual = null
+        dragOffset = Offset.Zero
+        lastTargetId = null
+        lastReorderOffset = Offset.Zero
+        if (id != null && target != null && preview != null && preview != original) {
+            viewModel.moveNote(id, target)
+            // Keep the preview order until the committed notes match it, avoiding a snap.
+        } else {
+            previewOrder = null
         }
-        val dragged = noteMap[id] ?: run {
-            resetDrag()
-            return
+    }
+
+    fun cancelDrag() {
+        draggedId = null
+        dragVisual = null
+        dragOffset = Offset.Zero
+        lastTargetId = null
+        lastReorderOffset = Offset.Zero
+        previewOrder = null
+    }
+
+    LaunchedEffect(previewOrder, notes) {
+        val preview = previewOrder ?: return@LaunchedEffect
+        if (draggedId == null && notes.map { it.id } == preview) {
+            previewOrder = null
         }
-        val base = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == id } ?: run {
-            resetDrag()
-            return
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Fixed(2),
+                modifier = Modifier.fillMaxSize(),
+                state = gridState,
+                contentPadding = contentPadding,
+                verticalItemSpacing = 12.dp,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (sections) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        NotesSectionHeader(stringResource(R.string.pinned_section))
+                    }
+                    staggeredItems(pinned, key = { it.id }) { note ->
+                        DraggableNoteItem(
+                            note = note,
+                            viewModel = viewModel,
+                            selectedIds = selectedIds,
+                            canReorder = canReorder,
+                            draggedId = draggedId,
+                            placeholderHeight = placeholderHeight,
+                            itemModifier = Modifier.animateItem(),
+                            onNoteClick = onNoteClick,
+                            onNoteLongClick = onNoteLongClick,
+                            onDragStart = { beginDrag(note.id) },
+                            onDrag = { amount ->
+                                dragOffset += amount
+                                maybeMovePreview()
+                            },
+                            onDragEnd = { finishDrop() },
+                            onDragCancel = { cancelDrag() },
+                        )
+                    }
+                }
+                if (sections && others.isNotEmpty()) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        NotesSectionHeader(stringResource(R.string.others_section))
+                    }
+                }
+                staggeredItems(others, key = { it.id }) { note ->
+                    DraggableNoteItem(
+                        note = note,
+                        viewModel = viewModel,
+                        selectedIds = selectedIds,
+                        canReorder = canReorder,
+                        draggedId = draggedId,
+                        placeholderHeight = placeholderHeight,
+                        itemModifier = Modifier.animateItem(),
+                        onNoteClick = onNoteClick,
+                        onNoteLongClick = onNoteLongClick,
+                        onDragStart = { beginDrag(note.id) },
+                        onDrag = { amount ->
+                            dragOffset += amount
+                            maybeMovePreview()
+                        },
+                        onDragEnd = { finishDrop() },
+                        onDragCancel = { cancelDrag() },
+                    )
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                state = listState,
+                contentPadding = contentPadding,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (sections) {
+                    item { NotesSectionHeader(stringResource(R.string.pinned_section)) }
+                    items(pinned, key = { it.id }) { note ->
+                        DraggableNoteItem(
+                            note = note,
+                            viewModel = viewModel,
+                            selectedIds = selectedIds,
+                            canReorder = canReorder,
+                            draggedId = draggedId,
+                            placeholderHeight = placeholderHeight,
+                            itemModifier = Modifier.animateItem(),
+                            onNoteClick = onNoteClick,
+                            onNoteLongClick = onNoteLongClick,
+                            onDragStart = { beginDrag(note.id) },
+                            onDrag = { amount ->
+                                dragOffset += amount
+                                maybeMovePreview()
+                            },
+                            onDragEnd = { finishDrop() },
+                            onDragCancel = { cancelDrag() },
+                        )
+                    }
+                }
+                if (sections && others.isNotEmpty()) {
+                    item { NotesSectionHeader(stringResource(R.string.others_section)) }
+                }
+                items(others, key = { it.id }) { note ->
+                    DraggableNoteItem(
+                        note = note,
+                        viewModel = viewModel,
+                        selectedIds = selectedIds,
+                        canReorder = canReorder,
+                        draggedId = draggedId,
+                        placeholderHeight = placeholderHeight,
+                        itemModifier = Modifier.animateItem(),
+                        onNoteClick = onNoteClick,
+                        onNoteLongClick = onNoteLongClick,
+                        onDragStart = { beginDrag(note.id) },
+                        onDrag = { amount ->
+                            dragOffset += amount
+                            maybeMovePreview()
+                        },
+                        onDragEnd = { finishDrop() },
+                        onDragCancel = { cancelDrag() },
+                    )
+                }
+            }
         }
-        val center = Offset(
-            base.offset.x + base.size.width / 2f + dragOffset.x,
-            base.offset.y + base.size.height / 2f + dragOffset.y,
+
+        val visual = dragVisual
+        val floatingId = draggedId
+        if (visual != null && floatingId != null) {
+            val note = noteMap[floatingId]
+            if (note != null) {
+                Box(
+                    modifier = Modifier
+                        .offset {
+                            IntOffset(
+                                (visual.offset.x + dragOffset.x).roundToInt(),
+                                (visual.offset.y + dragOffset.y).roundToInt(),
+                            )
+                        }
+                        .width(with(density) { visual.size.width.toDp() })
+                        .zIndex(2f),
+                ) {
+                    NoteCard(
+                        note = note,
+                        viewModel = viewModel,
+                        onClick = {},
+                        onLongClick = null,
+                        selected = true,
+                        showDragHandle = false,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One note row: the visible card plus the placeholder gap shown while it is dragged. The card
+ * stays composed but invisible during the drag so its pointer input keeps receiving the gesture.
+ */
+@Composable
+private fun DraggableNoteItem(
+    note: Note,
+    viewModel: NotesViewModel,
+    selectedIds: Set<String>,
+    canReorder: Boolean,
+    draggedId: String?,
+    placeholderHeight: Dp,
+    itemModifier: Modifier,
+    onNoteClick: (Note) -> Unit,
+    onNoteLongClick: (Note) -> Unit,
+    onDragStart: () -> Unit,
+    onDrag: (Offset) -> Unit,
+    onDragEnd: () -> Unit,
+    onDragCancel: () -> Unit,
+) {
+    val dragged = note.id == draggedId
+    Box(modifier = itemModifier) {
+        // The zero-height placeholder grows to the dragged card's height as the moving gap.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(if (dragged) placeholderHeight else 0.dp),
         )
-        var bestId: String? = null
-        var bestDistance = Float.MAX_VALUE
-        gridState.layoutInfo.visibleItemsInfo.forEach { item ->
-            val targetId = item.key as? String ?: return@forEach
-            val target = noteMap[targetId] ?: return@forEach
-            if (targetId == id || target.pinned != dragged.pinned) return@forEach
-            val dx = item.offset.x + item.size.width / 2f - center.x
-            val dy = item.offset.y + item.size.height / 2f - center.y
-            val distance = dx * dx + dy * dy
-            if (distance < bestDistance) {
-                bestDistance = distance
-                bestId = targetId
-            }
-        }
-        bestId?.let { viewModel.moveNote(id, it) }
-        resetDrag()
-    }
-
-    fun finishListDrop() {
-        val id = draggedId
-        if (id == null) {
-            resetDrag()
-            return
-        }
-        val dragged = noteMap[id] ?: run {
-            resetDrag()
-            return
-        }
-        val base = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == id } ?: run {
-            resetDrag()
-            return
-        }
-        val draggedCenter = base.offset + base.size / 2f + dragOffset.y
-        var bestId: String? = null
-        var bestDistance = Float.MAX_VALUE
-        listState.layoutInfo.visibleItemsInfo.forEach { item ->
-            val targetId = item.key as? String ?: return@forEach
-            val target = noteMap[targetId] ?: return@forEach
-            if (targetId == id || target.pinned != dragged.pinned) return@forEach
-            val dy = item.offset + item.size / 2f - draggedCenter
-            val distance = dy * dy
-            if (distance < bestDistance) {
-                bestDistance = distance
-                bestId = targetId
-            }
-        }
-        bestId?.let { viewModel.moveNote(id, it) }
-        resetDrag()
-    }
-
-    if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
-        LazyVerticalStaggeredGrid(
-            columns = StaggeredGridCells.Fixed(2),
-            modifier = modifier.fillMaxSize(),
-            state = gridState,
-            contentPadding = contentPadding,
-            verticalItemSpacing = 12.dp,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (sections) {
-                item(span = StaggeredGridItemSpan.FullLine) {
-                    NotesSectionHeader(stringResource(R.string.pinned_section))
-                }
-                staggeredItems(pinned, key = { it.id }) { note ->
-                    Box(
-                        Modifier
-                            .zIndex(if (draggedId == note.id) 1f else 0f)
-                            .graphicsLayer {
-                                if (draggedId == note.id) {
-                                    translationX = dragOffset.x
-                                    translationY = dragOffset.y
-                                }
-                            },
-                    ) {
-                        NoteCard(
-                            note = note,
-                            viewModel = viewModel,
-                            onClick = { onNoteClick(note) },
-                            onLongClick = { onNoteLongClick(note) },
-                            selected = note.id in selectedIds,
-                            showDragHandle = canReorder && note.id in selectedIds,
-                            onDragStart = {
-                                draggedId = note.id
-                                dragOffset = Offset.Zero
-                            },
-                            onDrag = { dragOffset += it },
-                            onDragEnd = { finishGridDrop() },
-                            onDragCancel = { resetDrag() },
-                        )
-                    }
-                }
-            }
-            if (sections && others.isNotEmpty()) {
-                item(span = StaggeredGridItemSpan.FullLine) {
-                    NotesSectionHeader(stringResource(R.string.others_section))
-                }
-            }
-            staggeredItems(others, key = { it.id }) { note ->
-                Box(
-                    Modifier
-                        .zIndex(if (draggedId == note.id) 1f else 0f)
-                        .graphicsLayer {
-                            if (draggedId == note.id) {
-                                translationX = dragOffset.x
-                                translationY = dragOffset.y
-                            }
-                        },
-                ) {
-                    NoteCard(
-                        note = note,
-                        viewModel = viewModel,
-                        onClick = { onNoteClick(note) },
-                        onLongClick = { onNoteLongClick(note) },
-                        selected = note.id in selectedIds,
-                        showDragHandle = canReorder && note.id in selectedIds,
-                        onDragStart = {
-                            draggedId = note.id
-                            dragOffset = Offset.Zero
-                        },
-                        onDrag = { dragOffset += it },
-                        onDragEnd = { finishGridDrop() },
-                        onDragCancel = { resetDrag() },
-                    )
-                }
-            }
-        }
-    } else {
-        LazyColumn(
-            modifier = modifier.fillMaxSize(),
-            state = listState,
-            contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (sections) {
-                item { NotesSectionHeader(stringResource(R.string.pinned_section)) }
-                items(pinned, key = { it.id }) { note ->
-                    Box(
-                        Modifier
-                            .zIndex(if (draggedId == note.id) 1f else 0f)
-                            .graphicsLayer {
-                                if (draggedId == note.id) {
-                                    translationX = dragOffset.x
-                                    translationY = dragOffset.y
-                                }
-                            },
-                    ) {
-                        NoteCard(
-                            note = note,
-                            viewModel = viewModel,
-                            onClick = { onNoteClick(note) },
-                            onLongClick = { onNoteLongClick(note) },
-                            selected = note.id in selectedIds,
-                            showDragHandle = canReorder && note.id in selectedIds,
-                            onDragStart = {
-                                draggedId = note.id
-                                dragOffset = Offset.Zero
-                            },
-                            onDrag = { dragOffset += it },
-                            onDragEnd = { finishListDrop() },
-                            onDragCancel = { resetDrag() },
-                        )
-                    }
-                }
-            }
-            if (sections && others.isNotEmpty()) {
-                item { NotesSectionHeader(stringResource(R.string.others_section)) }
-            }
-            items(others, key = { it.id }) { note ->
-                Box(
-                    Modifier
-                        .zIndex(if (draggedId == note.id) 1f else 0f)
-                        .graphicsLayer {
-                            if (draggedId == note.id) {
-                                translationX = dragOffset.x
-                                translationY = dragOffset.y
-                            }
-                        },
-                ) {
-                    NoteCard(
-                        note = note,
-                        viewModel = viewModel,
-                        onClick = { onNoteClick(note) },
-                        onLongClick = { onNoteLongClick(note) },
-                        selected = note.id in selectedIds,
-                        showDragHandle = canReorder && note.id in selectedIds,
-                        onDragStart = {
-                            draggedId = note.id
-                            dragOffset = Offset.Zero
-                        },
-                        onDrag = { dragOffset += it },
-                        onDragEnd = { finishListDrop() },
-                        onDragCancel = { resetDrag() },
-                    )
-                }
-            }
+        // The source card stays composed but transparent so its pointer input owns the drag.
+        Box(modifier = if (dragged) Modifier.alpha(0f) else Modifier) {
+            NoteCard(
+                note = note,
+                viewModel = viewModel,
+                onClick = { onNoteClick(note) },
+                onLongClick = { onNoteLongClick(note) },
+                selected = note.id in selectedIds,
+                showDragHandle = canReorder && note.id in selectedIds,
+                onDragStart = onDragStart,
+                onDrag = onDrag,
+                onDragEnd = onDragEnd,
+                onDragCancel = onDragCancel,
+            )
         }
     }
 }
