@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.materialapps.notes.R
 import com.materialapps.notes.notesBarColor
@@ -55,6 +56,8 @@ import kotlinx.coroutines.withContext
 private const val NOTES_REPO_URL = "https://github.com/material-apps/material-notes"
 private const val NOTES_ISSUES_URL = "$NOTES_REPO_URL/issues"
 private const val ORG_SITE_URL = "https://material-apps.github.io"
+private const val BMC_URL = "https://buymeacoffee.com/potatameister"
+private const val SPONSORS_URL = "https://github.com/sponsors/potatameister"
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
@@ -62,9 +65,20 @@ fun AboutScreen(onBack: () -> Unit) {
     when (subScreen) {
         null -> AboutContent(
             onBack = onBack,
+            onOpenSupport = { subScreen = "support" },
+            onOpenPrivacy = { subScreen = "privacy" },
             onOpenLicenses = { subScreen = "licenses" },
-            onOpenLicense = { subScreen = "license:gpl" },
         )
+
+        "support" -> {
+            BackHandler { subScreen = null }
+            SupportScreen(onBack = { subScreen = null })
+        }
+
+        "privacy" -> {
+            BackHandler { subScreen = null }
+            PrivacyScreen(onBack = { subScreen = null })
+        }
 
         "licenses" -> {
             BackHandler { subScreen = null }
@@ -101,12 +115,12 @@ fun AboutScreen(onBack: () -> Unit) {
 @Composable
 private fun AboutContent(
     onBack: () -> Unit,
+    onOpenSupport: () -> Unit,
+    onOpenPrivacy: () -> Unit,
     onOpenLicenses: () -> Unit,
-    onOpenLicense: () -> Unit,
 ) {
     val context = LocalContext.current
     val version = remember(context) { appVersion(context) }
-    val shareText = stringResource(R.string.support_share_text)
 
     Scaffold(
         containerColor = notesPageColor(),
@@ -182,10 +196,121 @@ private fun AboutContent(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = stringResource(R.string.support_intro),
+                        text = stringResource(R.string.support_donate_intro),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),
+                    )
+                    Column(
+                        modifier = Modifier.padding(top = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        AboutLinkRow(
+                            iconRes = R.drawable.ic_coffee,
+                            title = stringResource(R.string.support_coffee),
+                            supporting = stringResource(R.string.support_coffee_desc),
+                            external = true,
+                            onClick = { openLink(context, BMC_URL) },
+                        )
+                        AboutLinkRow(
+                            iconRes = R.drawable.ic_favorite,
+                            title = stringResource(R.string.support_sponsor),
+                            supporting = stringResource(R.string.support_sponsor_desc),
+                            external = true,
+                            onClick = { openLink(context, SPONSORS_URL) },
+                        )
+                        AboutLinkRow(
+                            iconRes = R.drawable.ic_star,
+                            title = stringResource(R.string.support_more_ways),
+                            supporting = stringResource(R.string.support_more_ways_desc),
+                            external = false,
+                            chevron = true,
+                            onClick = onOpenSupport,
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = notesCardColor(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    AboutNavRow(
+                        title = stringResource(R.string.more_apps_section),
+                        supporting = stringResource(R.string.more_apps_row_desc),
+                        leading = {
+                            Image(
+                                painter = painterResource(R.drawable.ic_material_apps),
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
+                            )
+                        },
+                        trailingIconRes = R.drawable.ic_open_in_new,
+                        trailingIconSize = 20.dp,
+                        onClick = { openLink(context, ORG_SITE_URL) },
+                    )
+                    AboutLinkRow(
+                        iconRes = R.drawable.ic_lock,
+                        title = stringResource(R.string.privacy_section),
+                        supporting = stringResource(R.string.privacy_row_desc),
+                        external = false,
+                        chevron = true,
+                        onClick = onOpenPrivacy,
+                    )
+                    AboutLinkRow(
+                        iconRes = R.drawable.ic_menu_book,
+                        title = stringResource(R.string.licenses_title),
+                        supporting = stringResource(R.string.licenses_row_desc),
+                        external = false,
+                        chevron = true,
+                        onClick = onOpenLicenses,
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.license_copyright),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp).padding(top = 4.dp, bottom = 16.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SupportScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val shareText = stringResource(R.string.support_share_text)
+
+    Scaffold(
+        containerColor = notesPageColor(),
+        topBar = { LicenseTopBar(stringResource(R.string.support_section), onBack) },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = notesCardColor(),
+            ) {
+                Column(Modifier.padding(20.dp)) {
+                    Text(
+                        text = stringResource(R.string.support_intro),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Column(
                         modifier = Modifier.padding(top = 8.dp),
@@ -229,224 +354,47 @@ private fun AboutContent(
                     }
                 }
             }
+        }
+    }
+}
 
+@Composable
+private fun PrivacyScreen(onBack: () -> Unit) {
+    Scaffold(
+        containerColor = notesPageColor(),
+        topBar = { LicenseTopBar(stringResource(R.string.privacy_section), onBack) },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+        ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = notesCardColor(),
             ) {
                 Column(Modifier.padding(20.dp)) {
-                    Text(
-                        text = stringResource(R.string.more_apps_section),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = stringResource(R.string.more_apps_intro),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-
-                    Row(
-                        modifier = Modifier.padding(top = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_material_apps),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(12.dp)),
-                        )
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .padding(start = 12.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.more_apps_org),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.more_apps_org_desc),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 2.dp),
-                            )
-                        }
-                    }
-
-                    Column(
-                        modifier = Modifier.padding(top = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_notes),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp),
-                            )
-                            Column(
-                                Modifier
-                                    .weight(1f)
-                                    .padding(start = 12.dp),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.drawer_title),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    text = stringResource(R.string.more_apps_notes_desc),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 2.dp),
-                                )
-                            }
-                            Text(
-                                text = stringResource(R.string.more_apps_this_app),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                                .clickable { openLink(context, ORG_SITE_URL) }
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_menu_book),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(24.dp),
-                            )
-                            Column(
-                                Modifier
-                                    .weight(1f)
-                                    .padding(start = 12.dp),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.more_apps_reader),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    text = stringResource(R.string.more_apps_reader_desc),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 2.dp),
-                                )
-                            }
-                            Text(
-                                text = stringResource(R.string.more_apps_reader_status),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-
-                        AboutLinkRow(
-                            iconRes = R.drawable.ic_open_in_new,
-                            title = stringResource(R.string.more_apps_website),
-                            supporting = stringResource(R.string.more_apps_website_desc),
-                            external = false,
-                            onClick = { openLink(context, ORG_SITE_URL) },
-                        )
-                    }
-                }
-            }
-
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = notesCardColor(),
-            ) {
-                Column(Modifier.padding(20.dp)) {
-                    Text(
-                        text = stringResource(R.string.privacy_section),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
                     PrivacyPoint(stringResource(R.string.privacy_no_permissions))
                     PrivacyPoint(stringResource(R.string.privacy_local))
                     PrivacyPoint(stringResource(R.string.privacy_no_tracking))
                     PrivacyPoint(stringResource(R.string.privacy_backup))
-                }
-            }
-
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = notesCardColor(),
-            ) {
-                Column(Modifier.padding(20.dp)) {
                     Text(
-                        text = stringResource(R.string.license_section),
+                        text = stringResource(R.string.privacy_permissions),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 12.dp),
                     )
                     Text(
-                        text = stringResource(R.string.license_name),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.license_summary),
+                        text = stringResource(R.string.licenses_permissions_note),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),
                     )
-                    Text(
-                        text = stringResource(R.string.license_copyright),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                    Column(
-                        modifier = Modifier.padding(top = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        AboutLinkRow(
-                            iconRes = R.drawable.ic_code,
-                            title = stringResource(R.string.license_source),
-                            supporting = stringResource(R.string.support_contribute_desc),
-                            external = true,
-                            onClick = { openLink(context, NOTES_REPO_URL) },
-                        )
-                        AboutLinkRow(
-                            iconRes = R.drawable.ic_info,
-                            title = stringResource(R.string.license_full),
-                            supporting = stringResource(R.string.license_gpl),
-                            external = false,
-                            onClick = onOpenLicense,
-                        )
-                        AboutLinkRow(
-                            iconRes = R.drawable.ic_menu_book,
-                            title = stringResource(R.string.license_open_source),
-                            supporting = stringResource(R.string.licenses_third_party),
-                            external = false,
-                            onClick = onOpenLicenses,
-                        )
-                    }
                 }
             }
-
-            Text(
-                text = stringResource(R.string.copyright),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp).padding(top = 4.dp, bottom = 16.dp),
-            )
         }
     }
 }
@@ -582,26 +530,6 @@ private fun LicensesScreen(
                     }
                 }
             }
-
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = notesCardColor(),
-            ) {
-                Column(Modifier.padding(20.dp)) {
-                    Text(
-                        text = stringResource(R.string.licenses_permissions),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = stringResource(R.string.licenses_permissions_note),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                }
-            }
         }
     }
 }
@@ -695,6 +623,37 @@ private fun AboutLinkRow(
     title: String,
     supporting: String,
     external: Boolean,
+    chevron: Boolean = false,
+    onClick: () -> Unit,
+) {
+    AboutNavRow(
+        title = title,
+        supporting = supporting,
+        leading = {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
+        },
+        trailingIconRes = when {
+            chevron -> R.drawable.ic_keyboard_arrow_right
+            external -> R.drawable.ic_open_in_new
+            else -> null
+        },
+        trailingIconSize = if (chevron) 24.dp else 20.dp,
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun AboutNavRow(
+    title: String,
+    supporting: String,
+    leading: @Composable () -> Unit,
+    @DrawableRes trailingIconRes: Int?,
+    trailingIconSize: Dp,
     onClick: () -> Unit,
 ) {
     Row(
@@ -706,12 +665,7 @@ private fun AboutLinkRow(
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(24.dp),
-        )
+        leading()
         Column(
             Modifier
                 .weight(1f)
@@ -728,12 +682,12 @@ private fun AboutLinkRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (external) {
+        if (trailingIconRes != null) {
             Icon(
-                painter = painterResource(R.drawable.ic_open_in_new),
+                painter = painterResource(trailingIconRes),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(trailingIconSize),
             )
         }
     }

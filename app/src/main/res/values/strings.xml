@@ -185,6 +185,17 @@
     <string name="about_title">About</string>
     <string name="about_tagline">A small, private place for your notes.</string>
     <string name="support_section">Support Material Apps</string>
+    <string name="support_donate_intro">Material Notes is free software. If it helps you, you can support it.</string>
+    <string name="support_coffee">Buy me a coffee</string>
+    <string name="support_coffee_desc">Support ongoing development with a one-time tip.</string>
+    <string name="support_sponsor">Sponsor on GitHub</string>
+    <string name="support_sponsor_desc">Make a recurring contribution through GitHub Sponsors.</string>
+    <string name="support_more_ways">More ways to support</string>
+    <string name="support_more_ways_desc">Star, report bugs, suggest features, contribute, or share.</string>
+    <string name="more_apps_row_desc">See Material Notes, Material Reader, and future apps.</string>
+    <string name="privacy_row_desc">No permissions, no accounts, no tracking.</string>
+    <string name="licenses_row_desc">GPL-3.0 and open-source licenses.</string>
+    <string name="privacy_permissions">Permissions</string>
     <string name="support_intro">Material Apps is free software. You can help by starring the project, reporting bugs, suggesting features, or sharing the app.</string>
     <string name="support_star">Star on GitHub</string>
     <string name="support_star_desc">Show your support for the project.</string>
