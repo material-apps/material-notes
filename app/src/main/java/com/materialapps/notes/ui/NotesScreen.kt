@@ -47,7 +47,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -1137,7 +1136,6 @@ private fun NotesList(
                         onClick = {},
                         onLongClick = null,
                         selected = true,
-                        showDragHandle = false,
                     )
                 }
             }
@@ -1181,7 +1179,6 @@ private fun DraggableNoteItem(
                 onClick = { onNoteClick(note) },
                 onLongClick = { onNoteLongClick(note) },
                 selected = note.id in selectedIds,
-                showDragHandle = canReorder && note.id in selectedIds,
                 canReorder = canReorder,
                 onDragStart = onDragStart,
                 onDrag = onDrag,
@@ -1210,7 +1207,6 @@ internal fun NoteCard(
     dateLabel: String? = null,
     onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
-    showDragHandle: Boolean = false,
     canReorder: Boolean = false,
     onDragStart: () -> Unit = {},
     onDrag: (Offset) -> Unit = {},
@@ -1340,27 +1336,6 @@ internal fun NoteCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
-            }
-            if (showDragHandle) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(
-                            MaterialTheme.colorScheme.surfaceContainerHighest
-                                .copy(alpha = 0.92f),
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_drag_indicator),
-                        contentDescription = stringResource(R.string.sort_notes),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
