@@ -86,4 +86,4 @@ UI, offline data layer, and release automation are in place. Planned next steps:
 
 ## License
 
-GPL-3.0. See [LICENSE](LICENSE). Copyright © 2026 Material Apps.
+GPL-3.0-or-later. See LICENSE. Copyright (C) 2026 Material Apps contributors. Third-party components are listed in THIRD-PARTY-NOTICES.md.
