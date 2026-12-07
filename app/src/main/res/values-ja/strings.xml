@@ -210,4 +210,38 @@
     <string name="make_copy">コピーを作成</string>
     <string name="no_archived_title">アーカイブされたメモはありません</string>
     <string name="no_archived_hint">アーカイブしたメモがここに表示されます。</string>
+
+
+    <!-- About hub -->
+    <string name="about_card_title">Material Notes とは？</string>
+    <string name="about_description">Material Notes は、Android 向けのシンプルでプライベートなメモアプリです。メモを書き、ラベルを付け、大事なものをピン留めし、カードに色を付け、写真を添付できます。すべて端末内に保存され、いつでも ZIP バックアップを書き出せます。</string>
+    <string name="contact_discord">Discord</string>
+    <string name="contact_github">GitHub</string>
+    <string name="contact_mail">メール</string>
+    <string name="contact_section">連絡先</string>
+    <string name="contact_x">X</string>
+    <string name="libraries_licenses">ライブラリとライセンス</string>
+    <string name="libraries_licenses_desc">オープンソースライセンスと第三者通知</string>
+    <string name="license_full">ライセンス全文</string>
+    <string name="license_unavailable">ライセンス本文を表示できません。</string>
+    <string name="license_view">ライセンスを表示</string>
+    <string name="licenses_app">Material Notes</string>
+    <string name="licenses_notices">第三者通知</string>
+    <string name="licenses_third_party">第三者コンポーネント</string>
+    <string name="licenses_title">ライセンス</string>
+    <string name="more_apps_org">Material Apps</string>
+    <string name="more_apps_row_desc">Material スタイルのオープンソースアプリをもっと見る。</string>
+    <string name="more_apps_section">その他の Material アプリ</string>
+    <string name="privacy_policy">プライバシーポリシー</string>
+    <string name="privacy_policy_desc">プライバシーポリシーを読む</string>
+    <string name="source_code">ソースコード</string>
+    <string name="source_code_desc">GitHub で Material Notes を見る</string>
+    <string name="support_coffee">Buy Me a Coffee</string>
+    <string name="support_coffee_desc">1 回限りのチップ</string>
+    <string name="support_donate_intro">Material Notes は無料のオープンソースソフトウェアです。役に立つ場合は支援できます。</string>
+    <string name="support_more_ways">その他の支援方法</string>
+    <string name="support_more_ways_desc">GitHub でスターを付ける、バグを報告する、貢献する</string>
+    <string name="support_section">Material Notes を支援</string>
+    <string name="support_sponsor">GitHub Sponsor</string>
+    <string name="support_sponsor_desc">継続的な寄付</string>
 </resources>

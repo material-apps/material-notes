@@ -1038,8 +1038,8 @@ private fun NotesList(
     // the actual consumed scroll, not with item animations, so the hover stays stable.
     LaunchedEffect(draggedId) {
         if (draggedId == null) return@LaunchedEffect
-        val (edge, maxSpeed) = with(density) {
-            96.dp.toPx() to 700.dp.toPx()
+        val (edge, maxSpeed, minVerticalDrag) = with(density) {
+            Triple(96.dp.toPx(), 700.dp.toPx(), 12.dp.toPx())
         }
         var lastFrame = 0L
         while (true) {
@@ -1055,6 +1055,9 @@ private fun NotesList(
             val visual = dragVisual ?: break
             val viewportHeight = dragViewport.height.toFloat()
             if (viewportHeight <= 0f) continue
+            // Require a small deliberate lift before edge scrolling; otherwise merely holding a
+            // card that starts near an edge would scroll the list immediately.
+            if (dragOffset.y > -minVerticalDrag && dragOffset.y < minVerticalDrag) continue
             // Same raw card center as the hover math above; the drawn card is clamped, this is not.
             val center = visual.offset.y + dragOffset.y + visual.size.height / 2f
             val direction: Float
@@ -1338,24 +1341,31 @@ internal fun NoteCard(
     val palette = notePalette(note.tint, page = false)
     val tinted = noteSeedColor(note.tint) != null
     val cardShape = RoundedCornerShape(18.dp)
+    // Reorderable cards must not install a long-press handler of their own: it competes with the
+    // drag detector and can turn an intended lift into a list scroll. Plain clickable keeps taps
+    // and ripples while leaving moves to the drag detector. Non-reorderable cards keep the normal
+    // combined click behavior.
+    val clickModifier = if (canReorder) {
+        Modifier.clickable {
+            if (longPressConsumed) {
+                // Release that ended a long-press drag: do not toggle/open the note.
+                longPressConsumed = false
+            } else {
+                onClick()
+            }
+        }
+    } else {
+        Modifier.combinedClickable(
+            onClick = onClick,
+            onLongClick = onLongClick,
+        )
+    }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .combinedClickable(
-                onClick = {
-                    if (canReorder && longPressConsumed) {
-                        // Release that ended a long-press drag: do not toggle/open the note.
-                        longPressConsumed = false
-                    } else {
-                        onClick()
-                    }
-                },
-                // Reorderable cards use the drag detector's long press below; leaving
-                // combinedClickable's handler on would consume every move after the press.
-                onLongClick = if (canReorder) null else onLongClick,
-            )
+            .then(clickModifier)
             .then(
                 if (canReorder) {
                     // Long-press selects and lifts in one motion; the same gesture then drags.

@@ -183,6 +183,7 @@
     <string name="about_data_hint">Your notes stay on this device. Backups go only where you save them.</string>
 
     <string name="about_title">About</string>
+    <string name="about_card_title">What is Material Notes?</string>
     <string name="about_tagline">A small, private place for your notes.</string>
     <string name="about_description">Material Notes is a simple, private notes app for Android. Write notes, add labels, pin what matters, color cards, and attach photos. Everything stays on your device, and you can export a ZIP backup whenever you want a copy.</string>
     <string name="support_section">Support Material Notes</string>

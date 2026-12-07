@@ -210,4 +210,38 @@
     <string name="make_copy">创建副本</string>
     <string name="no_archived_title">没有已归档的笔记</string>
     <string name="no_archived_hint">归档的笔记会显示在这里。</string>
+
+
+    <!-- About hub -->
+    <string name="about_card_title">什么是 Material Notes？</string>
+    <string name="about_description">Material Notes 是一款简单、私密的 Android 笔记应用。你可以写笔记、添加标签、置顶重要内容、为卡片上色并添加照片。所有内容都保存在你的设备上，你可以随时导出 ZIP 备份。</string>
+    <string name="contact_discord">Discord</string>
+    <string name="contact_github">GitHub</string>
+    <string name="contact_mail">邮件</string>
+    <string name="contact_section">联系</string>
+    <string name="contact_x">X</string>
+    <string name="libraries_licenses">库和许可证</string>
+    <string name="libraries_licenses_desc">开源许可证和第三方声明</string>
+    <string name="license_full">完整许可证</string>
+    <string name="license_unavailable">许可证文本不可用。</string>
+    <string name="license_view">查看许可证</string>
+    <string name="licenses_app">Material Notes</string>
+    <string name="licenses_notices">第三方声明</string>
+    <string name="licenses_third_party">第三方组件</string>
+    <string name="licenses_title">许可证</string>
+    <string name="more_apps_org">Material Apps</string>
+    <string name="more_apps_row_desc">查看更多 Material 风格的开源应用。</string>
+    <string name="more_apps_section">更多 Material 应用</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="privacy_policy_desc">阅读完整隐私政策</string>
+    <string name="source_code">源代码</string>
+    <string name="source_code_desc">在 GitHub 上查看 Material Notes</string>
+    <string name="support_coffee">Buy Me a Coffee</string>
+    <string name="support_coffee_desc">一次性打赏</string>
+    <string name="support_donate_intro">Material Notes 是免费的开源软件。如果它对你有帮助，你可以支持它。</string>
+    <string name="support_more_ways">更多支持方式</string>
+    <string name="support_more_ways_desc">在 GitHub 上加星标、报告问题或贡献代码</string>
+    <string name="support_section">支持 Material Notes</string>
+    <string name="support_sponsor">GitHub Sponsor</string>
+    <string name="support_sponsor_desc">定期捐赠</string>
 </resources>

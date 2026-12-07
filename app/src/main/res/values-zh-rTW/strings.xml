@@ -210,4 +210,38 @@
     <string name="make_copy">建立副本</string>
     <string name="no_archived_title">沒有已封存的筆記</string>
     <string name="no_archived_hint">封存的筆記會顯示在這裡。</string>
+
+
+    <!-- About hub -->
+    <string name="about_card_title">什麼是 Material Notes？</string>
+    <string name="about_description">Material Notes 是一款簡單、私密的 Android 筆記應用程式。你可以撰寫筆記、新增標籤、釘選重要內容、為卡片上色並附加相片。所有內容都保存在你的裝置上，你可以隨時匯出 ZIP 備份。</string>
+    <string name="contact_discord">Discord</string>
+    <string name="contact_github">GitHub</string>
+    <string name="contact_mail">郵件</string>
+    <string name="contact_section">聯絡</string>
+    <string name="contact_x">X</string>
+    <string name="libraries_licenses">程式庫與授權</string>
+    <string name="libraries_licenses_desc">開源授權與第三方聲明</string>
+    <string name="license_full">完整授權</string>
+    <string name="license_unavailable">授權文字無法使用。</string>
+    <string name="license_view">查看授權</string>
+    <string name="licenses_app">Material Notes</string>
+    <string name="licenses_notices">第三方聲明</string>
+    <string name="licenses_third_party">第三方元件</string>
+    <string name="licenses_title">授權</string>
+    <string name="more_apps_org">Material Apps</string>
+    <string name="more_apps_row_desc">查看更多 Material 風格的開源應用程式。</string>
+    <string name="more_apps_section">更多 Material 應用程式</string>
+    <string name="privacy_policy">隱私權政策</string>
+    <string name="privacy_policy_desc">閱讀完整的隱私權政策</string>
+    <string name="source_code">原始碼</string>
+    <string name="source_code_desc">在 GitHub 上查看 Material Notes</string>
+    <string name="support_coffee">Buy Me a Coffee</string>
+    <string name="support_coffee_desc">一次性打賞</string>
+    <string name="support_donate_intro">Material Notes 是免費的開源軟體。如果它對你有幫助，你可以支援它。</string>
+    <string name="support_more_ways">更多支援方式</string>
+    <string name="support_more_ways_desc">在 GitHub 上加星號、回報問題或貢獻程式碼</string>
+    <string name="support_section">支援 Material Notes</string>
+    <string name="support_sponsor">GitHub Sponsor</string>
+    <string name="support_sponsor_desc">定期捐款</string>
 </resources>

@@ -215,4 +215,38 @@
     <string name="make_copy">Crea una copia</string>
     <string name="no_archived_title">Nessuna nota archiviata</string>
     <string name="no_archived_hint">Le note archiviate appariranno qui.</string>
+
+
+    <!-- About hub -->
+    <string name="about_card_title">Che cos’è Material Notes?</string>
+    <string name="about_description">Material Notes è un’app per note semplice e privata per Android. Scrivi note, aggiungi etichette, fissa ciò che conta, colora le schede e allega foto. Tutto resta sul tuo dispositivo e puoi esportare un backup ZIP quando vuoi.</string>
+    <string name="contact_discord">Discord</string>
+    <string name="contact_github">GitHub</string>
+    <string name="contact_mail">Email</string>
+    <string name="contact_section">Contatti</string>
+    <string name="contact_x">X</string>
+    <string name="libraries_licenses">Librerie e licenze</string>
+    <string name="libraries_licenses_desc">Licenze open source e note di terze parti</string>
+    <string name="license_full">Licenza completa</string>
+    <string name="license_unavailable">Testo della licenza non disponibile.</string>
+    <string name="license_view">Visualizza licenza</string>
+    <string name="licenses_app">Material Notes</string>
+    <string name="licenses_notices">Note di terze parti</string>
+    <string name="licenses_third_party">Componenti di terze parti</string>
+    <string name="licenses_title">Licenze</string>
+    <string name="more_apps_org">Material Apps</string>
+    <string name="more_apps_row_desc">Scopri altre app open source in stile Material.</string>
+    <string name="more_apps_section">Altre app Material</string>
+    <string name="privacy_policy">Informativa sulla privacy</string>
+    <string name="privacy_policy_desc">Leggi l’informativa completa</string>
+    <string name="source_code">Codice sorgente</string>
+    <string name="source_code_desc">Vedi Material Notes su GitHub</string>
+    <string name="support_coffee">Buy Me a Coffee</string>
+    <string name="support_coffee_desc">Mancia una tantum</string>
+    <string name="support_donate_intro">Material Notes è software libero e open source. Se ti è utile, puoi sostenerlo.</string>
+    <string name="support_more_ways">Altri modi per sostenere</string>
+    <string name="support_more_ways_desc">Aggiungi una stella, segnala bug o contribuisci su GitHub</string>
+    <string name="support_section">Sostieni Material Notes</string>
+    <string name="support_sponsor">GitHub Sponsor</string>
+    <string name="support_sponsor_desc">Donazione ricorrente</string>
 </resources>

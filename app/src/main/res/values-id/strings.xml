@@ -211,4 +211,38 @@
     <string name="make_copy">Buat salinan</string>
     <string name="no_archived_title">Tidak ada catatan di arsip</string>
     <string name="no_archived_hint">Catatan yang diarsipkan akan muncul di sini.</string>
+
+
+    <!-- About hub -->
+    <string name="about_card_title">Apa itu Material Notes?</string>
+    <string name="about_description">Material Notes adalah aplikasi catatan sederhana dan privat untuk Android. Tulis catatan, tambahkan label, sematkan yang penting, beri warna kartu, dan lampirkan foto. Semuanya tetap di perangkat Anda, dan Anda dapat mengekspor cadangan ZIP kapan saja.</string>
+    <string name="contact_discord">Discord</string>
+    <string name="contact_github">GitHub</string>
+    <string name="contact_mail">Email</string>
+    <string name="contact_section">Kontak</string>
+    <string name="contact_x">X</string>
+    <string name="libraries_licenses">Pustaka dan lisensi</string>
+    <string name="libraries_licenses_desc">Lisensi open source dan pemberitahuan pihak ketiga</string>
+    <string name="license_full">Lisensi lengkap</string>
+    <string name="license_unavailable">Teks lisensi tidak tersedia.</string>
+    <string name="license_view">Lihat lisensi</string>
+    <string name="licenses_app">Material Notes</string>
+    <string name="licenses_notices">Pemberitahuan pihak ketiga</string>
+    <string name="licenses_third_party">Komponen pihak ketiga</string>
+    <string name="licenses_title">Lisensi</string>
+    <string name="more_apps_org">Material Apps</string>
+    <string name="more_apps_row_desc">Lihat lebih banyak aplikasi open source bergaya Material.</string>
+    <string name="more_apps_section">Aplikasi Material lainnya</string>
+    <string name="privacy_policy">Kebijakan privasi</string>
+    <string name="privacy_policy_desc">Baca kebijakan privasi selengkapnya</string>
+    <string name="source_code">Kode sumber</string>
+    <string name="source_code_desc">Lihat Material Notes di GitHub</string>
+    <string name="support_coffee">Buy Me a Coffee</string>
+    <string name="support_coffee_desc">Tip sekali</string>
+    <string name="support_donate_intro">Material Notes gratis dan open source. Jika bermanfaat, Anda dapat mendukungnya.</string>
+    <string name="support_more_ways">Cara lain untuk mendukung</string>
+    <string name="support_more_ways_desc">Beri bintang, laporkan bug, atau berkontribusi di GitHub</string>
+    <string name="support_section">Dukung Material Notes</string>
+    <string name="support_sponsor">GitHub Sponsor</string>
+    <string name="support_sponsor_desc">Donasi berulang</string>
 </resources>

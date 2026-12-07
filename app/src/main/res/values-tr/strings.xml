@@ -215,4 +215,38 @@
     <string name="make_copy">Kopya oluştur</string>
     <string name="no_archived_title">Arşivlenmiş not yok</string>
     <string name="no_archived_hint">Arşivlenen notlar burada görünür.</string>
+
+
+    <!-- About hub -->
+    <string name="about_card_title">Material Notes nedir?</string>
+    <string name="about_description">Material Notes, Android için basit ve gizliliğe önem veren bir not uygulamasıdır. Not yazın, etiket ekleyin, önemli olanları sabitleyin, kartları renklendirin ve fotoğraf ekleyin. Her şey cihazınızda kalır ve istediğiniz zaman ZIP yedeği dışa aktarabilirsiniz.</string>
+    <string name="contact_discord">Discord</string>
+    <string name="contact_github">GitHub</string>
+    <string name="contact_mail">E-posta</string>
+    <string name="contact_section">İletişim</string>
+    <string name="contact_x">X</string>
+    <string name="libraries_licenses">Kitaplıklar ve lisanslar</string>
+    <string name="libraries_licenses_desc">Açık kaynak lisansları ve üçüncü taraf bildirimleri</string>
+    <string name="license_full">Tam lisans</string>
+    <string name="license_unavailable">Lisans metni kullanılamıyor.</string>
+    <string name="license_view">Lisansı görüntüle</string>
+    <string name="licenses_app">Material Notes</string>
+    <string name="licenses_notices">Üçüncü taraf bildirimleri</string>
+    <string name="licenses_third_party">Üçüncü taraf bileşenler</string>
+    <string name="licenses_title">Lisanslar</string>
+    <string name="more_apps_org">Material Apps</string>
+    <string name="more_apps_row_desc">Material tarzındaki diğer açık kaynak uygulamaları keşfedin.</string>
+    <string name="more_apps_section">Diğer Material uygulamaları</string>
+    <string name="privacy_policy">Gizlilik politikası</string>
+    <string name="privacy_policy_desc">Gizlilik politikasının tamamını okuyun</string>
+    <string name="source_code">Kaynak kodu</string>
+    <string name="source_code_desc">Material Notes’u GitHub’da görüntüleyin</string>
+    <string name="support_coffee">Buy Me a Coffee</string>
+    <string name="support_coffee_desc">Tek seferlik bahşiş</string>
+    <string name="support_donate_intro">Material Notes ücretsiz ve açık kaynaklıdır. İşinize yarıyorsa destekleyebilirsiniz.</string>
+    <string name="support_more_ways">Desteklemenin diğer yolları</string>
+    <string name="support_more_ways_desc">GitHub’da yıldız verin, hata bildirin veya katkıda bulunun</string>
+    <string name="support_section">Material Notes’u destekle</string>
+    <string name="support_sponsor">GitHub Sponsor</string>
+    <string name="support_sponsor_desc">Düzenli bağış</string>
 </resources>

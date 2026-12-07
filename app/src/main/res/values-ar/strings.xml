@@ -235,4 +235,38 @@
     <string name="make_copy">إنشاء نسخة</string>
     <string name="no_archived_title">لا توجد ملاحظات مؤرشفة</string>
     <string name="no_archived_hint">ستظهر الملاحظات المؤرشفة هنا.</string>
+
+
+    <!-- About hub -->
+    <string name="about_card_title">ما هو Material Notes؟</string>
+    <string name="about_description">Material Notes تطبيق بسيط وخاص لتدوين الملاحظات على Android. اكتب الملاحظات، وأضف التسميات، وثبّت المهم، ولوّن البطاقات، وأرفق الصور. يبقى كل شيء على جهازك، ويمكنك تصدير نسخة احتياطية ZIP متى أردت.</string>
+    <string name="contact_discord">Discord</string>
+    <string name="contact_github">GitHub</string>
+    <string name="contact_mail">البريد</string>
+    <string name="contact_section">التواصل</string>
+    <string name="contact_x">X</string>
+    <string name="libraries_licenses">المكتبات والتراخيص</string>
+    <string name="libraries_licenses_desc">تراخيص مفتوحة المصدر وإشعارات الأطراف الثالثة</string>
+    <string name="license_full">الترخيص الكامل</string>
+    <string name="license_unavailable">نص الترخيص غير متاح.</string>
+    <string name="license_view">عرض الترخيص</string>
+    <string name="licenses_app">Material Notes</string>
+    <string name="licenses_notices">إشعارات الأطراف الثالثة</string>
+    <string name="licenses_third_party">مكوّنات طرف ثالث</string>
+    <string name="licenses_title">التراخيص</string>
+    <string name="more_apps_org">Material Apps</string>
+    <string name="more_apps_row_desc">اطّلع على مزيد من تطبيقات Material مفتوحة المصدر.</string>
+    <string name="more_apps_section">تطبيقات Material أخرى</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="privacy_policy_desc">اقرأ سياسة الخصوصية كاملة</string>
+    <string name="source_code">الشيفرة المصدرية</string>
+    <string name="source_code_desc">اعرض Material Notes على GitHub</string>
+    <string name="support_coffee">Buy Me a Coffee</string>
+    <string name="support_coffee_desc">إكرامية لمرة واحدة</string>
+    <string name="support_donate_intro">Material Notes برنامج حر ومفتوح المصدر. إذا كان مفيدًا لك، يمكنك دعمه.</string>
+    <string name="support_more_ways">طرق أخرى للدعم</string>
+    <string name="support_more_ways_desc">أضف نجمة، أو أبلغ عن خطأ، أو ساهم على GitHub</string>
+    <string name="support_section">ادعم Material Notes</string>
+    <string name="support_sponsor">GitHub Sponsor</string>
+    <string name="support_sponsor_desc">تبرع متكرر</string>
 </resources>

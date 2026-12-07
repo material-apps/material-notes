@@ -210,4 +210,38 @@
     <string name="make_copy">복사본 만들기</string>
     <string name="no_archived_title">보관된 메모가 없습니다</string>
     <string name="no_archived_hint">보관한 메모가 여기에 표시됩니다.</string>
+
+
+    <!-- About hub -->
+    <string name="about_card_title">Material Notes란?</string>
+    <string name="about_description">Material Notes는 Android용 간단하고 개인 정보를 보호하는 메모 앱입니다. 메모를 쓰고, 라벨을 추가하고, 중요한 항목을 고정하고, 카드에 색을 입히고, 사진을 첨부하세요. 모든 내용은 기기에 보관되며 언제든지 ZIP 백업을 내보낼 수 있습니다.</string>
+    <string name="contact_discord">Discord</string>
+    <string name="contact_github">GitHub</string>
+    <string name="contact_mail">메일</string>
+    <string name="contact_section">연락처</string>
+    <string name="contact_x">X</string>
+    <string name="libraries_licenses">라이브러리 및 라이선스</string>
+    <string name="libraries_licenses_desc">오픈 소스 라이선스 및 제3자 고지</string>
+    <string name="license_full">전체 라이선스</string>
+    <string name="license_unavailable">라이선스 텍스트를 사용할 수 없습니다.</string>
+    <string name="license_view">라이선스 보기</string>
+    <string name="licenses_app">Material Notes</string>
+    <string name="licenses_notices">제3자 고지</string>
+    <string name="licenses_third_party">제3자 구성 요소</string>
+    <string name="licenses_title">라이선스</string>
+    <string name="more_apps_org">Material Apps</string>
+    <string name="more_apps_row_desc">Material 스타일의 오픈 소스 앱을 더 찾아보세요.</string>
+    <string name="more_apps_section">더 많은 Material 앱</string>
+    <string name="privacy_policy">개인정보처리방침</string>
+    <string name="privacy_policy_desc">전체 개인정보처리방침 읽기</string>
+    <string name="source_code">소스 코드</string>
+    <string name="source_code_desc">GitHub에서 Material Notes 보기</string>
+    <string name="support_coffee">Buy Me a Coffee</string>
+    <string name="support_coffee_desc">일회성 팁</string>
+    <string name="support_donate_intro">Material Notes는 무료 오픈 소스 소프트웨어입니다. 도움이 된다면 후원할 수 있습니다.</string>
+    <string name="support_more_ways">다른 후원 방법</string>
+    <string name="support_more_ways_desc">GitHub에서 스타를 누르거나 버그를 신고하거나 기여하세요</string>
+    <string name="support_section">Material Notes 후원</string>
+    <string name="support_sponsor">GitHub Sponsor</string>
+    <string name="support_sponsor_desc">정기 후원</string>
 </resources>

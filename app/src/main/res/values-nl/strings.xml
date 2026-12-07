@@ -215,4 +215,38 @@
     <string name="make_copy">Kopie maken</string>
     <string name="no_archived_title">Geen gearchiveerde notities</string>
     <string name="no_archived_hint">Gearchiveerde notities verschijnen hier.</string>
+
+
+    <!-- About hub -->
+    <string name="about_card_title">Wat is Material Notes?</string>
+    <string name="about_description">Material Notes is een eenvoudige, privacyvriendelijke notitie-app voor Android. Schrijf notities, voeg labels toe, pin wat belangrijk is, geef kaarten een kleur en voeg foto’s toe. Alles blijft op je apparaat en je kunt wanneer je wilt een ZIP-back-up exporteren.</string>
+    <string name="contact_discord">Discord</string>
+    <string name="contact_github">GitHub</string>
+    <string name="contact_mail">E-mail</string>
+    <string name="contact_section">Contact</string>
+    <string name="contact_x">X</string>
+    <string name="libraries_licenses">Bibliotheken en licenties</string>
+    <string name="libraries_licenses_desc">Open-source licenties en kennisgevingen van derden</string>
+    <string name="license_full">Volledige licentie</string>
+    <string name="license_unavailable">Licentietekst niet beschikbaar.</string>
+    <string name="license_view">Licentie bekijken</string>
+    <string name="licenses_app">Material Notes</string>
+    <string name="licenses_notices">Kennisgevingen van derden</string>
+    <string name="licenses_third_party">Componenten van derden</string>
+    <string name="licenses_title">Licenties</string>
+    <string name="more_apps_org">Material Apps</string>
+    <string name="more_apps_row_desc">Ontdek meer open-source-apps in Material-stijl.</string>
+    <string name="more_apps_section">Meer Material-apps</string>
+    <string name="privacy_policy">Privacybeleid</string>
+    <string name="privacy_policy_desc">Lees het volledige privacybeleid</string>
+    <string name="source_code">Broncode</string>
+    <string name="source_code_desc">Bekijk Material Notes op GitHub</string>
+    <string name="support_coffee">Buy Me a Coffee</string>
+    <string name="support_coffee_desc">Eenmalige fooi</string>
+    <string name="support_donate_intro">Material Notes is vrije en open-source software. Als het je helpt, kun je het steunen.</string>
+    <string name="support_more_ways">Meer manieren om te steunen</string>
+    <string name="support_more_ways_desc">Ster geven, bugs melden of bijdragen op GitHub</string>
+    <string name="support_section">Material Notes steunen</string>
+    <string name="support_sponsor">GitHub Sponsor</string>
+    <string name="support_sponsor_desc">Terugkerende donatie</string>
 </resources>
