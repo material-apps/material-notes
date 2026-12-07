@@ -327,7 +327,9 @@ fun NotesScreen(
                             viewModel = viewModel,
                             viewMode = viewModel.viewMode,
                             selectedIds = selectedIds.toSet(),
-                            canReorder = viewModel.sortOrder == SettingsPrefs.SORT_CUSTOM,
+                            // Dragging is always available; a drag started from a sorted view
+                            // adopts that displayed order as the custom order.
+                            canReorder = true,
                             onNoteClick = { note ->
                                 if (selectionMode) toggleSelection(note.id) else onOpenNote(note)
                             },
@@ -863,6 +865,11 @@ private fun NotesList(
     }
 
     fun beginDrag(id: String) {
+        // A sorted view would immediately undo the manual order after a drop, so adopt the
+        // currently displayed sequence as the custom order before the drag starts.
+        if (viewModel.sortOrder != SettingsPrefs.SORT_CUSTOM) {
+            viewModel.adoptDisplayedOrder(notes.map { it.id })
+        }
         val visual: DragVisual
         val anchors: Map<String, Float>
         if (viewMode == SettingsPrefs.VIEW_STAGGERED) {

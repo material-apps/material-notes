@@ -274,6 +274,40 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
+     * Rewrites the stored order so the notes in [displayedIds] keep their displayed sequence,
+     * then switches to custom order. Called when a drag starts from Created/Modified sort so the
+     * drop position remains meaningful after the sort changes. Notes outside the displayed list
+     * keep their existing slots.
+     */
+    fun adoptDisplayedOrder(displayedIds: List<String>) {
+        if (sortOrder == SettingsPrefs.SORT_CUSTOM) return
+        viewModelScope.launch {
+            mutex.withLock {
+                if (sortOrder == SettingsPrefs.SORT_CUSTOM) return@withLock
+                val byId = notes.associateBy { it.id }
+                val displayed = displayedIds.toSet()
+                val slots = notes.indices.filter { notes[it].id in displayed }
+                if (slots.size != displayedIds.size) return@withLock
+                if (displayedIds.any { it !in byId }) return@withLock
+                val reordered = notes.toMutableList()
+                slots.forEachIndexed { index, slot ->
+                    reordered[slot] = byId.getValue(displayedIds[index])
+                }
+                val renumbered = reordered.mapIndexed { index, note ->
+                    note.copy(order = index + 1L)
+                }
+                notes = renumbered
+                sortOrder = SettingsPrefs.SORT_CUSTOM
+                SettingsPrefs.setSortOrder(getApplication(), SettingsPrefs.SORT_CUSTOM)
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching { NoteStore.save(getApplication(), renumbered) }.isSuccess
+                }
+                if (!saved) storageError = StorageError.SAVE
+            }
+        }
+    }
+
+    /**
      * Applies [transform] to every note in [ids] and persists the list once. The transform gets
      * the shared timestamp so archive and label changes stay consistent within the batch.
      */
