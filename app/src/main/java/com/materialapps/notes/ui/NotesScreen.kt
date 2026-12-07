@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,10 +36,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -69,6 +73,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
@@ -78,6 +83,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -92,6 +98,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.materialapps.notes.R
 import com.materialapps.notes.data.AttachmentStore
 import com.materialapps.notes.data.SettingsPrefs
@@ -293,6 +300,7 @@ fun NotesScreen(
                             viewModel = viewModel,
                             viewMode = viewModel.viewMode,
                             selectedIds = selectedIds.toSet(),
+                            canReorder = viewModel.sortOrder == SettingsPrefs.SORT_CUSTOM,
                             onNoteClick = { note ->
                                 if (selectionMode) toggleSelection(note.id) else onOpenNote(note)
                             },
@@ -796,6 +804,7 @@ private fun NotesList(
     viewModel: NotesViewModel,
     viewMode: String,
     selectedIds: Set<String>,
+    canReorder: Boolean,
     onNoteClick: (Note) -> Unit,
     onNoteLongClick: (Note) -> Unit,
     modifier: Modifier = Modifier,
@@ -804,10 +813,90 @@ private fun NotesList(
     val pinned = notes.filter { it.pinned }
     val others = notes.filterNot { it.pinned }
     val sections = pinned.isNotEmpty()
+    val noteMap = remember(notes) { notes.associateBy { it.id } }
+    val gridState = rememberLazyStaggeredGridState()
+    val listState = rememberLazyListState()
+    var draggedId by remember { mutableStateOf<String?>(null) }
+    var dragOffset by remember { mutableStateOf(Offset.Zero) }
+
+    fun resetDrag() {
+        draggedId = null
+        dragOffset = Offset.Zero
+    }
+
+    fun finishGridDrop() {
+        val id = draggedId
+        if (id == null) {
+            resetDrag()
+            return
+        }
+        val dragged = noteMap[id] ?: run {
+            resetDrag()
+            return
+        }
+        val base = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == id } ?: run {
+            resetDrag()
+            return
+        }
+        val center = Offset(
+            base.offset.x + base.size.width / 2f + dragOffset.x,
+            base.offset.y + base.size.height / 2f + dragOffset.y,
+        )
+        var bestId: String? = null
+        var bestDistance = Float.MAX_VALUE
+        gridState.layoutInfo.visibleItemsInfo.forEach { item ->
+            val targetId = item.key as? String ?: return@forEach
+            val target = noteMap[targetId] ?: return@forEach
+            if (targetId == id || target.pinned != dragged.pinned) return@forEach
+            val dx = item.offset.x + item.size.width / 2f - center.x
+            val dy = item.offset.y + item.size.height / 2f - center.y
+            val distance = dx * dx + dy * dy
+            if (distance < bestDistance) {
+                bestDistance = distance
+                bestId = targetId
+            }
+        }
+        bestId?.let { viewModel.moveNote(id, it) }
+        resetDrag()
+    }
+
+    fun finishListDrop() {
+        val id = draggedId
+        if (id == null) {
+            resetDrag()
+            return
+        }
+        val dragged = noteMap[id] ?: run {
+            resetDrag()
+            return
+        }
+        val base = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == id } ?: run {
+            resetDrag()
+            return
+        }
+        val draggedCenter = base.offset.y + base.size.height / 2f + dragOffset.y
+        var bestId: String? = null
+        var bestDistance = Float.MAX_VALUE
+        listState.layoutInfo.visibleItemsInfo.forEach { item ->
+            val targetId = item.key as? String ?: return@forEach
+            val target = noteMap[targetId] ?: return@forEach
+            if (targetId == id || target.pinned != dragged.pinned) return@forEach
+            val dy = item.offset.y + item.size.height / 2f - draggedCenter
+            val distance = dy * dy
+            if (distance < bestDistance) {
+                bestDistance = distance
+                bestId = targetId
+            }
+        }
+        bestId?.let { viewModel.moveNote(id, it) }
+        resetDrag()
+    }
+
     if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Fixed(2),
             modifier = modifier.fillMaxSize(),
+            state = gridState,
             contentPadding = contentPadding,
             verticalItemSpacing = 12.dp,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -817,13 +906,31 @@ private fun NotesList(
                     NotesSectionHeader(stringResource(R.string.pinned_section))
                 }
                 staggeredItems(pinned, key = { it.id }) { note ->
-                    NoteCard(
-                        note = note,
-                        viewModel = viewModel,
-                        onClick = { onNoteClick(note) },
-                        onLongClick = { onNoteLongClick(note) },
-                        selected = note.id in selectedIds,
-                    )
+                    Box(
+                        Modifier
+                            .zIndex(if (draggedId == note.id) 1f else 0f)
+                            .graphicsLayer {
+                                if (draggedId == note.id) {
+                                    translationX = dragOffset.x
+                                    translationY = dragOffset.y
+                                }
+                            },
+                    ) {
+                        NoteCard(
+                            note = note,
+                            viewModel = viewModel,
+                            onClick = { onNoteClick(note) },
+                            onLongClick = { onNoteLongClick(note) },
+                            selected = note.id in selectedIds,
+                            showDragHandle = canReorder && note.id in selectedIds,
+                            onDragStart = {
+                                draggedId = note.id
+                                dragOffset = Offset.Zero
+                            },
+                            onDrag = { dragOffset += it },
+                            onDragEnd = { finishGridDrop() },
+                        )
+                    }
                 }
             }
             if (sections && others.isNotEmpty()) {
@@ -832,44 +939,99 @@ private fun NotesList(
                 }
             }
             staggeredItems(others, key = { it.id }) { note ->
-                NoteCard(
-                    note = note,
-                    viewModel = viewModel,
-                    onClick = { onNoteClick(note) },
-                    onLongClick = { onNoteLongClick(note) },
-                    selected = note.id in selectedIds,
-                )
-            }
-        }
-    } else {
-        LazyColumn(
-            modifier = modifier.fillMaxSize(),
-            contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (sections) {
-                item { NotesSectionHeader(stringResource(R.string.pinned_section)) }
-                items(pinned, key = { it.id }) { note ->
+                Box(
+                    Modifier
+                        .zIndex(if (draggedId == note.id) 1f else 0f)
+                        .graphicsLayer {
+                            if (draggedId == note.id) {
+                                translationX = dragOffset.x
+                                translationY = dragOffset.y
+                            }
+                        },
+                ) {
                     NoteCard(
                         note = note,
                         viewModel = viewModel,
                         onClick = { onNoteClick(note) },
                         onLongClick = { onNoteLongClick(note) },
                         selected = note.id in selectedIds,
+                        showDragHandle = canReorder && note.id in selectedIds,
+                        onDragStart = {
+                            draggedId = note.id
+                            dragOffset = Offset.Zero
+                        },
+                        onDrag = { dragOffset += it },
+                        onDragEnd = { finishGridDrop() },
                     )
+                }
+            }
+        }
+    } else {
+        LazyColumn(
+            modifier = modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (sections) {
+                item { NotesSectionHeader(stringResource(R.string.pinned_section)) }
+                items(pinned, key = { it.id }) { note ->
+                    Box(
+                        Modifier
+                            .zIndex(if (draggedId == note.id) 1f else 0f)
+                            .graphicsLayer {
+                                if (draggedId == note.id) {
+                                    translationX = dragOffset.x
+                                    translationY = dragOffset.y
+                                }
+                            },
+                    ) {
+                        NoteCard(
+                            note = note,
+                            viewModel = viewModel,
+                            onClick = { onNoteClick(note) },
+                            onLongClick = { onNoteLongClick(note) },
+                            selected = note.id in selectedIds,
+                            showDragHandle = canReorder && note.id in selectedIds,
+                            onDragStart = {
+                                draggedId = note.id
+                                dragOffset = Offset.Zero
+                            },
+                            onDrag = { dragOffset += it },
+                            onDragEnd = { finishListDrop() },
+                        )
+                    }
                 }
             }
             if (sections && others.isNotEmpty()) {
                 item { NotesSectionHeader(stringResource(R.string.others_section)) }
             }
             items(others, key = { it.id }) { note ->
-                NoteCard(
-                    note = note,
-                    viewModel = viewModel,
-                    onClick = { onNoteClick(note) },
-                    onLongClick = { onNoteLongClick(note) },
-                    selected = note.id in selectedIds,
-                )
+                Box(
+                    Modifier
+                        .zIndex(if (draggedId == note.id) 1f else 0f)
+                        .graphicsLayer {
+                            if (draggedId == note.id) {
+                                translationX = dragOffset.x
+                                translationY = dragOffset.y
+                            }
+                        },
+                ) {
+                    NoteCard(
+                        note = note,
+                        viewModel = viewModel,
+                        onClick = { onNoteClick(note) },
+                        onLongClick = { onNoteLongClick(note) },
+                        selected = note.id in selectedIds,
+                        showDragHandle = canReorder && note.id in selectedIds,
+                        onDragStart = {
+                            draggedId = note.id
+                            dragOffset = Offset.Zero
+                        },
+                        onDrag = { dragOffset += it },
+                        onDragEnd = { finishListDrop() },
+                    )
+                }
             }
         }
     }
@@ -893,6 +1055,10 @@ internal fun NoteCard(
     dateLabel: String? = null,
     onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
+    showDragHandle: Boolean = false,
+    onDragStart: () -> Unit = {},
+    onDrag: (Offset) -> Unit = {},
+    onDragEnd: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val labelNames = viewModel.labelNames(note.labelIds)
@@ -931,41 +1097,75 @@ internal fun NoteCard(
             contentColor = palette.content,
         ),
     ) {
-        Column {
-            if (note.images.isNotEmpty()) {
-                NoteCardImages(
-                    context = context,
-                    images = note.images.take(3),
-                )
-            }
-            Column(Modifier.padding(20.dp)) {
-                if (labelNames.isNotEmpty()) {
-                    Text(
-                        text = labelNames.joinToString(" · "),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = palette.muted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(bottom = 6.dp),
+        Box {
+            Column {
+                if (note.images.isNotEmpty()) {
+                    NoteCardImages(
+                        context = context,
+                        images = note.images.take(3),
                     )
                 }
-                Text(
-                    text = note.title.ifBlank { stringResource(R.string.untitled) },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.content,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = previewFor(note.body).ifBlank {
-                        stringResource(R.string.no_additional_text)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.muted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+                Column(Modifier.padding(20.dp)) {
+                    if (labelNames.isNotEmpty()) {
+                        Text(
+                            text = labelNames.joinToString(" · "),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = palette.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                    }
+                    Text(
+                        text = note.title.ifBlank { stringResource(R.string.untitled) },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.content,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = previewFor(note.body).ifBlank {
+                            stringResource(R.string.no_additional_text)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.muted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            }
+            if (showDragHandle) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                                .copy(alpha = 0.92f),
+                        )
+                        .pointerInput(note.id) {
+                            detectDragGestures(
+                                onDragStart = { onDragStart() },
+                                onDrag = { change, amount ->
+                                    change.consume()
+                                    onDrag(amount)
+                                },
+                                onDragEnd = onDragEnd,
+                                onDragCancel = onDragEnd,
+                            )
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_drag_indicator),
+                        contentDescription = stringResource(R.string.sort_notes),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
