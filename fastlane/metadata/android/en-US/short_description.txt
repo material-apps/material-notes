@@ -1,1 +1,1 @@
-Offline notes. No permissions, no tracking.
+Private, lightweight Material 3 Expressive notes.
