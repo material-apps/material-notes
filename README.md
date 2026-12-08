@@ -9,6 +9,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="License: GPL-3.0-or-later"></a>
   <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&amp;logoColor=white" alt="Android 8.0+"></a>
+  <a href="https://github.com/sponsors/potatameister"><img src="https://img.shields.io/badge/Sponsor-Material%20Notes-EA4AAA" alt="Sponsor Material Notes"></a>
 </p>
 
 Built with Kotlin and Jetpack Compose using Material 3 Expressive, with adaptive
