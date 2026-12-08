@@ -140,6 +140,7 @@
     <string name="app_language">لغة التطبيق</string>
     <string name="language_title">اللغة</string>
     <string name="language_hint">اختر اللغة المستخدمة في هذا التطبيق.</string>
+    <string name="language_machine_note">معظم الترجمات آلية، لذا قد تكون بعض الصياغات غير مثالية. نرحب بالتصحيحات.</string>
     <string name="language_option_system">افتراضي النظام</string>
     <string name="data_section">البيانات</string>
     <string name="export_backup">تصدير نسخة احتياطية</string>

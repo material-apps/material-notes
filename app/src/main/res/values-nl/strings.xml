@@ -140,6 +140,7 @@
     <string name="app_language">App-taal</string>
     <string name="language_title">Taal</string>
     <string name="language_hint">Kies de taal die in deze app wordt gebruikt.</string>
+    <string name="language_machine_note">De meeste vertalingen zijn automatisch gemaakt, dus sommige formuleringen kunnen onvolmaakt zijn. Correcties zijn welkom.</string>
     <string name="language_option_system">Systeemstandaard</string>
     <string name="data_section">Gegevens</string>
     <string name="export_backup">Back-up exporteren</string>

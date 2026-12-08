@@ -140,6 +140,7 @@
     <string name="app_language">Langue de l’application</string>
     <string name="language_title">Langue</string>
     <string name="language_hint">Choisissez la langue de cette application.</string>
+    <string name="language_machine_note">La plupart des traductions sont automatiques ; certaines formulations peuvent être imparfaites. Les corrections sont bienvenues.</string>
     <string name="language_option_system">Par défaut du système</string>
     <string name="data_section">Données</string>
     <string name="export_backup">Exporter une sauvegarde</string>

@@ -140,6 +140,7 @@
     <string name="app_language">Uygulama dili</string>
     <string name="language_title">Dil</string>
     <string name="language_hint">Bu uygulamada kullanılacak dili seçin.</string>
+    <string name="language_machine_note">Çevirilerin çoğu makineyle yapıldığından bazı ifadeler kusurlu olabilir. Düzeltmeler memnuniyetle karşılanır.</string>
     <string name="language_option_system">Sistem varsayılanı</string>
     <string name="data_section">Veriler</string>
     <string name="export_backup">Yedeği dışa aktar</string>

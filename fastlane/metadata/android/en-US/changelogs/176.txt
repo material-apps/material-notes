@@ -1,0 +1,3 @@
+Open the drawer with a swipe, not only the menu button.
+Added an honest note that most translations are machine-generated.
+Release builds now also produce an Android App Bundle for stores.

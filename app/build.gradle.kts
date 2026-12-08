@@ -9,6 +9,9 @@ val releaseKeystoreFile = System.getenv("ANDROID_KEYSTORE_FILE")
 val releaseKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
 val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
 val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+// F-Droid builds from source and signs the APK itself, so its recipe passes
+// -PallowUnsignedRelease=true. CI never sets this; missing CI secrets still fail.
+val allowUnsignedRelease = providers.gradleProperty("allowUnsignedRelease").orNull == "true"
 
 // CI passes these from the pushed tag. Local builds keep the previous defaults.
 val appVersionName = providers.gradleProperty("appVersionName").getOrElse("0.1")
@@ -30,7 +33,7 @@ val missingReleaseSigning = buildList {
 
 // Never let a release build run without complete signing configuration.
 gradle.taskGraph.whenReady {
-    if (missingReleaseSigning.isNotEmpty() &&
+    if (!allowUnsignedRelease && missingReleaseSigning.isNotEmpty() &&
         gradle.taskGraph.allTasks.any { it.name.contains("Release") }
     ) {
         throw GradleException(
@@ -55,11 +58,13 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            releaseKeystoreFile?.let { storeFile = file(it) }
-            storePassword = releaseKeystorePassword
-            keyAlias = releaseKeyAlias
-            keyPassword = releaseKeyPassword
+        if (!allowUnsignedRelease) {
+            create("release") {
+                releaseKeystoreFile?.let { storeFile = file(it) }
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
@@ -71,7 +76,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            if (!allowUnsignedRelease) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

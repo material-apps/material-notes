@@ -246,6 +246,12 @@ fun SettingsScreen(
                         onClick = { dialog = "language" },
                     )
                 }
+                Text(
+                    text = stringResource(R.string.language_machine_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                )
             }
 
             SettingsSection(title = stringResource(R.string.data_section)) {

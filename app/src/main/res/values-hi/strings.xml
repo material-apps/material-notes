@@ -140,6 +140,7 @@
     <string name="app_language">ऐप भाषा</string>
     <string name="language_title">भाषा</string>
     <string name="language_hint">इस ऐप में उपयोग होने वाली भाषा चुनें।</string>
+    <string name="language_machine_note">अधिकांश अनुवाद मशीन द्वारा किए गए हैं, इसलिए कुछ शब्दावली अपूर्ण हो सकती है। सुधारों का स्वागत है।</string>
     <string name="language_option_system">सिस्टम डिफ़ॉल्ट</string>
     <string name="data_section">डेटा</string>
     <string name="export_backup">बैकअप निर्यात करें</string>

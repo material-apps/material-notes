@@ -54,11 +54,13 @@ manual dispatch. Versions come from the tag (`vMAJOR.MINOR` or
 `123`. Malformed tags fail before building.
 
 Tag builds require every signing secret, decode the keystore, build
-`assembleRelease` with R8, fail if the APK is unsigned, verify its signature with
-`apksigner`, warn if it exceeds 10 MB, upload the APK and R8 mapping as
-artifacts, and publish a GitHub Release named after the tag with the APK
-attached. Manual dispatch requires a version input and only uploads the Actions
-artifact; it does not create a GitHub Release. Secrets are never printed.
+`assembleRelease` and `bundleRelease` with R8, fail if either artifact is
+unsigned, verify the APK with `apksigner`, verify the AAB signer with `keytool`,
+warn if the APK exceeds 10 MB, and upload the APK, AAB, and R8 mapping as
+artifacts. Publishing a GitHub Release is explicit: run the workflow from the
+version tag with `publish=true`. A tag push alone builds artifacts only.
+Manual dispatch requires a version input and does not create a GitHub Release
+unless publishing from a tag. Secrets are never printed.
 
 Signing is read from the environment and never committed:
 

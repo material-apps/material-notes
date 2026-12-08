@@ -140,6 +140,7 @@
     <string name="app_language">应用语言</string>
     <string name="language_title">语言</string>
     <string name="language_hint">选择此应用使用的语言。</string>
+    <string name="language_machine_note">大多数翻译由机器生成，部分措辞可能不够准确。欢迎指正。</string>
     <string name="language_option_system">系统默认</string>
     <string name="data_section">数据</string>
     <string name="export_backup">导出备份</string>

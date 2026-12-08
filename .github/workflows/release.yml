@@ -107,7 +107,7 @@ jobs:
             exit 1
           fi
 
-      - name: Build release APK with R8
+      - name: Build release APK and AAB with R8
         shell: bash
         env:
           ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
@@ -124,7 +124,7 @@ jobs:
               exit 1
             fi
           done
-          gradle assembleRelease \
+          gradle assembleRelease bundleRelease \
             -PappVersionName="$APP_VERSION_NAME" \
             -PappVersionCode="$APP_VERSION_CODE" \
             --stacktrace
@@ -170,6 +170,30 @@ jobs:
             echo "::warning title=APK size::Release APK is ${mb} MB, above the 10 MB target."
           fi
 
+      - name: Check AAB and signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          aab="$(find app/build/outputs/bundle/release -maxdepth 1 -name '*.aab' -print -quit)"
+          if [ -z "$aab" ]; then
+            echo "::error title=Missing AAB::No release AAB was produced."
+            exit 1
+          fi
+
+          bytes="$(stat -c '%s' "$aab")"
+          mb="$(awk -v b="$bytes" 'BEGIN { printf "%.2f", b / 1048576 }')"
+          echo "AAB: $aab"
+          echo "Release AAB size: ${mb} MB (${bytes} bytes)"
+          {
+            echo "### Release AAB size"
+            echo ""
+            echo "- AAB: \`$(basename "$aab")\`"
+            echo "- Size: **${mb} MB** (${bytes} bytes)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          keytool -printcert -jarfile "$aab" >/dev/null
+          echo "AAB signer verified."
+
       - name: Verify APK signature
         shell: bash
         run: |
@@ -195,12 +219,13 @@ jobs:
           echo "Verifying signature with $apksigner"
           "$apksigner" verify --print-certs "$apk"
 
-      - name: Upload APK and R8 mapping
+      - name: Upload APK, AAB, and R8 mapping
         uses: actions/upload-artifact@v4
         with:
           name: material-notes-release
           path: |
             app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
             app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
           retention-days: 30

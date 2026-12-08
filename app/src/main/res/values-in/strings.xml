@@ -141,6 +141,7 @@
     <string name="app_language">Bahasa aplikasi</string>
     <string name="language_title">Bahasa</string>
     <string name="language_hint">Pilih bahasa yang digunakan di aplikasi ini.</string>
+    <string name="language_machine_note">Sebagian besar terjemahan dibuat secara mesin, jadi beberapa susunan kata mungkin kurang sempurna. Koreksi sangat diterima.</string>
     <string name="language_option_system">Bawaan sistem</string>
     <string name="data_section">Data</string>
     <string name="export_backup">Ekspor cadangan</string>

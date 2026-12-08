@@ -248,10 +248,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        // Swipe-to-close only: the gesture layer is live while the drawer is open (or still
-        // animating in), so a drag can dismiss it, but a closed drawer has no edge-swipe target.
-        // The menu button remains the only way in.
-        gesturesEnabled = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open,
+        // Swipe both ways: a horizontal drag opens a closed drawer and dismisses an open one.
+        // The editor keeps the gesture off so text selection and image gestures keep priority.
+        gesturesEnabled = !route.startsWith("editor:"),
         // M3 modal scrim: 32% over the scrim role. The stock default is lighter.
         scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f),
         drawerContent = {

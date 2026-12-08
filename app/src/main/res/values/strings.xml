@@ -151,6 +151,7 @@
     <string name="app_language">App language</string>
     <string name="language_title">Language</string>
     <string name="language_hint">Choose the language used in this app.</string>
+    <string name="language_machine_note">Most translations are machine-generated, so some wording may be imperfect. Corrections are welcome.</string>
     <string name="language_option_system">System default</string>
     <string name="language_option_en" translatable="false">English</string>
     <string name="language_option_id" translatable="false">Indonesia</string>
