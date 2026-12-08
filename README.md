@@ -1,91 +1,135 @@
 # Material Notes
 
-A small, fast, offline notes app for Android.
+[![Release](https://github.com/material-apps/material-notes/actions/workflows/release.yml/badge.svg)](https://github.com/material-apps/material-notes/actions/workflows/release.yml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
+[![Website](https://img.shields.io/badge/website-material--apps.github.io-6B4EFF)](https://material-apps.github.io)
+
+A small, private, offline notes app for Android.
 
 Built with Kotlin and Jetpack Compose using Material 3 Expressive, with adaptive
-Dynamic Color and a `#FFC107` fallback seed. Package:
-`com.materialapps.notes`.
+Dynamic Color and a `#FFC107` fallback seed. Package: `com.materialapps.notes`.
+
+![Material Notes](fastlane/metadata/android/en-US/images/featureGraphic.png)
 
 ---
+
+## Install
+
+- **GitHub Releases** — signed APK: [github.com/material-apps/material-notes/releases](https://github.com/material-apps/material-notes/releases)
+- **F-Droid** and **IzzyOnDroid** — planned. Links will be added once the listings are live.
+- Requires **Android 8.0 or newer**.
+- Release APKs are signed. The SHA-256 is published with each release.
+
+The first public release is being prepared. Until it is published, CI artifacts
+are available from the Actions tab.
+
+## Why Material Notes
+
+- **Private by default.** No accounts, ads, analytics, tracking, cloud sync, or
+  background services.
+- **No permissions.** The app does not request `INTERNET` or any other Android
+  permission.
+- **Local data.** Notes and attached photos live in the app's private storage.
+  `android:allowBackup` is disabled; uninstalling removes the data.
+- **Small and fast.** Release builds use R8 full mode and resource shrinking.
+  The APK is about 2.6 MB.
 
 ## Features
 
 - Material 3 Expressive UI with Dynamic Color on Android 12+ and a selectable
-  seed palette that applies when Material You is off
-- Offline-first: notes live on the device and never require a network
-- Keep-style docked search pill that expands into full-screen search with a capsule
-  morph, plus in-pill view and sort controls
-- Notes with collections, search, custom ordering, and sorting by date created or date
-  modified, with relative dates
-- Single-column list or two-column staggered grid, remembered across launches
-- Reader and editor modes with bold, italic, strikethrough, headings, bullet and
+  seed palette when Material You is off
+- Notes with labels, pinning, note colors, and photo attachments
+- Keep-style search pill that expands into full-screen search
+- Single-column list or two-column staggered grid, with custom ordering and
+  sorting by created or modified date
+- Reader and editor modes with headings, bold, italic, strikethrough, bullet and
   numbered lists, checklists, and quotes
-- Autosave with undo and redo; deleting a note can be undone
+- Autosave with undo and redo; deleted notes can be restored
 - Manual ZIP/JSON export and import through the system file picker
-- Text size from 14 to 20sp, system/light/dark theme, twelve theme colors, and an in-app
-  language picker with 15 locales (including RTL Arabic) that persists across launches
-- Localized in 15 languages, with machine translations for the 14 non-English locales
-  (native-speaker review pending)
+- Text size from 14 to 20sp, system/light/dark theme, twelve theme colors, and
+  an in-app language picker
+- 15 locales, including RTL Arabic
 
 ## Privacy
 
-- Zero permissions, including no `INTERNET`
+Material Notes is designed to work without a server:
+
+- Zero permissions, including no internet access
 - No accounts, ads, analytics, or tracking
 - No cloud sync or background services
-- Notes stay in the app's private local storage
+- No data leaves the device unless you explicitly export a backup
+- The camera button opens the system camera app; photos are added through the
+  system photo picker
 
-`android:allowBackup` is disabled. Uninstalling the app removes its data.
+Read the full policy: [material-apps.github.io/privacy/material-notes](https://material-apps.github.io/privacy/material-notes/).
 
-## Light and fast
+## Translations
 
-- Stock Material 3 components, vector assets, no extra dependencies
-- Dynamic Color on Android 12+, dependency-free seed palette on older versions
-- Release builds enable R8 full mode and resource shrinking
-- Target APK size is under 10 MB; CI reports the release APK size
+The app ships with 15 locales. Most non-English translations are
+machine-generated, so some wording may be imperfect. Corrections are welcome via
+[issues](https://github.com/material-apps/material-notes/issues). License bodies
+and legal copyright lines remain in English; only the UI around them is
+translated.
 
-## Build and release
+## Build
 
-Requires JDK 17, Android SDK 37, and Gradle 9.6. Builds run in GitHub Actions
-only; do not build locally.
+Requirements: JDK 17, Android SDK 37, and Gradle 9.6.
 
-The release workflow (`.github/workflows/release.yml`) runs on `v*` tags or by
-manual dispatch. Versions come from the tag (`vMAJOR.MINOR` or
-`vMAJOR.MINOR.PATCH`): `v0.1.23` becomes version name `0.1.23` and version code
-`123`. Malformed tags fail before building.
+Official release builds are produced only in GitHub Actions. For local
+development, use a debug build; do not distribute locally built release
+artifacts.
 
-Tag builds require every signing secret, decode the keystore, build
-`assembleRelease` and `bundleRelease` with R8, fail if either artifact is
-unsigned, verify the APK with `apksigner`, verify the AAB signer with `keytool`,
-warn if the APK exceeds 10 MB, and upload the APK, AAB, and R8 mapping as
-artifacts. Publishing a GitHub Release is explicit: run the workflow from the
+```bash
+./gradlew assembleDebug
+```
+
+The release workflow builds both:
+
+- a signed **APK** for direct installation, and
+- a signed **AAB** for Google Play (available as a workflow artifact).
+
+Publishing a GitHub Release is explicit: run the release workflow from the
 version tag with `publish=true`. A tag push alone builds artifacts only.
-Manual dispatch requires a version input and does not create a GitHub Release
-unless publishing from a tag. Secrets are never printed.
+Signing credentials come from GitHub Secrets and are never committed.
 
-Signing is read from the environment and never committed:
-
-```
-ANDROID_KEYSTORE_BASE64
-ANDROID_KEYSTORE_FILE
-ANDROID_KEYSTORE_PASSWORD
-ANDROID_KEY_ALIAS
-ANDROID_KEY_PASSWORD
-```
-
-`ANDROID_KEYSTORE_BASE64` is used by CI to create `ANDROID_KEYSTORE_FILE`
-temporarily for the build. Never commit a keystore or its credentials.
+See [`.github/workflows/release.yml`](.github/workflows/release.yml) for the
+full release process.
 
 ## Status
 
-UI, offline data layer, and release automation are in place. Planned next steps:
+Material Notes is stable for daily use. Remaining launch work:
 
-- [x] Launcher icon, finalized per `DESIGN.md` with adaptive color
-- [x] Latin-subset Roboto Flex, keeping one variable file with `wght` axis instances
-  (no static weights)
-- [x] `localeConfig` lists all 15 supported locales; all 14 non-English locales are
-  translated (machine translations pending native-speaker review)
-- [ ] Native-speaker review and polish of the machine translations
+- native-speaker review of the machine translations
+- F-Droid and IzzyOnDroid listings
+- phone screenshots for the stores and this README
+
+## Contributing
+
+Issues and pull requests are welcome. Keep changes focused, preserve the
+zero-permission and offline-first design, and avoid adding analytics,
+advertising, tracking, or unnecessary dependencies. Translation fixes should
+edit the matching `app/src/main/res/values-*` files; keep `values-id` and
+`values-in` in sync.
+
+## Security
+
+Please report vulnerabilities privately to [potata@tuta.io](mailto:potata@tuta.io)
+instead of opening a public issue. Include the app version, Android version,
+reproduction steps, and impact. This is a small volunteer project, so responses
+are best effort; there is no bug bounty.
+
+## Support
+
+Material Notes is free and open source. If it helps you:
+
+- [Buy Me a Coffee](https://buymeacoffee.com/potatameister)
+- [GitHub Sponsors](https://github.com/sponsors/potatameister)
+- [Star the repository](https://github.com/material-apps/material-notes)
 
 ## License
 
-GPL-3.0-or-later. See LICENSE. Copyright (C) 2026 Material Apps contributors. Third-party components are listed in THIRD-PARTY-NOTICES.md.
+GPL-3.0-or-later. See [LICENSE](LICENSE). Copyright (C) 2026 Material Apps
+contributors. Third-party components and brand marks are listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and in the app's
+Libraries & licenses screen.
