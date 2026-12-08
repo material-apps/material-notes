@@ -1,16 +1,18 @@
-# Material Notes
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" width="112" alt="Material Notes icon">
+</p>
 
-[![Release](https://github.com/material-apps/material-notes/actions/workflows/release.yml/badge.svg)](https://github.com/material-apps/material-notes/actions/workflows/release.yml)
-[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
-[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
-[![Website](https://img.shields.io/badge/website-material--apps.github.io-6B4EFF)](https://material-apps.github.io)
+<h1 align="center">Material Notes</h1>
 
-A small, private, offline notes app for Android.
+<p align="center"><em>A small, private, offline notes app for Android.</em></p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="License: GPL-3.0-or-later"></a>
+  <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&amp;logoColor=white" alt="Android 8.0+"></a>
+</p>
 
 Built with Kotlin and Jetpack Compose using Material 3 Expressive, with adaptive
 Dynamic Color and a `#FFC107` fallback seed. Package: `com.materialapps.notes`.
-
-![Material Notes](fastlane/metadata/android/en-US/images/featureGraphic.png)
 
 ---
 
