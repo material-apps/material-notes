@@ -22,11 +22,15 @@ and replace this comment with a 2x2 grid.
 
 ## Download
 
-| **Latest release** | **Other stores** |
-| --- | --- |
-| [Signed APK on GitHub Releases](https://github.com/material-apps/material-notes/releases) | F-Droid and IzzyOnDroid — coming soon |
+<p align="center">
+  <a href="https://github.com/material-apps/material-notes/releases">
+    <img src="https://img.shields.io/badge/Download-APK-2EA44F?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download APK">
+  </a>
+  <img src="https://img.shields.io/badge/F--Droid-coming%20soon-9E9E9E?style=for-the-badge&amp;logo=fdroid&amp;logoColor=white" alt="F-Droid coming soon">
+  <img src="https://img.shields.io/badge/IzzyOnDroid-coming%20soon-9E9E9E?style=for-the-badge&amp;logo=fdroid&amp;logoColor=white" alt="IzzyOnDroid coming soon">
+</p>
 
-Requires **Android 8.0 or newer**. Release APKs are signed; the SHA-256 is published with each release.
+<p align="center">Android 8.0+ · signed APK · SHA-256 published with each release</p>
 
 ## Privacy
 
@@ -47,13 +51,20 @@ Read the full policy: [material-apps.github.io/privacy/material-notes](https://m
 
 ## Support
 
-| [Buy Me a Coffee](https://buymeacoffee.com/potatameister) | [GitHub Sponsors](https://github.com/sponsors/potatameister) |
-| :---: | :---: |
-| One-time tip | Recurring donation |
+<p align="center">
+  <a href="https://buymeacoffee.com/potatameister">
+    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-one--time%20tip-FFDD00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee">
+  </a>
+  <a href="https://github.com/sponsors/potatameister">
+    <img src="https://img.shields.io/badge/GitHub%20Sponsors-recurring-EA4AAA?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="GitHub Sponsors">
+  </a>
+</p>
 
 ## Translations
 
-The app ships with 15 locales. Most non-English translations are machine-generated, so some wording may be imperfect. Corrections are welcome. License bodies and legal copyright lines remain in English.
+**Languages:** English · العربية · Deutsch · Español · Français · हिन्दी · Indonesia · Italiano · 日本語 · 한국어 · Nederlands · Português · Türkçe · 简体中文 · 繁體中文
+
+Most non-English translations are machine-generated, so some wording may be imperfect. Corrections are welcome. License bodies and legal copyright lines remain in English.
 
 ## Contributing
 
