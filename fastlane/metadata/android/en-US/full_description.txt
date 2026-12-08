@@ -5,6 +5,7 @@ Write notes, add labels, pin what matters, color cards, and attach photos. Searc
 Everything stays on your device. There are no accounts, ads, analytics, tracking, cloud sync, or internet permission. Export a ZIP backup whenever you want a copy, and import it on any device.
 
 Features:
+
 - Material 3 Expressive design with Dynamic Color
 - Offline notes with labels, pinning, colors, and photos
 - Search, sorting, custom order, list or grid
