@@ -14,9 +14,11 @@
 
 ## Preview
 
-<!-- Add four screenshots to fastlane/metadata/android/en-US/images/phoneScreenshots/ and replace this note with a 2x2 grid. -->
-
-*Screenshots are being prepared for the first public release.*
+<!--
+Screenshots go here. Drop four images in
+fastlane/metadata/android/en-US/images/phoneScreenshots/ (1.png through 4.png)
+and replace this comment with a 2x2 grid.
+-->
 
 ## Download
 
