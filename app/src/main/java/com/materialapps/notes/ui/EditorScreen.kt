@@ -2295,10 +2295,10 @@ private fun NoteBodyField(
                     val contentY = down.position.y + scrollState.value
                     val tapLine = layout.getLineForVerticalPosition(contentY)
                     val rtl = layout.layoutInput.layoutDirection == LayoutDirection.Rtl
-                    val lineStart = layout.getLineStart(tapLine)
-                    val lineEndIncl = layout.getLineEnd(tapLine)
-                    val lineEndVisible = layout.getLineEnd(tapLine, visibleEnd = true)
-                    val paraFinal = tapLine == layout.lineCount - 1 ||
+                    var lineStart = layout.getLineStart(tapLine)
+                    var lineEndIncl = layout.getLineEnd(tapLine)
+                    var lineEndVisible = layout.getLineEnd(tapLine, visibleEnd = true)
+                    var paraFinal = tapLine == layout.lineCount - 1 ||
                         (lineEndIncl > lineStart && lineEndIncl > 0 &&
                             lineEndIncl <= state.text.length &&
                             (state.text[lineEndIncl - 1] == '\n' ||
@@ -2310,18 +2310,87 @@ private fun NoteBodyField(
                     ) {
                         recTarget--
                     }
+                    // Gap retarget (v7): a tap whose y drifts into the blank
+                    // lane (or the top sliver of the next line) after a
+                    // paragraph-final list/check item resolves tapLine to
+                    // that lane/next line before x is consulted, so the
+                    // beyond-end branch below never sees the item line.
+                    // Retarget such taps to the previous item line; the
+                    // recorder and beyond-end branch then use effectiveLine
+                    // values, while defaultOffset and the checkbox branch
+                    // keep using the actual tap position/tapLine semantics.
+                    val prev = tapLine - 1
+                    val gapBottom = if (lineEndVisible - lineStart <= 1) {
+                        layout.getLineBottom(tapLine)
+                    } else {
+                        layout.getLineTop(tapLine) + 4.dp.toPx()
+                    }
+                    var gapMatched = false
+                    var prevParaFinal = false
+                    if (prev >= 0) {
+                        val prevLineStart = layout.getLineStart(prev)
+                        val prevLineEndIncl = layout.getLineEnd(prev)
+                        val prevLineEndVisible =
+                            layout.getLineEnd(prev, visibleEnd = true)
+                        prevParaFinal = prev == layout.lineCount - 1 ||
+                            (prevLineEndIncl > prevLineStart && prevLineEndIncl > 0 &&
+                                prevLineEndIncl <= state.text.length &&
+                                (state.text[prevLineEndIncl - 1] == '\n' ||
+                                    state.text[prevLineEndIncl - 1] == '\uFEFF')) ||
+                            (prevLineEndIncl < state.text.length &&
+                                state.text[prevLineEndIncl] == '\n')
+                        val prevTextStart = prevLineStart.coerceIn(0, state.text.length)
+                        val prevTextEnd =
+                            prevLineEndVisible.coerceIn(prevTextStart, state.text.length)
+                        val prevPrefix = splitLinePrefix(
+                            state.text.subSequence(prevTextStart, prevTextEnd).toString(),
+                        ).first
+                        val prevStyledListCheck = prevPrefix.isNotEmpty() && (
+                            prevPrefix.first() == '•' ||
+                                prevPrefix.first() == '☐' ||
+                                prevPrefix.first() == '☑' ||
+                                numberOf(prevPrefix) != null
+                            )
+                        val xBeyondPrev = if (rtl) {
+                            down.position.x <= layout.getLineLeft(prev)
+                        } else {
+                            down.position.x >= layout.getLineRight(prev)
+                        }
+                        val yInGap = contentY > layout.getLineBottom(prev) &&
+                            contentY <= gapBottom
+                        gapMatched = prevParaFinal && prevStyledListCheck &&
+                            xBeyondPrev && yInGap
+                    }
+                    val effectiveLine = if (gapMatched) prev else tapLine
+                    if (gapMatched) {
+                        lineStart = layout.getLineStart(effectiveLine)
+                        lineEndIncl = layout.getLineEnd(effectiveLine)
+                        lineEndVisible =
+                            layout.getLineEnd(effectiveLine, visibleEnd = true)
+                        paraFinal = prevParaFinal
+                        recTarget = lineEndVisible.coerceIn(0, state.text.length)
+                        if (recTarget > lineStart && recTarget > 0 &&
+                            state.text[recTarget - 1] == '\n'
+                        ) {
+                            recTarget--
+                        }
+                    }
                     // Intent recorder (v5): record this down's position/guard
                     // on EVERY new down and clear any stale arm. Consumes
                     // nothing; the checkbox check below runs unchanged.
                     tapIntentXState.value = down.position.x
                     tapIntentYState.value = contentY
-                    tapIntentGuardTopState.value = layout.getLineTop(tapLine) - 4.dp.toPx()
-                    tapIntentGuardBottomState.value =
-                        layout.getLineBottom(tapLine) + 4.dp.toPx()
-                    tapIntentGuardEdgeState.value = if (rtl) {
-                        layout.getLineLeft(tapLine) + 2.dp.toPx()
+                    tapIntentGuardTopState.value =
+                        layout.getLineTop(effectiveLine) - 4.dp.toPx()
+                    tapIntentGuardBottomState.value = if (gapMatched) {
+                        gapBottom
                     } else {
-                        layout.getLineRight(tapLine) - 2.dp.toPx()
+                        layout.getLineBottom(effectiveLine) + 4.dp.toPx()
+                    }
+                    tapIntentGuardEdgeState.value = if (rtl) {
+                        layout.getLineLeft(effectiveLine) + 2.dp.toPx()
+                    } else {
+                        layout.getLineRight(effectiveLine) - 2.dp.toPx()
                     }
                     tapIntentRtlState.value = rtl
                     tapIntentTargetState.value = if (paraFinal) recTarget else -1
@@ -2371,10 +2440,10 @@ private fun NoteBodyField(
                     )
                     val beyondEnd = if (rtl) {
                         paraFinal && (defaultOffset >= lineEndVisible ||
-                            down.position.x < layout.getLineLeft(tapLine))
+                            down.position.x < layout.getLineLeft(effectiveLine))
                     } else {
                         paraFinal && (defaultOffset >= lineEndVisible ||
-                            down.position.x >= layout.getLineRight(tapLine))
+                            down.position.x >= layout.getLineRight(effectiveLine))
                     }
                     if (beyondEnd) {
                         val target = recTarget
