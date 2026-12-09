@@ -2203,17 +2203,35 @@ private fun NoteBodyField(
     val tapTargetState = remember { mutableStateOf(-1) }
     val tapArmedTextLenState = remember { mutableStateOf(-1) }
     val tapReleasedState = remember { mutableStateOf(false) }
+    val tapIntentXState = remember { mutableStateOf(0f) }
+    val tapIntentYState = remember { mutableStateOf(0f) }
+    val tapIntentGuardEdgeState = remember { mutableStateOf(0f) }
+    val tapIntentGuardTopState = remember { mutableStateOf(0f) }
+    val tapIntentGuardBottomState = remember { mutableStateOf(0f) }
+    val tapIntentTargetState = remember { mutableStateOf(-1) }
+    val tapIntentRtlState = remember { mutableStateOf(false) }
     val input = remember { noteInputTransformation(overrides) }
     val output = remember(highlight, highlightColor) {
         checkboxOutputTransformation(highlight, highlightColor)
     }
     LaunchedEffect(state.text, state.selection, tapReleasedState.value) {
+        fun intentGuardMatches(): Boolean =
+            tapIntentTargetState.value != -1 &&
+                tapIntentTargetState.value == tapTargetState.value &&
+                (if (tapIntentRtlState.value) {
+                    tapIntentXState.value < tapIntentGuardEdgeState.value
+                } else {
+                    tapIntentXState.value > tapIntentGuardEdgeState.value
+                }) &&
+                tapIntentYState.value in
+                    tapIntentGuardTopState.value..tapIntentGuardBottomState.value
         if (tapTargetState.value != -1) {
             if (state.text.length != tapArmedTextLenState.value) {
                 tapTargetState.value = -1
                 tapReleasedState.value = false
             } else if (state.selection.collapsed &&
-                state.selection.start == tapTargetState.value + 1
+                state.selection.start == tapTargetState.value + 1 &&
+                intentGuardMatches()
             ) {
                 placeCursorAt(state, tapTargetState.value)
                 tapTargetState.value = -1
@@ -2221,8 +2239,28 @@ private fun NoteBodyField(
             } else if (tapReleasedState.value && state.selection.collapsed &&
                 state.selection.start == tapTargetState.value
             ) {
-                tapTargetState.value = -1
-                tapReleasedState.value = false
+                // Delayed disarm: our own Final-pass placement must not disarm
+                // the backstop before BasicTextField's deferred downstream
+                // placement to target + 1 lands. Give it a window to arrive;
+                // a selection change during the delay relaunches this effect
+                // and the snap branch above handles it on relaunch.
+                delay(100)
+                if (state.text.length != tapArmedTextLenState.value) {
+                    tapTargetState.value = -1
+                    tapReleasedState.value = false
+                } else if (state.selection.collapsed &&
+                    state.selection.start == tapTargetState.value + 1 &&
+                    intentGuardMatches()
+                ) {
+                    placeCursorAt(state, tapTargetState.value)
+                    tapTargetState.value = -1
+                    tapReleasedState.value = false
+                } else if (state.selection.collapsed &&
+                    state.selection.start == tapTargetState.value
+                ) {
+                    tapTargetState.value = -1
+                    tapReleasedState.value = false
+                }
             }
         }
         clampPrefixSelection(state)
@@ -2251,18 +2289,52 @@ private fun NoteBodyField(
                         pass = PointerEventPass.Initial,
                     )
                     val layout = currentTextLayout ?: return@awaitEachGesture
+                    val contentY = down.position.y + scrollState.value
+                    val tapLine = layout.getLineForVerticalPosition(contentY)
+                    val rtl = layout.layoutInput.layoutDirection == LayoutDirection.Rtl
+                    val lineStart = layout.getLineStart(tapLine)
+                    val lineEndIncl = layout.getLineEnd(tapLine)
+                    val lineEndVisible = layout.getLineEnd(tapLine, visibleEnd = true)
+                    val paraFinal = tapLine == layout.lineCount - 1 ||
+                        (lineEndIncl > lineStart && lineEndIncl > 0 &&
+                            lineEndIncl <= state.text.length &&
+                            (state.text[lineEndIncl - 1] == '\n' ||
+                                state.text[lineEndIncl - 1] == '\uFEFF')) ||
+                        (lineEndIncl < state.text.length && state.text[lineEndIncl] == '\n')
+                    var recTarget = lineEndVisible.coerceIn(0, state.text.length)
+                    if (recTarget > lineStart && recTarget > 0 &&
+                        state.text[recTarget - 1] == '\n'
+                    ) {
+                        recTarget--
+                    }
+                    // Intent recorder (v5): record this down's position/guard
+                    // on EVERY new down and clear any stale arm. Consumes
+                    // nothing; the checkbox check below runs unchanged.
+                    tapIntentXState.value = down.position.x
+                    tapIntentYState.value = contentY
+                    tapIntentGuardTopState.value = layout.getLineTop(tapLine) - 4.dp.toPx()
+                    tapIntentGuardBottomState.value =
+                        layout.getLineBottom(tapLine) + 4.dp.toPx()
+                    tapIntentGuardEdgeState.value = if (rtl) {
+                        layout.getLineLeft(tapLine) + 2.dp.toPx()
+                    } else {
+                        layout.getLineRight(tapLine) - 2.dp.toPx()
+                    }
+                    tapIntentRtlState.value = rtl
+                    tapIntentTargetState.value = if (paraFinal) recTarget else -1
+                    tapTargetState.value = -1
+                    tapArmedTextLenState.value = -1
+                    tapReleasedState.value = false
                     val offset = layout.getOffsetForPosition(
                         Offset(
                             down.position.x,
-                            down.position.y + scrollState.value,
+                            contentY,
                         ),
                     )
                     val line = checkboxPrefixAt(state, offset)
                     if (line != null) {
                         val lineIndex = layout.getLineForOffset(line.first)
-                        val rtl = layout.layoutInput.layoutDirection == LayoutDirection.Rtl
                         val anchor = if (rtl) layout.size.width.toFloat() else 0f
-                        val contentY = down.position.y + scrollState.value
                         val inBox = (if (rtl) {
                             down.position.x >= anchor - 30.dp.toPx() &&
                                 down.position.x <= anchor + 4.dp.toPx()
@@ -2291,18 +2363,6 @@ private fun NoteBodyField(
                     // on UP and would overwrite a DOWN-only placement, so after
                     // the DOWN placement, re-place on release in the Final pass,
                     // which runs after the child's Main-pass tap handling.
-                    val contentY = down.position.y + scrollState.value
-                    val tapLine = layout.getLineForVerticalPosition(contentY)
-                    val rtl = layout.layoutInput.layoutDirection == LayoutDirection.Rtl
-                    val lineStart = layout.getLineStart(tapLine)
-                    val lineEndIncl = layout.getLineEnd(tapLine)
-                    val lineEndVisible = layout.getLineEnd(tapLine, visibleEnd = true)
-                    val paraFinal = tapLine == layout.lineCount - 1 ||
-                        (lineEndIncl > lineStart && lineEndIncl > 0 &&
-                            lineEndIncl <= state.text.length &&
-                            (state.text[lineEndIncl - 1] == '\n' ||
-                                state.text[lineEndIncl - 1] == '\uFEFF')) ||
-                        (lineEndIncl < state.text.length && state.text[lineEndIncl] == '\n')
                     val defaultOffset = layout.getOffsetForPosition(
                         Offset(down.position.x, contentY),
                     )
@@ -2314,11 +2374,7 @@ private fun NoteBodyField(
                             down.position.x >= layout.getLineRight(tapLine))
                     }
                     if (beyondEnd) {
-                        var target = layout.getLineEnd(tapLine, visibleEnd = true)
-                            .coerceIn(0, state.text.length)
-                        if (target > lineStart && target > 0 && state.text[target - 1] == '\n') {
-                            target--
-                        }
+                        val target = recTarget
                         tapTargetState.value = target
                         tapArmedTextLenState.value = state.text.length
                         tapReleasedState.value = false
