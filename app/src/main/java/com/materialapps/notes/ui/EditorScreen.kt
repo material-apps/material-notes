@@ -2267,28 +2267,29 @@ private fun NoteBodyField(
                     // the original '\n' at lineEndIncl - 1 here (the transformed
                     // layout holds U+FEFF instead); indexing state.text is guarded
                     // by the length check below. BasicTextField re-hits the tap
-                    // on UP and would overwrite a DOWN-only placement, so consume
-                    // through the up event in the Initial pass, which precedes
-                    // the child's Main-pass tap handling, re-placing the cursor
-                    // before consuming the up change.
+                    // on UP and would overwrite a DOWN-only placement, so after
+                    // the DOWN placement, re-place on release in the Final pass,
+                    // which runs after the child's Main-pass tap handling.
                     val contentY = down.position.y + scrollState.value
                     val tapLine = layout.getLineForVerticalPosition(contentY)
                     val rtl = layout.layoutInput.layoutDirection == LayoutDirection.Rtl
                     val lineStart = layout.getLineStart(tapLine)
                     val lineEndIncl = layout.getLineEnd(tapLine)
+                    val lineEndVisible = layout.getLineEnd(tapLine, visibleEnd = true)
                     val paraFinal = tapLine == layout.lineCount - 1 ||
                         (lineEndIncl > lineStart && lineEndIncl > 0 &&
                             lineEndIncl <= state.text.length &&
                             (state.text[lineEndIncl - 1] == '\n' ||
-                                state.text[lineEndIncl - 1] == '\uFEFF'))
+                                state.text[lineEndIncl - 1] == '\uFEFF')) ||
+                        (lineEndIncl < state.text.length && state.text[lineEndIncl] == '\n')
                     val defaultOffset = layout.getOffsetForPosition(
                         Offset(down.position.x, contentY),
                     )
                     val beyondEnd = if (rtl) {
-                        paraFinal && (defaultOffset >= lineEndIncl ||
+                        paraFinal && (defaultOffset >= lineEndVisible ||
                             down.position.x < layout.getLineLeft(tapLine))
                     } else {
-                        paraFinal && defaultOffset >= lineEndIncl
+                        paraFinal && defaultOffset >= lineEndVisible
                     }
                     if (beyondEnd) {
                         var target = layout.getLineEnd(tapLine, visibleEnd = true)
@@ -2299,8 +2300,8 @@ private fun NoteBodyField(
                         placeCursorAt(state, target)
                         down.consume()
                         while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            val released = event.changes.any { !it.pressed }
+                            val event = awaitPointerEvent(PointerEventPass.Final)
+                            val released = event.changes.any { !it.pressed && it.previousPressed }
                             if (released) {
                                 placeCursorAt(state, target)
                             }
