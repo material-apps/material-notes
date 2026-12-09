@@ -2257,6 +2257,57 @@ private fun NoteBodyField(
                             return@awaitEachGesture
                         }
                     }
+                    // Taps at/past the end of a paragraph-final visual line must
+                    // land at that line's end. At a U+FEFF style boundary the
+                    // default hit test resolves downstream to the next line (see
+                    // checkboxOutputTransformation), so place the cursor explicitly
+                    // when the default offset jumps past the tapped line's end.
+                    // Transformed offsets are 1:1 with the original text, except
+                    // that getLineEnd may include the trailing separator, which is
+                    // the original '\n' at lineEndIncl - 1 here (the transformed
+                    // layout holds U+FEFF instead); indexing state.text is guarded
+                    // by the length check below. BasicTextField re-hits the tap
+                    // on UP and would overwrite a DOWN-only placement, so consume
+                    // through the up event in the Initial pass, which precedes
+                    // the child's Main-pass tap handling, re-placing the cursor
+                    // before consuming the up change.
+                    val contentY = down.position.y + scrollState.value
+                    val tapLine = layout.getLineForVerticalPosition(contentY)
+                    val rtl = layout.layoutInput.layoutDirection == LayoutDirection.Rtl
+                    val lineStart = layout.getLineStart(tapLine)
+                    val lineEndIncl = layout.getLineEnd(tapLine)
+                    val paraFinal = tapLine == layout.lineCount - 1 ||
+                        (lineEndIncl > lineStart && lineEndIncl > 0 &&
+                            lineEndIncl <= state.text.length &&
+                            (state.text[lineEndIncl - 1] == '\n' ||
+                                state.text[lineEndIncl - 1] == '\uFEFF'))
+                    val defaultOffset = layout.getOffsetForPosition(
+                        Offset(down.position.x, contentY),
+                    )
+                    val beyondEnd = if (rtl) {
+                        paraFinal && (defaultOffset >= lineEndIncl ||
+                            down.position.x < layout.getLineLeft(tapLine))
+                    } else {
+                        paraFinal && defaultOffset >= lineEndIncl
+                    }
+                    if (beyondEnd) {
+                        var target = layout.getLineEnd(tapLine, visibleEnd = true)
+                            .coerceIn(0, state.text.length)
+                        if (target > lineStart && target > 0 && state.text[target - 1] == '\n') {
+                            target--
+                        }
+                        placeCursorAt(state, target)
+                        down.consume()
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val released = event.changes.any { !it.pressed }
+                            if (released) {
+                                placeCursorAt(state, target)
+                            }
+                            event.changes.forEach { it.consume() }
+                            if (released) return@awaitEachGesture
+                        }
+                    }
                 }
             },
         textStyle = textStyle,

@@ -177,8 +177,10 @@
     <string name="export_done">Backup exported.</string>
     <string name="export_failed">Could not export the backup.</string>
     <string name="import_failed">Could not read that backup.</string>
+    <string name="backup_too_large">That backup is too large to import.</string>
+    <string name="backup_not_encrypted">Backups are not encrypted — anyone with this file can read all your notes and photos.</string>
     <string name="import_confirm_title">Replace all notes?</string>
-    <string name="import_confirm_message">Importing replaces every note and label on this device with the contents of the backup.</string>
+    <string name="import_confirm_message">This backup contains %1$d notes, %2$d labels, %3$d photos.\nImporting replaces every note and label on this device with the contents of the backup.</string>
     <string name="import_done">Backup imported.</string>
     <string name="replace">Replace</string>
     <string name="about_data_hint">Your notes stay on this device. Backups go only where you save them.</string>

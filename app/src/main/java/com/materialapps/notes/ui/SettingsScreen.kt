@@ -62,10 +62,14 @@ import com.materialapps.notes.data.ThemeMode
 import com.materialapps.notes.notesBarColor
 import com.materialapps.notes.notesCardColor
 import com.materialapps.notes.notesPageColor
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+
+// Compressed backup size gate (256MB); Backup.decodeZip enforces expanded limits separately.
+private const val MAX_COMPRESSED_BACKUP_BYTES = 256L * 1024 * 1024
 
 @Composable
 fun SettingsScreen(
@@ -83,6 +87,7 @@ fun SettingsScreen(
     val exportDone = stringResource(R.string.export_done)
     val exportFailed = stringResource(R.string.export_failed)
     val importFailed = stringResource(R.string.import_failed)
+    val backupTooLarge = stringResource(R.string.backup_too_large)
     val importDone = stringResource(R.string.import_done)
     val backupFileName = stringResource(R.string.backup_file_name)
     val activity = LocalActivity.current
@@ -112,15 +117,38 @@ fun SettingsScreen(
     ) { uri ->
         if (uri != null) {
             scope.launch {
-                val data = withContext(Dispatchers.IO) {
-                    runCatching {
+                val (data, tooLarge) = withContext(Dispatchers.IO) {
+                    var tooLargeResult = false
+                    val decoded = runCatching {
+                        val declaredLength = runCatching {
+                            context.contentResolver.openFileDescriptor(uri, "r")
+                                ?.use { descriptor -> descriptor.statSize }
+                        }.getOrNull() ?: -1L
+                        if (declaredLength > MAX_COMPRESSED_BACKUP_BYTES) {
+                            tooLargeResult = true
+                            error("Backup too large")
+                        }
                         context.contentResolver.openInputStream(uri)?.use { stream ->
-                            Backup.decode(stream.readBytes())
+                            val buffer = ByteArray(8 * 1024)
+                            val out = ByteArrayOutputStream()
+                            var totalBytes = 0L
+                            while (true) {
+                                val read = stream.read(buffer)
+                                if (read == -1) break
+                                totalBytes += read
+                                if (totalBytes > MAX_COMPRESSED_BACKUP_BYTES) {
+                                    tooLargeResult = true
+                                    error("Backup too large")
+                                }
+                                out.write(buffer, 0, read)
+                            }
+                            Backup.decode(out.toByteArray())
                         }
                     }.getOrNull()
+                    decoded to tooLargeResult
                 }
                 if (data == null) {
-                    onShowMessage(importFailed)
+                    onShowMessage(if (tooLarge) backupTooLarge else importFailed)
                 } else {
                     pendingImport = data
                 }
@@ -280,6 +308,12 @@ fun SettingsScreen(
                         )
                     }
                 }
+                Text(
+                    text = stringResource(R.string.backup_not_encrypted),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                )
             }
 
             Text(
@@ -354,7 +388,12 @@ fun SettingsScreen(
     pendingImport?.let { data ->
         ConfirmDialog(
             title = stringResource(R.string.import_confirm_title),
-            message = stringResource(R.string.import_confirm_message),
+            message = stringResource(
+                R.string.import_confirm_message,
+                data.notes.size,
+                data.folders.size,
+                data.attachments.size,
+            ),
             confirmLabel = stringResource(R.string.replace),
             onDismiss = { pendingImport = null },
             onConfirm = {

@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to Material Notes are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+No unreleased changes yet.
+
+## [1.0.0] - Date TBD
+
+First public release of Material Notes, version 1.0.0 (version code 10000):
+a small, private, offline notes app for Android built with Material 3
+Expressive. The release date will be filled in when the `v1.0.0` tag is cut.
+
+### Added
+
+- Notes with labels, folders, archiving, pinning, note colors, and photo
+  attachments, plus search, sorting, custom ordering, and a choice of
+  single-column list or two-column grid.
+- Rich text editor with headings, lists, checklists, quotes, and text styles,
+  autosave, and undo/redo.
+- Manual ZIP/JSON backup and restore: export a backup when you want one and
+  import it on any device.
+- Material 3 Expressive UI with Dynamic Color and a selectable fallback
+  palette, system/light/dark theme, and adjustable text size.
+- 15 locales.
+- Privacy by design: no permissions (including no internet access), and no
+  accounts, ads, analytics, tracking, cloud sync, or background services.
+  Notes and photos stay in the app's private storage.
+
+[Unreleased]: https://github.com/material-apps/material-notes/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/material-apps/material-notes/releases/tag/v1.0.0

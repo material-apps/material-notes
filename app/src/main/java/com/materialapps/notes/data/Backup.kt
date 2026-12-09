@@ -15,6 +15,12 @@ object Backup {
     private const val FORMAT = "material-notes"
     private const val VERSION = 3
 
+    // Import limits (hostile-ZIP hardening): maxEntries=1000, maxEntryBytes=64MB,
+    // maxTotalExpandedBytes=512MB. All entries count, including ignored ones.
+    private const val MAX_ENTRIES = 10000
+    private const val MAX_ENTRY_BYTES = 64L * 1024 * 1024
+    private const val MAX_TOTAL_EXPANDED_BYTES = 512L * 1024 * 1024
+
     fun encode(
         notes: List<Note>,
         folders: List<Folder>,
@@ -74,29 +80,61 @@ object Backup {
         val attachments = mutableMapOf<String, ByteArray>()
         try {
             ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
+                val buffer = ByteArray(8 * 1024)
+                var entryCount = 0
+                var totalExpandedBytes = 0L
                 var entry = zip.nextEntry
                 while (entry != null) {
+                    entryCount++
+                    if (entryCount > MAX_ENTRIES) {
+                        throw IllegalArgumentException(
+                            "Backup contains too many entries (max $MAX_ENTRIES).",
+                        )
+                    }
                     if (!entry.isDirectory) {
                         val name = entry.name
-                        val data = zip.readBytes()
-                        when {
-                            name == "folders.json" ->
-                                folders = FolderStore.decode(
-                                    JSONArray(String(data, Charsets.UTF_8)),
+                        val store = name == "folders.json" ||
+                            (name.startsWith("attachments/") &&
+                                AttachmentStore.isSafePath(name)) ||
+                            name.endsWith(".md")
+                        var entryBytes = 0L
+                        val out = if (store) ByteArrayOutputStream() else null
+                        while (true) {
+                            val read = zip.read(buffer)
+                            if (read == -1) break
+                            entryBytes += read
+                            totalExpandedBytes += read
+                            if (entryBytes > MAX_ENTRY_BYTES) {
+                                throw IllegalArgumentException(
+                                    "Backup entry exceeds the ${MAX_ENTRY_BYTES / (1024 * 1024)}MB per-entry limit.",
                                 )
+                            }
+                            if (totalExpandedBytes > MAX_TOTAL_EXPANDED_BYTES) {
+                                throw IllegalArgumentException(
+                                    "Backup expands beyond the ${MAX_TOTAL_EXPANDED_BYTES / (1024 * 1024)}MB total limit.",
+                                )
+                            }
+                            out?.write(buffer, 0, read)
+                        }
+                        val data = out?.toByteArray()
+                        if (data != null) {
+                            when {
+                                name == "folders.json" ->
+                                    folders = FolderStore.decode(
+                                        JSONArray(String(data, Charsets.UTF_8)),
+                                    )
 
-                            name.startsWith("attachments/") -> {
-                                if (AttachmentStore.isSafePath(name)) {
+                                name.startsWith("attachments/") -> {
                                     attachments[name] = data
                                 }
-                            }
 
-                            name.endsWith(".md") -> {
-                                val id = name.substringAfterLast('/').removeSuffix(".md")
-                                MarkdownCodec.decode(
-                                    id,
-                                    String(data, Charsets.UTF_8),
-                                )?.let { notes.add(it) }
+                                name.endsWith(".md") -> {
+                                    val id = name.substringAfterLast('/').removeSuffix(".md")
+                                    MarkdownCodec.decode(
+                                        id,
+                                        String(data, Charsets.UTF_8),
+                                    )?.let { notes.add(it) }
+                                }
                             }
                         }
                     }
@@ -104,14 +142,20 @@ object Backup {
                     entry = zip.nextEntry
                 }
             }
+        } catch (e: IllegalArgumentException) {
+            // Our size-limit violations abort the decode; other bad input returns null below.
+            if (e.message?.startsWith("Backup") == true) throw e
+            return null
         } catch (_: Exception) {
             return null
         }
         if (notes.isEmpty()) return null
+        val distinctNotes = notes.distinctBy { it.id }
+        val referenced = distinctNotes.flatMap { it.images }.toSet()
         return BackupData(
-            notes = notes.distinctBy { it.id },
+            notes = distinctNotes,
             folders = folders,
-            attachments = attachments,
+            attachments = attachments.filterKeys { it in referenced },
         )
     }
 

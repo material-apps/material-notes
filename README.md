@@ -14,11 +14,8 @@
 
 ## Preview
 
-<!--
-Screenshots go here. Drop four images in
-fastlane/metadata/android/en-US/images/phoneScreenshots/ (1.png through 4.png)
-and replace this comment with a 2x2 grid.
--->
+Screenshots are not published yet. Real captures from the app will be added to
+[`fastlane/metadata/android/en-US/images/phoneScreenshots/`](fastlane/metadata/android/en-US/images/phoneScreenshots/).
 
 ## Download
 
