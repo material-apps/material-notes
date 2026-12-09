@@ -2210,6 +2210,7 @@ private fun NoteBodyField(
     val tapIntentGuardBottomState = remember { mutableStateOf(0f) }
     val tapIntentTargetState = remember { mutableStateOf(-1) }
     val tapIntentRtlState = remember { mutableStateOf(false) }
+    val tapDoubleTapTimeoutState = remember { mutableStateOf(300L) }
     val input = remember { noteInputTransformation(overrides) }
     val output = remember(highlight, highlightColor) {
         checkboxOutputTransformation(highlight, highlightColor)
@@ -2239,12 +2240,14 @@ private fun NoteBodyField(
             } else if (tapReleasedState.value && state.selection.collapsed &&
                 state.selection.start == tapTargetState.value
             ) {
-                // Delayed disarm: our own Final-pass placement must not disarm
-                // the backstop before BasicTextField's deferred downstream
-                // placement to target + 1 lands. Give it a window to arrive;
-                // a selection change during the delay relaunches this effect
+                // Delayed disarm (v6): the arm must outlive BasicTextField's
+                // deferred downstream placement to target + 1, which lands
+                // only after its double-tap disambiguation window
+                // (viewConfiguration.doubleTapTimeoutMillis, captured at arm
+                // time) expires. Delay that timeout plus a buffer; a
+                // selection change during the delay relaunches this effect
                 // and the snap branch above handles it on relaunch.
-                delay(100)
+                delay((tapDoubleTapTimeoutState.value + 250L).coerceIn(400L, 1000L))
                 if (state.text.length != tapArmedTextLenState.value) {
                     tapTargetState.value = -1
                     tapReleasedState.value = false
@@ -2378,6 +2381,7 @@ private fun NoteBodyField(
                         tapTargetState.value = target
                         tapArmedTextLenState.value = state.text.length
                         tapReleasedState.value = false
+                        tapDoubleTapTimeoutState.value = viewConfiguration.doubleTapTimeoutMillis
                         placeCursorAt(state, target)
                         down.consume()
                         while (true) {
