@@ -2199,11 +2199,32 @@ private fun NoteBodyField(
     containerColor: Color,
     modifier: Modifier = Modifier,
 ) {
+    val currentTextLayout by rememberUpdatedState(textLayout)
+    val tapTargetState = remember { mutableStateOf(-1) }
+    val tapArmedTextLenState = remember { mutableStateOf(-1) }
+    val tapReleasedState = remember { mutableStateOf(false) }
     val input = remember { noteInputTransformation(overrides) }
     val output = remember(highlight, highlightColor) {
         checkboxOutputTransformation(highlight, highlightColor)
     }
-    LaunchedEffect(state.text, state.selection) {
+    LaunchedEffect(state.text, state.selection, tapReleasedState.value) {
+        if (tapTargetState.value != -1) {
+            if (state.text.length != tapArmedTextLenState.value) {
+                tapTargetState.value = -1
+                tapReleasedState.value = false
+            } else if (state.selection.collapsed &&
+                state.selection.start == tapTargetState.value + 1
+            ) {
+                placeCursorAt(state, tapTargetState.value)
+                tapTargetState.value = -1
+                tapReleasedState.value = false
+            } else if (tapReleasedState.value && state.selection.collapsed &&
+                state.selection.start == tapTargetState.value
+            ) {
+                tapTargetState.value = -1
+                tapReleasedState.value = false
+            }
+        }
         clampPrefixSelection(state)
     }
 
@@ -2223,13 +2244,13 @@ private fun NoteBodyField(
                     )
                 }
             }
-            .pointerInput(textLayout) {
+            .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(
                         requireUnconsumed = false,
                         pass = PointerEventPass.Initial,
                     )
-                    val layout = textLayout ?: return@awaitEachGesture
+                    val layout = currentTextLayout ?: return@awaitEachGesture
                     val offset = layout.getOffsetForPosition(
                         Offset(
                             down.position.x,
@@ -2289,7 +2310,8 @@ private fun NoteBodyField(
                         paraFinal && (defaultOffset >= lineEndVisible ||
                             down.position.x < layout.getLineLeft(tapLine))
                     } else {
-                        paraFinal && defaultOffset >= lineEndVisible
+                        paraFinal && (defaultOffset >= lineEndVisible ||
+                            down.position.x >= layout.getLineRight(tapLine))
                     }
                     if (beyondEnd) {
                         var target = layout.getLineEnd(tapLine, visibleEnd = true)
@@ -2297,12 +2319,16 @@ private fun NoteBodyField(
                         if (target > lineStart && target > 0 && state.text[target - 1] == '\n') {
                             target--
                         }
+                        tapTargetState.value = target
+                        tapArmedTextLenState.value = state.text.length
+                        tapReleasedState.value = false
                         placeCursorAt(state, target)
                         down.consume()
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Final)
                             val released = event.changes.any { !it.pressed && it.previousPressed }
                             if (released) {
+                                tapReleasedState.value = true
                                 placeCursorAt(state, target)
                             }
                             event.changes.forEach { it.consume() }
