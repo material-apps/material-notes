@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to build, e.g. 0.1.23 (ignored when the chosen ref is a tag)"
+        description: "Frozen release version (must be 1.0.0; ignored when the ref is a tag)"
         required: true
         type: string
       publish:
@@ -81,6 +81,10 @@ jobs:
           minor="${BASH_REMATCH[2]}"
           patch="${BASH_REMATCH[4]:-0}"
           version_code=$((10#${major} * 10000 + 10#${minor} * 100 + 10#${patch}))
+          if [ "$version" != "1.0.0" ] || [ "$version_code" -ne 10000 ]; then
+            echo "::error title=Version frozen::This release is frozen at v1.0.0 (version code 10000)."
+            exit 1
+          fi
           echo "Version: ${version} (code ${version_code}); tag build: ${is_tag}; publish: ${publish}"
           {
             echo "name=${version}"
@@ -114,8 +118,6 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          APP_VERSION_NAME: ${{ steps.version.outputs.name }}
-          APP_VERSION_CODE: ${{ steps.version.outputs.code }}
         run: |
           set -euo pipefail
           for name in ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
@@ -124,10 +126,7 @@ jobs:
               exit 1
             fi
           done
-          gradle assembleRelease bundleRelease \
-            -PappVersionName="$APP_VERSION_NAME" \
-            -PappVersionCode="$APP_VERSION_CODE" \
-            --stacktrace
+          gradle assembleRelease bundleRelease --stacktrace
 
       - name: Check APK size
         run: |

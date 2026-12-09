@@ -13,11 +13,9 @@ val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
 // -PallowUnsignedRelease=true. CI never sets this; missing CI secrets still fail.
 val allowUnsignedRelease = providers.gradleProperty("allowUnsignedRelease").orNull == "true"
 
-// CI passes these from the pushed tag. Local builds keep the previous defaults.
-val appVersionName = providers.gradleProperty("appVersionName").getOrElse("0.1")
-val appVersionCode = providers.gradleProperty("appVersionCode").map { value ->
-    value.toIntOrNull() ?: throw GradleException("Invalid appVersionCode property: $value")
-}.getOrElse(1)
+// Frozen for the first public release. Bump both together when starting a new release line.
+val appVersionName = "1.0.0"
+val appVersionCode = 10000
 
 val missingReleaseSigning = buildList {
     val keystore = releaseKeystoreFile

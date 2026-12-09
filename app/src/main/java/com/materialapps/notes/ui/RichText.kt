@@ -889,9 +889,16 @@ private fun placeCursor(buffer: TextFieldBuffer, index: Int) {
 }
 
 fun previewFor(body: String): String {
-    val first = body.lineSequence().firstOrNull { it.isNotBlank() } ?: return ""
-    val stripped = splitLinePrefix(first).second
-    return stripped.ifBlank { first }
+    // A card gets two lines of preview. Gather a few source lines and strip list/check/quote
+    // markers so a checklist or short list reads as content instead of one isolated line.
+    val lines = body.lineSequence()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .map { splitLinePrefix(it).second.trim() }
+        .filter { it.isNotEmpty() }
+        .take(3)
+        .toList()
+    return lines.joinToString(" · ").take(240)
 }
 
 fun countWords(text: CharSequence): Int {
