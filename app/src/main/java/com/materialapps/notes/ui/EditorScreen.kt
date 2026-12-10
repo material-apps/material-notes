@@ -130,7 +130,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -2217,7 +2216,6 @@ private fun NoteBodyField(
     val tapIntentTargetState = remember { mutableStateOf(-1) }
     val tapIntentRtlState = remember { mutableStateOf(false) }
     val tapDoubleTapTimeoutState = remember { mutableStateOf(300L) }
-    val debugTapState = remember { mutableStateOf("") }
     val input = remember { noteInputTransformation(overrides) }
     val output = remember(highlight, highlightColor) {
         checkboxOutputTransformation(highlight, highlightColor)
@@ -2234,8 +2232,6 @@ private fun NoteBodyField(
                 tapIntentYState.value in
                     tapIntentGuardTopState.value..tapIntentGuardBottomState.value
         if (tapTargetState.value != -1) {
-            debugTapState.value +=
-                "\nEFF sel=${state.selection.start} tgt=${tapTargetState.value} rel=${tapReleasedState.value}"
             if (state.text.length != tapArmedTextLenState.value) {
                 tapTargetState.value = -1
                 tapReleasedState.value = false
@@ -2319,7 +2315,7 @@ private fun NoteBodyField(
                     ) {
                         recTarget--
                     }
-                    // Gap retarget (v7): a tap whose y drifts into the blank
+                    // Gap retarget (v7, extended v9): a tap whose y drifts into the blank
                     // lane (or the top sliver of the next line) after a
                     // paragraph-final list/check item resolves tapLine to
                     // that lane/next line before x is consulted, so the
@@ -2328,14 +2324,25 @@ private fun NoteBodyField(
                     // recorder and beyond-end branch then use effectiveLine
                     // values, while defaultOffset and the checkbox branch
                     // keep using the actual tap position/tapLine semantics.
+                    // v9 two-step: the tap after the last item can land on
+                    // the paragraph line below a blank lane, so prev is
+                    // blank (not styled) and the item is prevPrev. Only when
+                    // the one-step lookback misses and prev is a blank visual
+                    // line, look back to anchor (prevPrev).
+                    // Accepted tradeoff: a legit para-line1 far-right tap in
+                    // its TOP HALF after blank-after-list will snap to the
+                    // item end; lower-half para taps are unaffected (the
+                    // yInTwoStepGap guard below).
                     val prev = tapLine - 1
-                    val gapBottom = if (lineEndVisible - lineStart <= 1) {
+                    var gapBottom = if (lineEndVisible - lineStart <= 1) {
                         layout.getLineBottom(tapLine)
                     } else {
                         layout.getLineTop(tapLine) + 4.dp.toPx()
                     }
                     var gapMatched = false
                     var prevParaFinal = false
+                    var anchorParaFinal = false
+                    var effectiveLine = tapLine
                     if (prev >= 0) {
                         val prevLineStart = layout.getLineStart(prev)
                         val prevLineEndIncl = layout.getLineEnd(prev)
@@ -2369,14 +2376,83 @@ private fun NoteBodyField(
                             contentY <= gapBottom
                         gapMatched = prevParaFinal && prevStyledListCheck &&
                             xBeyondPrev && yInGap
+                        if (gapMatched) {
+                            effectiveLine = prev
+                        } else {
+                            // Two-step gap lookback (v9): prev must be a
+                            // blank visual line whose start equals its
+                            // visible end (indices coerced vs text length
+                            // as in the guards above); anchor is prevPrev.
+                            val prevIsBlank =
+                                layout.getLineStart(prev).coerceIn(0, state.text.length) ==
+                                    layout.getLineEnd(prev, visibleEnd = true)
+                                        .coerceIn(0, state.text.length)
+                            val anchor = prev - 1
+                            if (prevIsBlank && anchor >= 0) {
+                                val anchorLineStart = layout.getLineStart(anchor)
+                                val anchorLineEndIncl = layout.getLineEnd(anchor)
+                                val anchorLineEndVisible =
+                                    layout.getLineEnd(anchor, visibleEnd = true)
+                                anchorParaFinal = anchor == layout.lineCount - 1 ||
+                                    (anchorLineEndIncl > anchorLineStart &&
+                                        anchorLineEndIncl > 0 &&
+                                        anchorLineEndIncl <= state.text.length &&
+                                        (state.text[anchorLineEndIncl - 1] == '\n' ||
+                                            state.text[anchorLineEndIncl - 1] == '\uFEFF')) ||
+                                    (anchorLineEndIncl < state.text.length &&
+                                        state.text[anchorLineEndIncl] == '\n')
+                                val anchorTextStart =
+                                    anchorLineStart.coerceIn(0, state.text.length)
+                                val anchorTextEnd = anchorLineEndVisible
+                                    .coerceIn(anchorTextStart, state.text.length)
+                                val anchorPrefix = splitLinePrefix(
+                                    state.text.subSequence(anchorTextStart, anchorTextEnd)
+                                        .toString(),
+                                ).first
+                                val anchorStyledListCheck = anchorPrefix.isNotEmpty() && (
+                                    anchorPrefix.first() == '•' ||
+                                        anchorPrefix.first() == '☐' ||
+                                        anchorPrefix.first() == '☑' ||
+                                        numberOf(anchorPrefix) != null
+                                    )
+                                val xBeyondAnchor = if (rtl) {
+                                    down.position.x <= layout.getLineLeft(anchor)
+                                } else {
+                                    down.position.x >= layout.getLineRight(anchor)
+                                }
+                                val xBeyondTapLine = if (rtl) {
+                                    down.position.x < layout.getLineLeft(tapLine)
+                                } else {
+                                    down.position.x > layout.getLineRight(tapLine)
+                                }
+                                val twoStepGapBottom = layout.getLineTop(tapLine) + maxOf(
+                                    4.dp.toPx(),
+                                    0.5f * (layout.getLineBottom(tapLine) -
+                                        layout.getLineTop(tapLine)),
+                                )
+                                val yInTwoStepGap =
+                                    contentY > layout.getLineBottom(prev) &&
+                                        contentY <= twoStepGapBottom
+                                if (anchorParaFinal && anchorStyledListCheck &&
+                                    xBeyondAnchor && xBeyondTapLine && yInTwoStepGap
+                                ) {
+                                    effectiveLine = anchor
+                                    gapMatched = true
+                                    gapBottom = twoStepGapBottom
+                                }
+                            }
+                        }
                     }
-                    val effectiveLine = if (gapMatched) prev else tapLine
                     if (gapMatched) {
                         lineStart = layout.getLineStart(effectiveLine)
                         lineEndIncl = layout.getLineEnd(effectiveLine)
                         lineEndVisible =
                             layout.getLineEnd(effectiveLine, visibleEnd = true)
-                        paraFinal = prevParaFinal
+                        paraFinal = if (effectiveLine == prev) {
+                            prevParaFinal
+                        } else {
+                            anchorParaFinal
+                        }
                         recTarget = lineEndVisible.coerceIn(0, state.text.length)
                         if (recTarget > lineStart && recTarget > 0 &&
                             state.text[recTarget - 1] == '\n'
@@ -2406,26 +2482,9 @@ private fun NoteBodyField(
                     tapTargetState.value = -1
                     tapArmedTextLenState.value = -1
                     tapReleasedState.value = false
-                    val prevBottom = if (prev >= 0) layout.getLineBottom(prev) else -1f
-                    val prevLineRight =
-                        if (prev >= 0) layout.getLineRight(prev) else -1f
                     val defaultOffset = layout.getOffsetForPosition(
                         Offset(down.position.x, contentY),
                     )
-                    val debugBeyondEnd = if (rtl) {
-                        paraFinal && (defaultOffset >= lineEndVisible ||
-                            down.position.x < layout.getLineLeft(effectiveLine))
-                    } else {
-                        paraFinal && (defaultOffset >= lineEndVisible ||
-                            down.position.x >= layout.getLineRight(effectiveLine))
-                    }
-                    debugTapState.value =
-                        "L$tapLine y=${contentY.toInt()} scr=${scrollState.value} " +
-                            "x=${down.position.x.toInt()} prevBot=$prevBottom " +
-                            "gapBot=$gapBottom defOff=$defaultOffset incl=$lineEndIncl " +
-                            "vis=$lineEndVisible paraF=$paraFinal gapM=$gapMatched " +
-                            "beyond=$debugBeyondEnd recT=$recTarget xRPrev=$prevLineRight " +
-                            "xRTap=${layout.getLineRight(tapLine)}"
                     val offset = layout.getOffsetForPosition(
                         Offset(
                             down.position.x,
@@ -2483,7 +2542,6 @@ private fun NoteBodyField(
                         tapReleasedState.value = false
                         tapDoubleTapTimeoutState.value = viewConfiguration.doubleTapTimeoutMillis
                         placeCursorAt(state, target)
-                        debugTapState.value += "\nFIRE t=$target"
                         down.consume()
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Final)
@@ -2491,7 +2549,6 @@ private fun NoteBodyField(
                             if (released) {
                                 tapReleasedState.value = true
                                 placeCursorAt(state, target)
-                                debugTapState.value += "\nFIN sel=${state.selection.start}"
                             }
                             event.changes.forEach { it.consume() }
                             if (released) return@awaitEachGesture
@@ -2517,22 +2574,6 @@ private fun NoteBodyField(
                     )
                 }
                 inner()
-                if (debugTapState.value.isNotEmpty()) {
-                    Text(
-                        text = debugTapState.value,
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(8.dp)
-                            .background(
-                                Color.Black.copy(alpha = 0.7f),
-                                RoundedCornerShape(6.dp),
-                            )
-                            .padding(6.dp),
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Monospace,
-                    )
-                }
             }
         },
     )
