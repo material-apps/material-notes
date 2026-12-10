@@ -956,6 +956,10 @@ fun EditorScreen(
                             toggleCheckAt(body, start, end)
                             markChanged()
                         },
+                        onEditRequest = {
+                            if (!isWriting) isWriting = true
+                            bodyFocus.requestFocus()
+                        },
                         placeholder = stringResource(R.string.editor_title),
                         textColor = palette.content,
                         mutedColor = palette.muted,
@@ -2193,6 +2197,7 @@ private fun NoteBodyField(
     highlightColor: Color,
     onTextLayout: (TextLayoutResult?) -> Unit,
     onToggleCheck: (Int, Int) -> Unit,
+    onEditRequest: () -> Unit = {},
     placeholder: String,
     textColor: Color,
     mutedColor: Color,
@@ -2422,6 +2427,11 @@ private fun NoteBodyField(
                             return@awaitEachGesture
                         }
                     }
+                    // Observation only (Initial pass): enter edit mode on any
+                    // non-checkbox tap without consuming, so glyph taps keep
+                    // BasicTextField handling and beyond-end taps below land
+                    // with focus already requested.
+                    onEditRequest()
                     // Taps at/past the end of a paragraph-final visual line must
                     // land at that line's end. At a U+FEFF style boundary the
                     // default hit test resolves downstream to the next line (see

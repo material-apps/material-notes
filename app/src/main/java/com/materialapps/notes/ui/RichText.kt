@@ -777,10 +777,25 @@ fun noteInputTransformation(overrides: State<InlineOverrides>): InputTransformat
         val currentPrefix = splitLinePrefix(
             text.subSequence(currentStart, currentCursor).toString(),
         ).first
-        if (currentPrefix.isNotEmpty()) {
-            replace(currentStart, currentCursor, "")
+        val currentLineEnd = text.indexOf('\n', currentStart).let {
+            if (it < 0) text.length else it
         }
-        placeCursor(this, currentStart)
+        val currentContent = splitLinePrefix(
+            text.subSequence(currentStart, currentLineEnd).toString(),
+        ).second
+        val insertBlankLine = selection.collapsed &&
+            currentPrefix.isNotEmpty() &&
+            currentCursor in (currentStart + currentPrefix.length)..currentLineEnd &&
+            currentContent.isBlank()
+        if (insertBlankLine) {
+            replace(currentStart, currentCursor, "\n")
+            placeCursor(this, currentStart + 1)
+        } else {
+            if (currentPrefix.isNotEmpty()) {
+                replace(currentStart, currentCursor, "")
+            }
+            placeCursor(this, currentStart)
+        }
         return@InputTransformation
     }
 
