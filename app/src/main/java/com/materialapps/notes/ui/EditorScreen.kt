@@ -130,6 +130,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -2216,6 +2217,7 @@ private fun NoteBodyField(
     val tapIntentTargetState = remember { mutableStateOf(-1) }
     val tapIntentRtlState = remember { mutableStateOf(false) }
     val tapDoubleTapTimeoutState = remember { mutableStateOf(300L) }
+    val debugTapState = remember { mutableStateOf("") }
     val input = remember { noteInputTransformation(overrides) }
     val output = remember(highlight, highlightColor) {
         checkboxOutputTransformation(highlight, highlightColor)
@@ -2232,6 +2234,8 @@ private fun NoteBodyField(
                 tapIntentYState.value in
                     tapIntentGuardTopState.value..tapIntentGuardBottomState.value
         if (tapTargetState.value != -1) {
+            debugTapState.value +=
+                "\nEFF sel=${state.selection.start} tgt=${tapTargetState.value} rel=${tapReleasedState.value}"
             if (state.text.length != tapArmedTextLenState.value) {
                 tapTargetState.value = -1
                 tapReleasedState.value = false
@@ -2402,6 +2406,26 @@ private fun NoteBodyField(
                     tapTargetState.value = -1
                     tapArmedTextLenState.value = -1
                     tapReleasedState.value = false
+                    val prevBottom = if (prev >= 0) layout.getLineBottom(prev) else -1f
+                    val prevLineRight =
+                        if (prev >= 0) layout.getLineRight(prev) else -1f
+                    val defaultOffset = layout.getOffsetForPosition(
+                        Offset(down.position.x, contentY),
+                    )
+                    val debugBeyondEnd = if (rtl) {
+                        paraFinal && (defaultOffset >= lineEndVisible ||
+                            down.position.x < layout.getLineLeft(effectiveLine))
+                    } else {
+                        paraFinal && (defaultOffset >= lineEndVisible ||
+                            down.position.x >= layout.getLineRight(effectiveLine))
+                    }
+                    debugTapState.value =
+                        "L$tapLine y=${contentY.toInt()} scr=${scrollState.value} " +
+                            "x=${down.position.x.toInt()} prevBot=$prevBottom " +
+                            "gapBot=$gapBottom defOff=$defaultOffset incl=$lineEndIncl " +
+                            "vis=$lineEndVisible paraF=$paraFinal gapM=$gapMatched " +
+                            "beyond=$debugBeyondEnd recT=$recTarget xRPrev=$prevLineRight " +
+                            "xRTap=${layout.getLineRight(tapLine)}"
                     val offset = layout.getOffsetForPosition(
                         Offset(
                             down.position.x,
@@ -2445,9 +2469,6 @@ private fun NoteBodyField(
                     // on UP and would overwrite a DOWN-only placement, so after
                     // the DOWN placement, re-place on release in the Final pass,
                     // which runs after the child's Main-pass tap handling.
-                    val defaultOffset = layout.getOffsetForPosition(
-                        Offset(down.position.x, contentY),
-                    )
                     val beyondEnd = if (rtl) {
                         paraFinal && (defaultOffset >= lineEndVisible ||
                             down.position.x < layout.getLineLeft(effectiveLine))
@@ -2462,6 +2483,7 @@ private fun NoteBodyField(
                         tapReleasedState.value = false
                         tapDoubleTapTimeoutState.value = viewConfiguration.doubleTapTimeoutMillis
                         placeCursorAt(state, target)
+                        debugTapState.value += "\nFIRE t=$target"
                         down.consume()
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Final)
@@ -2469,6 +2491,7 @@ private fun NoteBodyField(
                             if (released) {
                                 tapReleasedState.value = true
                                 placeCursorAt(state, target)
+                                debugTapState.value += "\nFIN sel=${state.selection.start}"
                             }
                             event.changes.forEach { it.consume() }
                             if (released) return@awaitEachGesture
@@ -2494,6 +2517,22 @@ private fun NoteBodyField(
                     )
                 }
                 inner()
+                if (debugTapState.value.isNotEmpty()) {
+                    Text(
+                        text = debugTapState.value,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(8.dp)
+                            .background(
+                                Color.Black.copy(alpha = 0.7f),
+                                RoundedCornerShape(6.dp),
+                            )
+                            .padding(6.dp),
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Monospace,
+                    )
+                }
             }
         },
     )
