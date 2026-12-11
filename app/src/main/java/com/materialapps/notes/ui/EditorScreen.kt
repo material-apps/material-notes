@@ -960,6 +960,7 @@ fun EditorScreen(
                             if (!isWriting) isWriting = true
                             bodyFocus.requestFocus()
                         },
+                        onBeyondEndRelease = { keyboard?.show() },
                         placeholder = stringResource(R.string.editor_title),
                         textColor = palette.content,
                         mutedColor = palette.muted,
@@ -2198,6 +2199,7 @@ private fun NoteBodyField(
     onTextLayout: (TextLayoutResult?) -> Unit,
     onToggleCheck: (Int, Int) -> Unit,
     onEditRequest: () -> Unit = {},
+    onBeyondEndRelease: () -> Unit = {},
     placeholder: String,
     textColor: Color,
     mutedColor: Color,
@@ -2329,10 +2331,12 @@ private fun NoteBodyField(
                     // blank (not styled) and the item is prevPrev. Only when
                     // the one-step lookback misses and prev is a blank visual
                     // line, look back to anchor (prevPrev).
-                    // Accepted tradeoff: a legit para-line1 far-right tap in
-                    // its TOP HALF after blank-after-list will snap to the
-                    // item end; lower-half para taps are unaffected (the
-                    // yInTwoStepGap guard below).
+                    // Accepted tradeoff: a legit para-line1 tap at x
+                    // beyond the anchor's right edge (LTR; left edge RTL)
+                    // in its TOP HALF after blank-after-list will snap to
+                    // the item end, even when x is within this paragraph
+                    // line's text; lower-half para taps are unaffected
+                    // (the yInTwoStepGap guard below).
                     val prev = tapLine - 1
                     var gapBottom = if (lineEndVisible - lineStart <= 1) {
                         layout.getLineBottom(tapLine)
@@ -2420,11 +2424,6 @@ private fun NoteBodyField(
                                 } else {
                                     down.position.x >= layout.getLineRight(anchor)
                                 }
-                                val xBeyondTapLine = if (rtl) {
-                                    down.position.x < layout.getLineLeft(tapLine)
-                                } else {
-                                    down.position.x > layout.getLineRight(tapLine)
-                                }
                                 val twoStepGapBottom = layout.getLineTop(tapLine) + maxOf(
                                     4.dp.toPx(),
                                     0.5f * (layout.getLineBottom(tapLine) -
@@ -2434,7 +2433,7 @@ private fun NoteBodyField(
                                     contentY > layout.getLineBottom(prev) &&
                                         contentY <= twoStepGapBottom
                                 if (anchorParaFinal && anchorStyledListCheck &&
-                                    xBeyondAnchor && xBeyondTapLine && yInTwoStepGap
+                                    xBeyondAnchor && yInTwoStepGap
                                 ) {
                                     effectiveLine = anchor
                                     gapMatched = true
@@ -2549,6 +2548,7 @@ private fun NoteBodyField(
                             if (released) {
                                 tapReleasedState.value = true
                                 placeCursorAt(state, target)
+                                onBeyondEndRelease()
                             }
                             event.changes.forEach { it.consume() }
                             if (released) return@awaitEachGesture
