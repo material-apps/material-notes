@@ -12,6 +12,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -129,6 +130,7 @@ import com.materialapps.notes.notePalette
 import com.materialapps.notes.noteSeedColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -833,16 +835,27 @@ private fun PressFreeIconButton(
     }
 }
 
-// Subtle non-interactive scrollbar overlay driven by the lazy layout info. The thumb size and
-// offset approximate the visible fraction of the whole list, and nothing is drawn when every
-// item already fits in the viewport.
+// Very minimal non-interactive scrollbar overlay driven by the lazy layout info. The thumb
+// size and offset approximate the visible fraction of the whole list, it fades in only while
+// scrolling, and nothing is drawn when every item already fits in the viewport.
 @Composable
 private fun BoxScope.VerticalScrollbar(
     totalItemsCount: Int,
     firstVisibleIndex: Int,
     visibleCount: Int,
+    isScrolling: Boolean,
 ) {
+    val alphaAnim = remember { Animatable(0f) }
+    LaunchedEffect(isScrolling) {
+        if (isScrolling) {
+            alphaAnim.animateTo(0.50f, tween(150))
+        } else {
+            delay(300)
+            alphaAnim.animateTo(0f, tween(250))
+        }
+    }
     if (totalItemsCount <= visibleCount) return
+    if (alphaAnim.value <= 0.01f) return
     val thumbFraction = (visibleCount.toFloat() / totalItemsCount).coerceIn(0.08f, 1f)
     val offsetFraction = (firstVisibleIndex.toFloat() / totalItemsCount)
         .coerceIn(0f, 1f - thumbFraction)
@@ -850,15 +863,21 @@ private fun BoxScope.VerticalScrollbar(
         modifier = Modifier
             .align(Alignment.CenterEnd)
             .fillMaxHeight()
-            .width(4.dp),
+            .padding(end = 2.dp, bottom = 72.dp)
+            .width(3.dp),
     ) {
+        val trackMaxHeight = maxHeight
+        val thumbHeight = (trackMaxHeight * thumbFraction)
+            .coerceAtLeast(48.dp)
+            .coerceAtMost(trackMaxHeight)
+        val thumbTop = (trackMaxHeight * offsetFraction)
+            .coerceIn(0.dp, (trackMaxHeight - thumbHeight).coerceAtLeast(0.dp))
         Box(
             modifier = Modifier
-                .padding(top = maxHeight * offsetFraction)
-                .width(4.dp)
-                .height(maxHeight * thumbFraction)
-                .clip(RoundedCornerShape(2.dp))
-                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
+                .padding(top = thumbTop)
+                .width(3.dp)
+                .height(thumbHeight)
+                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alphaAnim.value)),
         )
     }
 }
@@ -870,6 +889,7 @@ private fun BoxScope.ListScrollbar(state: LazyListState) {
         totalItemsCount = info.totalItemsCount,
         firstVisibleIndex = info.visibleItemsInfo.minOfOrNull { it.index } ?: 0,
         visibleCount = info.visibleItemsInfo.size,
+        isScrolling = state.isScrollInProgress,
     )
 }
 
@@ -880,6 +900,7 @@ private fun BoxScope.StaggeredScrollbar(state: LazyStaggeredGridState) {
         totalItemsCount = info.totalItemsCount,
         firstVisibleIndex = info.visibleItemsInfo.minOfOrNull { it.index } ?: 0,
         visibleCount = info.visibleItemsInfo.size,
+        isScrolling = state.isScrollInProgress,
     )
 }
 
