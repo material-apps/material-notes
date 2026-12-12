@@ -960,7 +960,6 @@ fun EditorScreen(
                             if (!isWriting) isWriting = true
                             bodyFocus.requestFocus()
                         },
-                        onBeyondEndRelease = { keyboard?.show() },
                         placeholder = stringResource(R.string.editor_title),
                         textColor = palette.content,
                         mutedColor = palette.muted,
@@ -2199,7 +2198,6 @@ private fun NoteBodyField(
     onTextLayout: (TextLayoutResult?) -> Unit,
     onToggleCheck: (Int, Int) -> Unit,
     onEditRequest: () -> Unit = {},
-    onBeyondEndRelease: () -> Unit = {},
     placeholder: String,
     textColor: Color,
     mutedColor: Color,
@@ -2207,72 +2205,11 @@ private fun NoteBodyField(
     modifier: Modifier = Modifier,
 ) {
     val currentTextLayout by rememberUpdatedState(textLayout)
-    val tapTargetState = remember { mutableStateOf(-1) }
-    val tapArmedTextLenState = remember { mutableStateOf(-1) }
-    val tapReleasedState = remember { mutableStateOf(false) }
-    val tapIntentXState = remember { mutableStateOf(0f) }
-    val tapIntentYState = remember { mutableStateOf(0f) }
-    val tapIntentGuardEdgeState = remember { mutableStateOf(0f) }
-    val tapIntentGuardTopState = remember { mutableStateOf(0f) }
-    val tapIntentGuardBottomState = remember { mutableStateOf(0f) }
-    val tapIntentTargetState = remember { mutableStateOf(-1) }
-    val tapIntentRtlState = remember { mutableStateOf(false) }
-    val tapDoubleTapTimeoutState = remember { mutableStateOf(300L) }
     val input = remember { noteInputTransformation(overrides) }
     val output = remember(highlight, highlightColor) {
         checkboxOutputTransformation(highlight, highlightColor)
     }
-    LaunchedEffect(state.text, state.selection, tapReleasedState.value) {
-        fun intentGuardMatches(): Boolean =
-            tapIntentTargetState.value != -1 &&
-                tapIntentTargetState.value == tapTargetState.value &&
-                (if (tapIntentRtlState.value) {
-                    tapIntentXState.value < tapIntentGuardEdgeState.value
-                } else {
-                    tapIntentXState.value > tapIntentGuardEdgeState.value
-                }) &&
-                tapIntentYState.value in
-                    tapIntentGuardTopState.value..tapIntentGuardBottomState.value
-        if (tapTargetState.value != -1) {
-            if (state.text.length != tapArmedTextLenState.value) {
-                tapTargetState.value = -1
-                tapReleasedState.value = false
-            } else if (state.selection.collapsed &&
-                state.selection.start == tapTargetState.value + 1 &&
-                intentGuardMatches()
-            ) {
-                placeCursorAt(state, tapTargetState.value)
-                tapTargetState.value = -1
-                tapReleasedState.value = false
-            } else if (tapReleasedState.value && state.selection.collapsed &&
-                state.selection.start == tapTargetState.value
-            ) {
-                // Delayed disarm (v6): the arm must outlive BasicTextField's
-                // deferred downstream placement to target + 1, which lands
-                // only after its double-tap disambiguation window
-                // (viewConfiguration.doubleTapTimeoutMillis, captured at arm
-                // time) expires. Delay that timeout plus a buffer; a
-                // selection change during the delay relaunches this effect
-                // and the snap branch above handles it on relaunch.
-                delay((tapDoubleTapTimeoutState.value + 250L).coerceIn(400L, 1000L))
-                if (state.text.length != tapArmedTextLenState.value) {
-                    tapTargetState.value = -1
-                    tapReleasedState.value = false
-                } else if (state.selection.collapsed &&
-                    state.selection.start == tapTargetState.value + 1 &&
-                    intentGuardMatches()
-                ) {
-                    placeCursorAt(state, tapTargetState.value)
-                    tapTargetState.value = -1
-                    tapReleasedState.value = false
-                } else if (state.selection.collapsed &&
-                    state.selection.start == tapTargetState.value
-                ) {
-                    tapTargetState.value = -1
-                    tapReleasedState.value = false
-                }
-            }
-        }
+    LaunchedEffect(state.text, state.selection) {
         clampPrefixSelection(state)
     }
 
@@ -2300,190 +2237,7 @@ private fun NoteBodyField(
                     )
                     val layout = currentTextLayout ?: return@awaitEachGesture
                     val contentY = down.position.y + scrollState.value
-                    val tapLine = layout.getLineForVerticalPosition(contentY)
                     val rtl = layout.layoutInput.layoutDirection == LayoutDirection.Rtl
-                    var lineStart = layout.getLineStart(tapLine)
-                    var lineEndIncl = layout.getLineEnd(tapLine)
-                    var lineEndVisible = layout.getLineEnd(tapLine, visibleEnd = true)
-                    var paraFinal = tapLine == layout.lineCount - 1 ||
-                        (lineEndIncl > lineStart && lineEndIncl > 0 &&
-                            lineEndIncl <= state.text.length &&
-                            (state.text[lineEndIncl - 1] == '\n' ||
-                                state.text[lineEndIncl - 1] == '\uFEFF')) ||
-                        (lineEndIncl < state.text.length && state.text[lineEndIncl] == '\n')
-                    var recTarget = lineEndVisible.coerceIn(0, state.text.length)
-                    if (recTarget > lineStart && recTarget > 0 &&
-                        state.text[recTarget - 1] == '\n'
-                    ) {
-                        recTarget--
-                    }
-                    // Gap retarget (v7, extended v9): a tap whose y drifts into the blank
-                    // lane (or the top sliver of the next line) after a
-                    // paragraph-final list/check item resolves tapLine to
-                    // that lane/next line before x is consulted, so the
-                    // beyond-end branch below never sees the item line.
-                    // Retarget such taps to the previous item line; the
-                    // recorder and beyond-end branch then use effectiveLine
-                    // values, while defaultOffset and the checkbox branch
-                    // keep using the actual tap position/tapLine semantics.
-                    // v9 two-step: the tap after the last item can land on
-                    // the paragraph line below a blank lane, so prev is
-                    // blank (not styled) and the item is prevPrev. Only when
-                    // the one-step lookback misses and prev is a blank visual
-                    // line, look back to anchor (prevPrev).
-                    // Accepted tradeoff: a legit para-line1 tap at x
-                    // beyond the anchor's right edge (LTR; left edge RTL)
-                    // in its TOP HALF after blank-after-list will snap to
-                    // the item end, even when x is within this paragraph
-                    // line's text; lower-half para taps are unaffected
-                    // (the yInTwoStepGap guard below).
-                    val prev = tapLine - 1
-                    var gapBottom = if (lineEndVisible - lineStart <= 1) {
-                        layout.getLineBottom(tapLine)
-                    } else {
-                        layout.getLineTop(tapLine) + 4.dp.toPx()
-                    }
-                    var gapMatched = false
-                    var prevParaFinal = false
-                    var anchorParaFinal = false
-                    var effectiveLine = tapLine
-                    if (prev >= 0) {
-                        val prevLineStart = layout.getLineStart(prev)
-                        val prevLineEndIncl = layout.getLineEnd(prev)
-                        val prevLineEndVisible =
-                            layout.getLineEnd(prev, visibleEnd = true)
-                        prevParaFinal = prev == layout.lineCount - 1 ||
-                            (prevLineEndIncl > prevLineStart && prevLineEndIncl > 0 &&
-                                prevLineEndIncl <= state.text.length &&
-                                (state.text[prevLineEndIncl - 1] == '\n' ||
-                                    state.text[prevLineEndIncl - 1] == '\uFEFF')) ||
-                            (prevLineEndIncl < state.text.length &&
-                                state.text[prevLineEndIncl] == '\n')
-                        val prevTextStart = prevLineStart.coerceIn(0, state.text.length)
-                        val prevTextEnd =
-                            prevLineEndVisible.coerceIn(prevTextStart, state.text.length)
-                        val prevPrefix = splitLinePrefix(
-                            state.text.subSequence(prevTextStart, prevTextEnd).toString(),
-                        ).first
-                        val prevStyledListCheck = prevPrefix.isNotEmpty() && (
-                            prevPrefix.first() == '•' ||
-                                prevPrefix.first() == '☐' ||
-                                prevPrefix.first() == '☑' ||
-                                numberOf(prevPrefix) != null
-                            )
-                        val xBeyondPrev = if (rtl) {
-                            down.position.x <= layout.getLineLeft(prev)
-                        } else {
-                            down.position.x >= layout.getLineRight(prev)
-                        }
-                        val yInGap = contentY > layout.getLineBottom(prev) &&
-                            contentY <= gapBottom
-                        gapMatched = prevParaFinal && prevStyledListCheck &&
-                            xBeyondPrev && yInGap
-                        if (gapMatched) {
-                            effectiveLine = prev
-                        } else {
-                            // Two-step gap lookback (v9): prev must be a
-                            // blank visual line whose start equals its
-                            // visible end (indices coerced vs text length
-                            // as in the guards above); anchor is prevPrev.
-                            val prevIsBlank =
-                                layout.getLineStart(prev).coerceIn(0, state.text.length) ==
-                                    layout.getLineEnd(prev, visibleEnd = true)
-                                        .coerceIn(0, state.text.length)
-                            val anchor = prev - 1
-                            if (prevIsBlank && anchor >= 0) {
-                                val anchorLineStart = layout.getLineStart(anchor)
-                                val anchorLineEndIncl = layout.getLineEnd(anchor)
-                                val anchorLineEndVisible =
-                                    layout.getLineEnd(anchor, visibleEnd = true)
-                                anchorParaFinal = anchor == layout.lineCount - 1 ||
-                                    (anchorLineEndIncl > anchorLineStart &&
-                                        anchorLineEndIncl > 0 &&
-                                        anchorLineEndIncl <= state.text.length &&
-                                        (state.text[anchorLineEndIncl - 1] == '\n' ||
-                                            state.text[anchorLineEndIncl - 1] == '\uFEFF')) ||
-                                    (anchorLineEndIncl < state.text.length &&
-                                        state.text[anchorLineEndIncl] == '\n')
-                                val anchorTextStart =
-                                    anchorLineStart.coerceIn(0, state.text.length)
-                                val anchorTextEnd = anchorLineEndVisible
-                                    .coerceIn(anchorTextStart, state.text.length)
-                                val anchorPrefix = splitLinePrefix(
-                                    state.text.subSequence(anchorTextStart, anchorTextEnd)
-                                        .toString(),
-                                ).first
-                                val anchorStyledListCheck = anchorPrefix.isNotEmpty() && (
-                                    anchorPrefix.first() == '•' ||
-                                        anchorPrefix.first() == '☐' ||
-                                        anchorPrefix.first() == '☑' ||
-                                        numberOf(anchorPrefix) != null
-                                    )
-                                val xBeyondAnchor = if (rtl) {
-                                    down.position.x <= layout.getLineLeft(anchor)
-                                } else {
-                                    down.position.x >= layout.getLineRight(anchor)
-                                }
-                                val twoStepGapBottom = layout.getLineTop(tapLine) + maxOf(
-                                    4.dp.toPx(),
-                                    0.5f * (layout.getLineBottom(tapLine) -
-                                        layout.getLineTop(tapLine)),
-                                )
-                                val yInTwoStepGap =
-                                    contentY > layout.getLineBottom(prev) &&
-                                        contentY <= twoStepGapBottom
-                                if (anchorParaFinal && anchorStyledListCheck &&
-                                    xBeyondAnchor && yInTwoStepGap
-                                ) {
-                                    effectiveLine = anchor
-                                    gapMatched = true
-                                    gapBottom = twoStepGapBottom
-                                }
-                            }
-                        }
-                    }
-                    if (gapMatched) {
-                        lineStart = layout.getLineStart(effectiveLine)
-                        lineEndIncl = layout.getLineEnd(effectiveLine)
-                        lineEndVisible =
-                            layout.getLineEnd(effectiveLine, visibleEnd = true)
-                        paraFinal = if (effectiveLine == prev) {
-                            prevParaFinal
-                        } else {
-                            anchorParaFinal
-                        }
-                        recTarget = lineEndVisible.coerceIn(0, state.text.length)
-                        if (recTarget > lineStart && recTarget > 0 &&
-                            state.text[recTarget - 1] == '\n'
-                        ) {
-                            recTarget--
-                        }
-                    }
-                    // Intent recorder (v5): record this down's position/guard
-                    // on EVERY new down and clear any stale arm. Consumes
-                    // nothing; the checkbox check below runs unchanged.
-                    tapIntentXState.value = down.position.x
-                    tapIntentYState.value = contentY
-                    tapIntentGuardTopState.value =
-                        layout.getLineTop(effectiveLine) - 4.dp.toPx()
-                    tapIntentGuardBottomState.value = if (gapMatched) {
-                        gapBottom
-                    } else {
-                        layout.getLineBottom(effectiveLine) + 4.dp.toPx()
-                    }
-                    tapIntentGuardEdgeState.value = if (rtl) {
-                        layout.getLineLeft(effectiveLine) + 2.dp.toPx()
-                    } else {
-                        layout.getLineRight(effectiveLine) - 2.dp.toPx()
-                    }
-                    tapIntentRtlState.value = rtl
-                    tapIntentTargetState.value = if (paraFinal) recTarget else -1
-                    tapTargetState.value = -1
-                    tapArmedTextLenState.value = -1
-                    tapReleasedState.value = false
-                    val defaultOffset = layout.getOffsetForPosition(
-                        Offset(down.position.x, contentY),
-                    )
                     val offset = layout.getOffsetForPosition(
                         Offset(
                             down.position.x,
@@ -2509,51 +2263,7 @@ private fun NoteBodyField(
                             return@awaitEachGesture
                         }
                     }
-                    // Observation only (Initial pass): enter edit mode on any
-                    // non-checkbox tap without consuming, so glyph taps keep
-                    // BasicTextField handling and beyond-end taps below land
-                    // with focus already requested.
                     onEditRequest()
-                    // Taps at/past the end of a paragraph-final visual line must
-                    // land at that line's end. At a U+FEFF style boundary the
-                    // default hit test resolves downstream to the next line (see
-                    // checkboxOutputTransformation), so place the cursor explicitly
-                    // when the default offset jumps past the tapped line's end.
-                    // Transformed offsets are 1:1 with the original text, except
-                    // that getLineEnd may include the trailing separator, which is
-                    // the original '\n' at lineEndIncl - 1 here (the transformed
-                    // layout holds U+FEFF instead); indexing state.text is guarded
-                    // by the length check below. BasicTextField re-hits the tap
-                    // on UP and would overwrite a DOWN-only placement, so after
-                    // the DOWN placement, re-place on release in the Final pass,
-                    // which runs after the child's Main-pass tap handling.
-                    val beyondEnd = if (rtl) {
-                        paraFinal && (defaultOffset >= lineEndVisible ||
-                            down.position.x < layout.getLineLeft(effectiveLine))
-                    } else {
-                        paraFinal && (defaultOffset >= lineEndVisible ||
-                            down.position.x >= layout.getLineRight(effectiveLine))
-                    }
-                    if (beyondEnd) {
-                        val target = recTarget
-                        tapTargetState.value = target
-                        tapArmedTextLenState.value = state.text.length
-                        tapReleasedState.value = false
-                        tapDoubleTapTimeoutState.value = viewConfiguration.doubleTapTimeoutMillis
-                        placeCursorAt(state, target)
-                        down.consume()
-                        while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Final)
-                            val released = event.changes.any { !it.pressed && it.previousPressed }
-                            if (released) {
-                                tapReleasedState.value = true
-                                placeCursorAt(state, target)
-                                onBeyondEndRelease()
-                            }
-                            event.changes.forEach { it.consume() }
-                            if (released) return@awaitEachGesture
-                        }
-                    }
                 }
             },
         textStyle = textStyle,

@@ -575,30 +575,15 @@ fun checkboxOutputTransformation(
         }
     }
 
-    // Plain ParagraphStyle in this text field splits paragraphs at style boundaries
-    // and adds an extra empty line at a trailing newline. Replacing only boundary
-    // newlines with U+FEFF keeps the style break without the extra line; the 1:1
-    // replacement leaves every offset unchanged.
-    for (index in 0 until lines.lastIndex) {
-        // Keep the real newline before an empty line. Replacing it with U+FEFF would
-        // make the caret merge back into the list item when the item is exited.
-        if (lines[index + 1].start == lines[index + 1].end) continue
-        if (styles[index] != styles[index + 1]) {
-            val newline = lines[index].end
-            replace(newline, newline + 1, "\uFEFF")
-        }
-    }
+    // Real newlines are retained at all boundaries so the native tap hit-test
+    // clamps to the visible line end; style ranges include their separator
+    // (same as the same-style multi-line case), so no character replacements
+    // are needed and offsets stay 1:1.
 
     lines.forEachIndexed { index, line ->
-        // Keep the separator inside the styled paragraph so the style range itself
-        // supplies the break instead of starting a default-style paragraph here.
         val style = styles[index]
         if (style != null) {
-            // Exclude the separator before an empty line: the real newline must stay
-            // visible, and a styled trailing newline would add a duplicate blank line.
-            val nextIsEmpty = index + 1 < lines.size &&
-                lines[index + 1].start == lines[index + 1].end
-            val styleEnd = if (line.hasNewline && !nextIsEmpty) line.end + 1 else line.end
+            val styleEnd = if (line.hasNewline) line.end + 1 else line.end
             addStyle(style, line.start, styleEnd)
         }
 
