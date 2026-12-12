@@ -23,6 +23,7 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,8 +43,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
@@ -829,6 +833,56 @@ private fun PressFreeIconButton(
     }
 }
 
+// Subtle non-interactive scrollbar overlay driven by the lazy layout info. The thumb size and
+// offset approximate the visible fraction of the whole list, and nothing is drawn when every
+// item already fits in the viewport.
+@Composable
+private fun BoxScope.VerticalScrollbar(
+    totalItemsCount: Int,
+    firstVisibleIndex: Int,
+    visibleCount: Int,
+) {
+    if (totalItemsCount <= visibleCount) return
+    val thumbFraction = (visibleCount.toFloat() / totalItemsCount).coerceIn(0.08f, 1f)
+    val offsetFraction = (firstVisibleIndex.toFloat() / totalItemsCount)
+        .coerceIn(0f, 1f - thumbFraction)
+    BoxWithConstraints(
+        modifier = Modifier
+            .align(Alignment.CenterEnd)
+            .fillMaxHeight()
+            .width(4.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(top = maxHeight * offsetFraction)
+                .width(4.dp)
+                .height(maxHeight * thumbFraction)
+                .clip(RoundedCornerShape(2.dp))
+                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
+        )
+    }
+}
+
+@Composable
+private fun BoxScope.ListScrollbar(state: LazyListState) {
+    val info = state.layoutInfo
+    VerticalScrollbar(
+        totalItemsCount = info.totalItemsCount,
+        firstVisibleIndex = info.visibleItemsInfo.minOfOrNull { it.index } ?: 0,
+        visibleCount = info.visibleItemsInfo.size,
+    )
+}
+
+@Composable
+private fun BoxScope.StaggeredScrollbar(state: LazyStaggeredGridState) {
+    val info = state.layoutInfo
+    VerticalScrollbar(
+        totalItemsCount = info.totalItemsCount,
+        firstVisibleIndex = info.visibleItemsInfo.minOfOrNull { it.index } ?: 0,
+        visibleCount = info.visibleItemsInfo.size,
+    )
+}
+
 @Composable
 private fun NotesList(
     notes: List<Note>,
@@ -1218,6 +1272,12 @@ private fun NotesList(
             }
         }
 
+        if (viewMode == SettingsPrefs.VIEW_STAGGERED) {
+            StaggeredScrollbar(gridState)
+        } else {
+            ListScrollbar(listState)
+        }
+
         val visual = dragVisual
         val floatingId = draggedId
         if (visual != null && floatingId != null) {
@@ -1341,6 +1401,7 @@ internal fun NoteCard(
     val palette = notePalette(note.tint, page = false)
     val tinted = noteSeedColor(note.tint) != null
     val cardShape = RoundedCornerShape(18.dp)
+    val preview = remember(note.body) { previewFor(note.body) }
     // Reorderable cards must not install a long-press handler of their own: it competes with the
     // drag detector and can turn an intended lift into a list scroll. Plain clickable keeps taps
     // and ripples while leaving moves to the drag detector. Non-reorderable cards keep the normal
@@ -1448,12 +1509,12 @@ internal fun NoteCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = previewFor(note.body).ifBlank {
+                        text = preview.ifBlank {
                             stringResource(R.string.no_additional_text)
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = palette.muted,
-                        maxLines = 2,
+                        maxLines = 4,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 8.dp),
                     )

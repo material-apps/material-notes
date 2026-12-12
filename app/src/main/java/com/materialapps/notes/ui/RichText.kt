@@ -690,8 +690,11 @@ fun clampPrefixSelection(state: TextFieldState) {
 }
 
 /**
- * Backspace inside a list marker removes the whole block formatting for the line
- * instead of deleting one hidden character. The text is left untouched.
+ * Backspace at the start of a list item's content removes the whole block
+ * formatting for the line instead of deleting the preceding newline or one
+ * hidden marker character. Revert-first: decide on the original text, restore
+ * it, then remove only the prefix chars, so the preceding newline is never
+ * touched regardless of which single char the IME actually deleted.
  */
 private fun TextFieldBuffer.removePrefixOnDelete(): Boolean {
     if (changes.changeCount != 1) return false
@@ -701,17 +704,26 @@ private fun TextFieldBuffer.removePrefixOnDelete(): Boolean {
     val source = originalText
     val deletedAt = original.start
     if (deletedAt < 0 || deletedAt >= source.length) return false
-    val lineStart = source.lastIndexOf('\n', (deletedAt - 1).coerceAtLeast(0))
-        .let { if (it < 0) 0 else it + 1 }
+    // For a single-char backspace the original cursor sat just after the
+    // deleted char. It un-formats only when that cursor was at or before the
+    // content start of a prefixed line (mid-text cursors are past it).
+    val originalCursor = deletedAt + 1
+    val lineStart = if (source[deletedAt] == '\n') {
+        // Deleted the newline before a line: the cursor was at that line's start.
+        deletedAt + 1
+    } else {
+        source.lastIndexOf('\n', (deletedAt - 1).coerceAtLeast(0))
+            .let { if (it < 0) 0 else it + 1 }
+    }
     val lineEnd = source.indexOf('\n', lineStart).let {
         if (it < 0) source.length else it
     }
     val prefix = splitLinePrefix(source.subSequence(lineStart, lineEnd).toString()).first
     if (prefix.isEmpty()) return false
     val contentStart = lineStart + prefix.length
-    if (deletedAt < lineStart || deletedAt >= contentStart) return false
-    val remaining = prefix.length - 1
-    if (remaining > 0) replace(lineStart, lineStart + remaining, "")
+    if (originalCursor < lineStart || originalCursor > contentStart) return false
+    revertAllChanges()
+    replace(lineStart, contentStart, "")
     placeCursor(this, lineStart)
     return true
 }
@@ -762,25 +774,12 @@ fun noteInputTransformation(overrides: State<InlineOverrides>): InputTransformat
         val currentPrefix = splitLinePrefix(
             text.subSequence(currentStart, currentCursor).toString(),
         ).first
-        val currentLineEnd = text.indexOf('\n', currentStart).let {
-            if (it < 0) text.length else it
+        // Drop only the empty item's prefix: no newline is inserted, so the
+        // previous line is untouched and no blank line is left behind.
+        if (currentPrefix.isNotEmpty()) {
+            replace(currentStart, currentCursor, "")
         }
-        val currentContent = splitLinePrefix(
-            text.subSequence(currentStart, currentLineEnd).toString(),
-        ).second
-        val insertBlankLine = selection.collapsed &&
-            currentPrefix.isNotEmpty() &&
-            currentCursor in (currentStart + currentPrefix.length)..currentLineEnd &&
-            currentContent.isBlank()
-        if (insertBlankLine) {
-            replace(currentStart, currentCursor, "\n")
-            placeCursor(this, currentStart + 1)
-        } else {
-            if (currentPrefix.isNotEmpty()) {
-                replace(currentStart, currentCursor, "")
-            }
-            placeCursor(this, currentStart)
-        }
+        placeCursor(this, currentStart)
         return@InputTransformation
     }
 
@@ -896,9 +895,9 @@ fun previewFor(body: String): String {
         .filter { it.isNotEmpty() }
         .map { splitLinePrefix(it).second.trim() }
         .filter { it.isNotEmpty() }
-        .take(3)
+        .take(8)
         .toList()
-    return lines.joinToString(" · ").take(240)
+    return lines.joinToString(" · ").take(600)
 }
 
 fun countWords(text: CharSequence): Int {
