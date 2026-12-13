@@ -470,6 +470,13 @@ private fun NotesDrawer(
 ) {
     val scope = rememberCoroutineScope()
     var showNewCollection by rememberSaveable { mutableStateOf(false) }
+    var labelsExpanded by rememberSaveable { mutableStateOf(false) }
+    val folders = viewModel.folders
+
+    LaunchedEffect(activeLabelId, folders) {
+        val idx = folders.indexOfFirst { it.id == activeLabelId }
+        if (idx >= 3) labelsExpanded = true
+    }
 
     fun close() {
         scope.launch { drawerState.close() }
@@ -590,7 +597,8 @@ private fun NotesDrawer(
                     }
                 }
 
-                viewModel.folders.forEach { folder ->
+                val shownFolders = if (labelsExpanded) folders else folders.take(3)
+                shownFolders.forEach { folder ->
                     val selected = !archiveSelected && folder.id == activeLabelId
                     NavigationDrawerItem(
                         label = {
@@ -611,6 +619,32 @@ private fun NotesDrawer(
                         icon = {
                             Icon(
                                 painter = painterResource(R.drawable.ic_label),
+                                contentDescription = null,
+                            )
+                        },
+                    )
+                }
+
+                if (folders.size > 3) {
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                stringResource(
+                                    if (labelsExpanded) R.string.show_less else R.string.show_more,
+                                ),
+                            )
+                        },
+                        selected = false,
+                        onClick = { labelsExpanded = !labelsExpanded },
+                        icon = {
+                            Icon(
+                                painter = painterResource(
+                                    if (labelsExpanded) {
+                                        R.drawable.ic_keyboard_arrow_up
+                                    } else {
+                                        R.drawable.ic_keyboard_arrow_down
+                                    },
+                                ),
                                 contentDescription = null,
                             )
                         },

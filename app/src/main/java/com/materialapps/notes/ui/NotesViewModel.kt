@@ -376,7 +376,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         if (clean.isEmpty()) return null
         if (folders.any { it.name.equals(clean, ignoreCase = true) }) return null
         val folder = Folder(UUID.randomUUID().toString(), clean)
-        val next = (folders + folder).sortedBy { it.name.lowercase() }
+        val next = folders + folder
         folders = next
         viewModelScope.launch {
             mutex.withLock {
@@ -393,10 +393,30 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         if (clean.isEmpty()) return
         val next = folders.map {
             if (it.id == folder.id) it.copy(name = clean) else it
-        }.sortedBy { it.name.lowercase() }
+        }
         folders = next
         viewModelScope.launch {
             mutex.withLock {
+                withContext(Dispatchers.IO) {
+                    FolderStore.save(getApplication(), next)
+                }
+            }
+        }
+    }
+
+    fun reorderFolders(orderedIds: List<String>) {
+        if (orderedIds.size != folders.size || orderedIds.toSet() != folders.map { it.id }.toSet()) return
+        viewModelScope.launch {
+            mutex.withLock {
+                if (orderedIds.size != folders.size ||
+                    orderedIds.toSet() != folders.map { it.id }.toSet()
+                ) {
+                    return@withLock
+                }
+                val byId = folders.associateBy { it.id }
+                val next = orderedIds.mapNotNull { byId[it] }
+                if (next.map { it.id } == folders.map { it.id }) return@withLock
+                folders = next
                 withContext(Dispatchers.IO) {
                     FolderStore.save(getApplication(), next)
                 }

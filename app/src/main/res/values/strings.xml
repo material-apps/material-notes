@@ -110,6 +110,9 @@
     <string name="folders_empty_title">No labels yet</string>
     <string name="folders_empty_hint">Create a label to organize your notes.</string>
     <string name="manage_folders">Manage labels</string>
+    <string name="reorder_label">Reorder label</string>
+    <string name="show_more">Show more</string>
+    <string name="show_less">Show less</string>
 
     <string name="settings_title">Settings</string>
     <string name="editor_section">Editor</string>

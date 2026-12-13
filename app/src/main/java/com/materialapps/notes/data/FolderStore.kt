@@ -58,5 +58,5 @@ object FolderStore {
         )
 
     private fun dedupe(folders: List<Folder>): List<Folder> =
-        folders.distinctBy { it.id }.sortedBy { it.name.lowercase() }
+        folders.distinctBy { it.id }
 }
