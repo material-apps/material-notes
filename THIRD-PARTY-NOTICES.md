@@ -22,10 +22,10 @@ Poko annotations
 License: Apache-2.0
 Source: https://github.com/drewhamilton/Poko
 
-Roboto Flex (subset/modified)
+Inter
 License: SIL OFL 1.1
-Copyright 2017 The Roboto Flex Project Authors
-Source: https://github.com/googlefonts/roboto-flex
+Copyright 2016 The Inter Project Authors
+Source: https://github.com/rsms/inter
 
 Material Symbols icons
 License: Apache-2.0
