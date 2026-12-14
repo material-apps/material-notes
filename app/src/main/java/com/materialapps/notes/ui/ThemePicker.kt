@@ -44,8 +44,9 @@ data class SeedColorOption(val color: Color, @StringRes val nameRes: Int)
 
 /**
  * Seed presets from light to dark, using Material palette tones: lime, yellow, amber,
- * orange, cyan, green, blue, teal, red, pink, purple, monochrome. Shared by the app theme
- * picker and the per-note theme picker.
+ * orange, cyan, green, blue, teal, red, pink, purple, sepia, olive, ocean, rose, lavender,
+ * paper, moss, slate, wisteria, sand, monochrome. Shared by the app theme picker and the
+ * per-note theme picker.
  */
 val SeedColorOptions = listOf(
     SeedColorOption(Color(0xFFCDDC39), R.string.color_lime),
@@ -59,6 +60,16 @@ val SeedColorOptions = listOf(
     SeedColorOption(Color(0xFFF44336), R.string.color_red),
     SeedColorOption(Color(0xFFE91E63), R.string.color_pink),
     SeedColorOption(Color(0xFF9C27B0), R.string.color_purple),
+    SeedColorOption(Color(0xFF9C6644), R.string.color_sepia),
+    SeedColorOption(Color(0xFF6B7F3C), R.string.color_olive),
+    SeedColorOption(Color(0xFF2F6690), R.string.color_ocean),
+    SeedColorOption(Color(0xFFA34462), R.string.color_rose),
+    SeedColorOption(Color(0xFF7156A8), R.string.color_lavender),
+    SeedColorOption(Color(0xFFC9A26B), R.string.color_paper),
+    SeedColorOption(Color(0xFF8A9A5B), R.string.color_moss),
+    SeedColorOption(Color(0xFF607D8B), R.string.color_slate),
+    SeedColorOption(Color(0xFF9C8AC4), R.string.color_wisteria),
+    SeedColorOption(Color(0xFFC2A878), R.string.color_sand),
     SeedColorOption(Color(SettingsPrefs.MONOCHROME_SEED_COLOR), R.string.color_monochrome),
 )
 

@@ -148,6 +148,16 @@
     <string name="color_orange">Orange</string>
     <string name="color_red">Red</string>
     <string name="color_pink">Pink</string>
+    <string name="color_sepia">Sepia</string>
+    <string name="color_olive">Olive</string>
+    <string name="color_ocean">Ocean</string>
+    <string name="color_rose">Rose</string>
+    <string name="color_lavender">Lavender</string>
+    <string name="color_paper">Paper</string>
+    <string name="color_moss">Moss</string>
+    <string name="color_slate">Slate</string>
+    <string name="color_wisteria">Wisteria</string>
+    <string name="color_sand">Sand</string>
     <string name="color_monochrome">Monochrome</string>
     <string name="color_none">No color</string>
     <string name="language_section">Language</string>
