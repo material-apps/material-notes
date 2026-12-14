@@ -14,8 +14,12 @@
 
 ## Preview
 
-Screenshots are not published yet. Real captures from the app will be added to
-[`fastlane/metadata/android/en-US/images/phoneScreenshots/`](fastlane/metadata/android/en-US/images/phoneScreenshots/).
+Screenshots from the current release.
+
+| | |
+|:--:|:--:|
+|![Home](fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg)|![Editor](fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg)|
+|![Labels](fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg)|![Settings](fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg)|
 
 ## Download
 
