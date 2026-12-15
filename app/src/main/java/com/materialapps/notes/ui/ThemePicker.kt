@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.materialapps.notes.R
 import com.materialapps.notes.data.SettingsPrefs
+import com.materialapps.notes.notesSheetColor
+import com.materialapps.notes.sheetTop
 
 data class SeedColorOption(val color: Color, @StringRes val nameRes: Int)
 
@@ -126,7 +128,9 @@ fun ThemeColorSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = MaterialTheme.shapes.sheetTop,
         dragHandle = null,
+        containerColor = notesSheetColor(),
     ) {
         Column(
             modifier = Modifier

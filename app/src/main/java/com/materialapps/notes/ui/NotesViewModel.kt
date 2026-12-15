@@ -144,7 +144,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         folders.firstOrNull { it.id == id }?.name
     }
 
-    fun noteCount(folderId: String): Int = notes.count { it.labelIds.contains(folderId) }
+    fun noteCount(folderId: String): Int =
+        notes.count { !it.archived && it.labelIds.contains(folderId) }
 
     fun updateFilter(value: NoteFilter) {
         filter = value

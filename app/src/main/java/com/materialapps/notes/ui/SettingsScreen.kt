@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
@@ -79,6 +81,7 @@ fun SettingsScreen(
     onShowMessage: (String) -> Unit,
 ) {
     val context = LocalContext.current
+    val dynamicColorAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val scope = rememberCoroutineScope()
     var dialog by rememberSaveable { mutableStateOf<String?>(null) }
     var showColorSheet by rememberSaveable { mutableStateOf(false) }
@@ -216,7 +219,13 @@ fun SettingsScreen(
 
             SettingsSection(title = stringResource(R.string.appearance_section)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SettingsCard(position = SettingsCardPosition.Top) {
+                    SettingsCard(
+                        position = if (dynamicColorAvailable) {
+                            SettingsCardPosition.Top
+                        } else {
+                            SettingsCardPosition.Single
+                        },
+                    ) {
                         SettingsRow(
                             title = stringResource(R.string.theme),
                             value = when (viewModel.themeMode) {
@@ -227,15 +236,23 @@ fun SettingsScreen(
                             onClick = { dialog = "theme" },
                         )
                     }
-                    SettingsCard(position = SettingsCardPosition.Middle) {
-                        SettingsSwitchRow(
-                            title = stringResource(R.string.dynamic_color_title),
-                            supporting = stringResource(R.string.dynamic_color_subtitle),
-                            checked = viewModel.dynamicColor,
-                            onCheckedChange = { viewModel.updateDynamicColor(it) },
-                        )
+                    if (dynamicColorAvailable) {
+                        SettingsCard(position = SettingsCardPosition.Middle) {
+                            SettingsSwitchRow(
+                                title = stringResource(R.string.dynamic_color_title),
+                                supporting = stringResource(R.string.dynamic_color_subtitle),
+                                checked = viewModel.dynamicColor,
+                                onCheckedChange = { viewModel.updateDynamicColor(it) },
+                            )
+                        }
                     }
-                    SettingsCard(position = SettingsCardPosition.Bottom) {
+                    SettingsCard(
+                        position = if (dynamicColorAvailable) {
+                            SettingsCardPosition.Bottom
+                        } else {
+                            SettingsCardPosition.Single
+                        },
+                    ) {
                         val selectedColor = Color(viewModel.seedColor)
                         val selectedOption =
                             SeedColorOptions.firstOrNull { it.color == selectedColor }
@@ -244,7 +261,7 @@ fun SettingsScreen(
                         } else {
                             stringResource(selectedOption.nameRes)
                         }
-                        val themeColorEnabled = !viewModel.dynamicColor
+                        val themeColorEnabled = !dynamicColorAvailable || !viewModel.dynamicColor
                         SettingsRow(
                             title = stringResource(R.string.theme_color_title),
                             supporting = stringResource(
@@ -561,6 +578,11 @@ private fun SettingsSwitchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .toggleable(
+                value = checked,
+                onValueChange = onCheckedChange,
+                role = Role.Switch,
+            )
             .heightIn(min = 56.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -582,7 +604,7 @@ private fun SettingsSwitchRow(
         }
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null,
             modifier = Modifier.padding(start = 12.dp),
         )
     }

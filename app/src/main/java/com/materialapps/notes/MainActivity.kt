@@ -375,6 +375,10 @@ private fun NotesApp(viewModel: NotesViewModel) {
                                 onBack = { pop() },
                                 onOpenNote = { note -> push("editor:${note.id}") },
                             )
+                        } else if (viewModel.loaded && canPop) {
+                            // The label disappeared (for example, an import replaced
+                            // the folders): return to the previous destination.
+                            LaunchedEffect(screenKey) { pop() }
                         } else {
                             Box(Modifier.fillMaxSize())
                         }
