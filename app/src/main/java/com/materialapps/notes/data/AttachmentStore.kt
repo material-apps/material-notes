@@ -235,7 +235,7 @@ object AttachmentStore {
      * Stages incoming attachments into a sibling directory, leaving the live root untouched.
      * Returns the swap handle to install/commit/roll back together with the other stores.
      */
-    fun stageReplaceAll(
+    internal fun stageReplaceAll(
         context: Context,
         attachments: Map<String, ByteArray>,
     ): StagedSwap? {
