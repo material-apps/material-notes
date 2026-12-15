@@ -183,7 +183,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 notes = next
                 val saved = withContext(Dispatchers.IO) {
-                    runCatching { NoteStore.save(getApplication(), next) }.isSuccess
+                    runCatching { NoteStore.saveNote(getApplication(), note) }.isSuccess
                 }
                 if (!saved) storageError = StorageError.SAVE
             }
@@ -360,7 +360,13 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 val next = notes.filterNot { it.id in ids }
                 notes = next
                 val saved = withContext(Dispatchers.IO) {
-                    runCatching { NoteStore.save(getApplication(), next) }.isSuccess
+                    val ok = runCatching { NoteStore.save(getApplication(), next) }.isSuccess
+                    if (ok) {
+                        ids.forEach { id ->
+                            AttachmentStore.deleteNote(getApplication(), id)
+                        }
+                    }
+                    ok
                 }
                 if (!saved) storageError = StorageError.SAVE
             }
@@ -380,9 +386,10 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         folders = next
         viewModelScope.launch {
             mutex.withLock {
-                withContext(Dispatchers.IO) {
-                    FolderStore.save(getApplication(), next)
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching { FolderStore.save(getApplication(), next) }.isSuccess
                 }
+                if (!saved) storageError = StorageError.SAVE
             }
         }
         return folder
@@ -397,9 +404,10 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         folders = next
         viewModelScope.launch {
             mutex.withLock {
-                withContext(Dispatchers.IO) {
-                    FolderStore.save(getApplication(), next)
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching { FolderStore.save(getApplication(), next) }.isSuccess
                 }
+                if (!saved) storageError = StorageError.SAVE
             }
         }
     }
@@ -417,9 +425,10 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 val next = orderedIds.mapNotNull { byId[it] }
                 if (next.map { it.id } == folders.map { it.id }) return@withLock
                 folders = next
-                withContext(Dispatchers.IO) {
-                    FolderStore.save(getApplication(), next)
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching { FolderStore.save(getApplication(), next) }.isSuccess
                 }
+                if (!saved) storageError = StorageError.SAVE
             }
         }
     }
