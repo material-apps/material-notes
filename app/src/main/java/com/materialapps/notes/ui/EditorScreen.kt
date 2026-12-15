@@ -311,7 +311,6 @@ fun EditorScreen(
     val contentScroll = rememberScrollState()
 
     val deletedMessage = stringResource(R.string.note_deleted)
-    val featureUnavailable = stringResource(R.string.feature_unavailable)
     val imageFailed = stringResource(R.string.image_failed)
     val undoLabel = stringResource(R.string.undo_action)
     val wordLabel = pluralStringResource(R.plurals.word_count, wordCount, wordCount)
@@ -596,7 +595,6 @@ fun EditorScreen(
     }
 
     LaunchedEffect(body.text) {
-        normalizeCheckboxPrefixes(body)
         val value = body.text.toString()
         if (value != lastBody) {
             markChanged()
@@ -1435,7 +1433,7 @@ private fun FullImageViewer(
                     Spacer(Modifier.weight(1f))
                     if (total > 0) {
                         Text(
-                            text = "${current + 1} / $total",
+                            text = stringResource(R.string.image_counter, current + 1, total),
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
@@ -1536,11 +1534,11 @@ private fun FindInNoteBar(
             )
             if (query.isNotBlank()) {
                 Text(
-                    text = if (count == 0) {
-                        "0/0"
-                    } else {
-                        "${index.coerceIn(0, count - 1) + 1}/$count"
-                    },
+                    text = stringResource(
+                        R.string.find_match_counter,
+                        if (count == 0) 0 else index.coerceIn(0, count - 1) + 1,
+                        count,
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1551,7 +1549,7 @@ private fun FindInNoteBar(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_keyboard_arrow_up),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.find_previous_match),
                 )
             }
             IconButton(
@@ -1560,7 +1558,7 @@ private fun FindInNoteBar(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_keyboard_arrow_down),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.find_next_match),
                 )
             }
             IconButton(onClick = onClose) {

@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -355,17 +356,9 @@ fun NotesScreen(
                         )
                     }
                 } else if (viewModel.loaded) {
-                    val emptyTitle = when (viewModel.filter) {
-                        is NoteFilter.InFolder -> R.string.no_folder_notes_title
-                        else -> R.string.no_notes_title
-                    }
-                    val emptyHint = when (viewModel.filter) {
-                        is NoteFilter.InFolder -> R.string.no_folder_notes_hint
-                        else -> R.string.no_notes_hint
-                    }
                     EmptyState(
-                        title = stringResource(emptyTitle),
-                        hint = stringResource(emptyHint),
+                        title = stringResource(R.string.no_notes_title),
+                        hint = stringResource(R.string.no_notes_hint),
                         modifier = Modifier.align(Alignment.Center),
                     )
                 }
@@ -751,7 +744,7 @@ private fun SearchPill(
 
     Row(
         modifier = modifier
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .onGloballyPositioned { onBounds(it.boundsInRoot()) }
             .clip(MaterialTheme.shapes.full)
             .border(
@@ -778,7 +771,7 @@ private fun SearchPill(
             text = searchLabel,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .weight(1f)
@@ -1534,7 +1527,7 @@ internal fun NoteCard(
                             text = labelNames.joinToString(" · "),
                             style = MaterialTheme.typography.labelMedium,
                             color = palette.muted,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(bottom = 6.dp),
                         )
@@ -1543,7 +1536,7 @@ internal fun NoteCard(
                         text = note.title.ifBlank { stringResource(R.string.untitled) },
                         style = MaterialTheme.typography.titleMedium,
                         color = palette.content,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (dateLabel != null) {

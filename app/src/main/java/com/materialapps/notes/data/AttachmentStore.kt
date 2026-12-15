@@ -263,30 +263,6 @@ object AttachmentStore {
         }
     }
 
-    fun prune(context: Context, notes: List<Note>) {
-        try {
-            val root = attachmentsDir(context)
-            if (!root.exists()) return
-            val referenced = notes
-                .flatMap { it.images }
-                .filter { isSafePath(it) }
-                .toSet()
-            val files = root.walkTopDown().filter { it.isFile }.toList()
-            files.forEach { file ->
-                val relative = file.relativeTo(context.filesDir).invariantSeparatorsPath
-                if (relative !in referenced) file.delete()
-            }
-            root.walkTopDown()
-                .filter { it.isDirectory && it != root }
-                .sortedByDescending { it.path.length }
-                .forEach { dir ->
-                    if (dir.listFiles().isNullOrEmpty()) dir.delete()
-                }
-        } catch (_: Exception) {
-            // Best effort cleanup.
-        }
-    }
-
     private fun attachmentsDir(context: Context): File =
         File(context.filesDir, ROOT)
 

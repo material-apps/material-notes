@@ -290,7 +290,7 @@ private fun ChoiceRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .clip(MaterialTheme.shapes.full)
             .background(
                 if (selected) {
@@ -328,7 +328,7 @@ private fun ChoiceRow(
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

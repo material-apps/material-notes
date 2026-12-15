@@ -504,7 +504,7 @@ private fun TextSizeRow(
                         fontSize = (value + 2).sp,
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(

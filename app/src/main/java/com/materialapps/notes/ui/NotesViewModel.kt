@@ -28,7 +28,6 @@ import java.util.UUID
 
 sealed interface NoteFilter {
     data object All : NoteFilter
-    data class InFolder(val id: String) : NoteFilter
 }
 
 /** Storage failures are surfaced as states so the UI layer owns localized text. */
@@ -113,11 +112,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     val visibleNotes: List<Note>
         get() {
-            val filtered = when (val current = filter) {
+            val filtered = when (filter) {
                 NoteFilter.All -> notes.filter { !it.archived }
-                is NoteFilter.InFolder -> notes.filter {
-                    it.labelIds.contains(current.id) && !it.archived
-                }
             }
             val searched = if (searchQuery.isBlank()) {
                 filtered
@@ -156,7 +152,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun prepareNewNote() {
-        newNoteLabelIds = (filter as? NoteFilter.InFolder)?.let { listOf(it.id) }.orEmpty()
+        newNoteLabelIds = emptyList()
     }
 
     /** Next custom-order value; new notes append after the current maximum. */
@@ -477,7 +473,6 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 val nextFolders = folders.filterNot { it.id == folder.id }
                 notes = nextNotes
                 folders = nextFolders
-                if (filter == NoteFilter.InFolder(folder.id)) filter = NoteFilter.All
                 val saved = withContext(Dispatchers.IO) {
                     runCatching {
                         NoteStore.save(getApplication(), nextNotes)

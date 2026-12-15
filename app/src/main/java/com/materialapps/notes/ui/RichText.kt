@@ -165,6 +165,9 @@ fun createRichTextState(text: String, spans: List<NoteSpan>): TextFieldState =
 
 val RichTextStateSaver = listSaver<TextFieldState, Any>(
     save = { state ->
+        // Oversized bodies are omitted from saved state to keep the saved-state Bundle
+        // under Android's ~1 MB binder transaction limit. Restoring the empty list returns
+        // null, so rememberSaveable rebuilds the state from the persisted note.
         if (state.text.length > 100_000) {
             emptyList()
         } else {
@@ -181,8 +184,8 @@ val RichTextStateSaver = listSaver<TextFieldState, Any>(
     restore = { saved ->
         if (saved.isEmpty()) return@listSaver null
         val text = saved.getOrNull(0) as? String ?: return@listSaver null
-        val start = saved.getOrNull(1) as? Int ?: 0
-        val end = saved.getOrNull(2) as? Int ?: 0
+        val rawStart = saved.getOrNull(1) as? Int
+        val rawEnd = saved.getOrNull(2) as? Int
         val spans = saved.drop(3).mapNotNull { entry ->
             val parts = (entry as? String)?.split(':') ?: return@mapNotNull null
             if (parts.size != 3) return@mapNotNull null
@@ -195,15 +198,18 @@ val RichTextStateSaver = listSaver<TextFieldState, Any>(
             }
         }
         createRichTextState(text, spans).also { state ->
-            state.edit {
-                if (this.length > 0) {
-                    when {
-                        start <= 0 -> placeCursorBeforeCharAt(0)
-                        start >= this.length -> placeCursorAtEnd()
-                        else -> placeCursorAfterCharAt(start - 1)
-                    }
-                }
+            val length = state.text.length
+            val selection = if (rawStart != null && rawEnd != null) {
+                TextRange(
+                    rawStart.coerceIn(0, length),
+                    rawEnd.coerceIn(0, length),
+                )
+            } else {
+                // Missing/corrupt bounds fall back to a collapsed caret at the valid edge.
+                val position = (rawStart ?: rawEnd ?: 0).coerceIn(0, length)
+                TextRange(position, position)
             }
+            state.edit { this.selection = selection }
         }
     },
 )
@@ -490,39 +496,10 @@ fun checkboxPrefixAt(state: TextFieldState, offset: Int): Pair<Int, Int>? {
     }
 }
 
+@Suppress("UNUSED_PARAMETER")
 fun normalizeCheckboxPrefixes(state: TextFieldState) {
-    repeat(20) {
-        val text = state.text
-        var lineStart = 0
-        var target = -1
-        while (lineStart < text.length) {
-            val newline = text.indexOf('\n', lineStart)
-            val lineEnd = if (newline < 0) text.length else newline
-            if (lineStart < lineEnd) {
-                val first = text[lineStart]
-                val malformed = (first == '☐' || first == '☑') &&
-                    (lineStart + 1 >= lineEnd || text[lineStart + 1] != ' ')
-                if (malformed) {
-                    target = lineStart
-                    break
-                }
-            }
-            if (newline < 0) break
-            lineStart = newline + 1
-        }
-        if (target < 0) return
-
-        val selection = state.selection
-        state.edit {
-            replace(target, target + 1, "")
-            val cursor = if (selection.start > target) {
-                selection.start - 1
-            } else {
-                selection.start
-            }
-            placeCursor(this, cursor.coerceIn(0, length))
-        }
-    }
+    // Intentionally no-op: a line-leading checkbox glyph that is not followed by a space
+    // is literal user content (e.g. "☐" alone or "☐x") and must never be deleted.
 }
 
 fun placeCursorAt(state: TextFieldState, offset: Int) {
