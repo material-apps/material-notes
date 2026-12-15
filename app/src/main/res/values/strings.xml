@@ -235,9 +235,6 @@
     <string name="support_feature_desc">Tell us what would make the app better.</string>
     <string name="support_contribute">Contribute</string>
     <string name="support_contribute_desc">Source code and build instructions are on GitHub.</string>
-    <string name="support_share">Share Material Notes</string>
-    <string name="support_share_desc">Tell someone about the app.</string>
-    <string name="support_share_text">Material Notes — a private, offline notes app for Android: https://material-apps.github.io</string>
     <string name="more_apps_section">More Material Apps</string>
     <string name="more_apps_intro">Small, private Android apps built with Kotlin and Compose. No accounts, no analytics, no network.</string>
     <string name="more_apps_org">Material Apps</string>

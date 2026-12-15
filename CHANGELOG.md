@@ -9,11 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 No unreleased changes yet.
 
-## [1.0.0] - Date TBD
+## [1.0.0] - 2026-12-15
 
 First public release of Material Notes, version 1.0.0 (version code 10000):
 a small, private, offline notes app for Android built with Material 3
-Expressive. The release date will be filled in when the `v1.0.0` tag is cut.
+Expressive.
 
 ### Added
 

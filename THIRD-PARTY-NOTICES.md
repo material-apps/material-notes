@@ -31,5 +31,18 @@ Material Symbols icons
 License: Apache-2.0
 Source: https://github.com/google/material-design-icons
 
+Brand marks
+
+Buy Me a Coffee cup logo
+Buy Me a Coffee brand asset, used only to link to the service
+Source: https://www.buymeacoffee.com
+
+Discord mark
+Font Awesome Free 6.7.2 (icons licensed CC BY 4.0)
+Copyright 2024 Fonticons, Inc.
+Source: https://fontawesome.com
+Changes: scaled and tinted for the app's contact row
+License: https://creativecommons.org/licenses/by/4.0/
+
 Full license texts for the components above are bundled in the app under
 assets/licenses/ (GPL-3.0.txt, Apache-2.0.txt, MIT.txt, OFL-1.1.txt).

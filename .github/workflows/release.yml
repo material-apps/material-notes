@@ -218,7 +218,25 @@ jobs:
           echo "Verifying signature with $apksigner"
           "$apksigner" verify --print-certs "$apk"
 
-      - name: Upload APK, AAB, and R8 mapping
+      - name: Generate SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          aab="$(find app/build/outputs/bundle/release -maxdepth 1 -name '*.aab' -print -quit)"
+          if [ -z "$apk" ] || [ -z "$aab" ]; then
+            echo "::error title=Missing artifacts::Release APK or AAB was not produced."
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$apk" "$aab" dist/
+          (
+            cd dist
+            sha256sum "$(basename "$apk")" "$(basename "$aab")" | LC_ALL=C sort -k2 > SHA256SUMS
+          )
+          cat dist/SHA256SUMS
+
+      - name: Upload APK, AAB, SHA256SUMS, and R8 mapping
         uses: actions/upload-artifact@v4
         with:
           name: material-notes-release
@@ -226,6 +244,7 @@ jobs:
             app/build/outputs/apk/release/*.apk
             app/build/outputs/bundle/release/*.aab
             app/build/outputs/mapping/release/mapping.txt
+            dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 30
 
@@ -238,17 +257,30 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.name }}
         run: |
           set -euo pipefail
-          apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
-          if [ -z "$apk" ]; then
-            echo "::error title=Missing APK::No release APK was produced."
+          apk="$(find dist -maxdepth 1 -name '*.apk' -print -quit)"
+          sums="dist/SHA256SUMS"
+          if [ -z "$apk" ] || [ ! -f "$sums" ]; then
+            echo "::error title=Missing release assets::Release APK or SHA256SUMS was not produced."
+            exit 1
+          fi
+          notes="$RUNNER_TEMP/release-notes.md"
+          awk -v ver="$VERSION" '
+            index($0, "## [" ver "]") == 1 { inside=1 }
+            inside && /^## \[/ && index($0, "## [" ver "]") != 1 { exit }
+            inside && /^\[[^]]+\]:/ { exit }
+            inside { print }
+          ' CHANGELOG.md > "$notes"
+          if [ ! -s "$notes" ]; then
+            echo "::error title=Missing release notes::No CHANGELOG.md section found for ${VERSION}."
             exit 1
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$apk" --clobber
+            gh release upload "$TAG" "$apk" "$sums" --clobber
           else
-            gh release create "$TAG" "$apk" --title "$TAG" --generate-notes
+            gh release create "$TAG" "$apk" "$sums" --title "$TAG" --notes-file "$notes"
           fi
 
       - name: Remove release keystore

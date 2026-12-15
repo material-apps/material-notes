@@ -31,7 +31,7 @@ Screenshots from the current release.
   <img src="https://img.shields.io/badge/IzzyOnDroid-coming%20soon-9E9E9E?style=for-the-badge&amp;logo=fdroid&amp;logoColor=white" alt="IzzyOnDroid coming soon">
 </p>
 
-<p align="center">Android 8.0+ · signed APK · SHA-256 published with each release</p>
+<p align="center">Android 8.0+ · signed APK · SHA-256 checksums in release assets</p>
 
 ## Privacy
 
