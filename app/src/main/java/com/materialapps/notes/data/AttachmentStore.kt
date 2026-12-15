@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import com.materialapps.notes.model.Folder
 import com.materialapps.notes.model.Note
 import java.io.File
 import java.util.UUID
@@ -231,23 +232,34 @@ object AttachmentStore {
     }
 
     /**
-     * Replace semantics: the whole attachments root is cleared first so imports
-     * without images do not leave stale files behind.
+     * Stages incoming attachments into a sibling directory, leaving the live root untouched.
+     * Returns the swap handle to install/commit/roll back together with the other stores.
      */
-    fun replaceAll(context: Context, attachments: Map<String, ByteArray>): Boolean {
+    fun stageReplaceAll(
+        context: Context,
+        attachments: Map<String, ByteArray>,
+    ): StagedSwap? {
+        val root = attachmentsDir(context)
+        val staging = File(context.filesDir, "$ROOT-import-staging")
+        val old = File(context.filesDir, "$ROOT-import-old")
+        val swap = StagedSwap(root, staging, old)
         return try {
-            val root = attachmentsDir(context)
-            root.deleteRecursively()
-            root.mkdirs()
+            if (!swap.recoverLeftovers()) return null
+            if (!staging.mkdirs() && !staging.isDirectory) return null
             for ((path, bytes) in attachments) {
                 if (!isSafePath(path)) continue
-                val target = File(context.filesDir, path)
-                target.parentFile?.mkdirs()
+                val target = File(staging, path.removePrefix("$ROOT/"))
+                val parent = target.parentFile
+                if (parent != null && !parent.mkdirs() && !parent.isDirectory) {
+                    runCatching { staging.deleteRecursively() }
+                    return null
+                }
                 target.writeBytes(bytes)
             }
-            true
+            swap
         } catch (_: Exception) {
-            false
+            runCatching { staging.deleteRecursively() }
+            null
         }
     }
 
@@ -355,4 +367,154 @@ object AttachmentStore {
         } else {
             Bitmap.CompressFormat.WEBP
         }
+}
+
+/**
+ * Stages notes in a sibling directory using the same `<id>.md` layout as NoteStore.
+ */
+internal fun stageNotesImport(context: Context, notes: List<Note>): StagedSwap? {
+    val live = File(context.filesDir, "notes")
+    val staging = File(context.filesDir, "notes-import-staging")
+    val old = File(context.filesDir, "notes-import-old")
+    val swap = StagedSwap(live, staging, old)
+    return try {
+        if (!swap.recoverLeftovers()) return null
+        if (!staging.mkdirs() && !staging.isDirectory) return null
+        notes.forEach { note ->
+            if (!MarkdownCodec.isSafeId(note.id)) return@forEach
+            File(staging, "${note.id}.md").writeText(MarkdownCodec.encode(note))
+        }
+        swap
+    } catch (_: Exception) {
+        runCatching { staging.deleteRecursively() }
+        null
+    }
+}
+
+/**
+ * Stages folders in a sibling file matching FolderStore's `folders.json` location and format.
+ */
+internal fun stageFoldersImport(context: Context, folders: List<Folder>): StagedSwap? {
+    val live = File(context.filesDir, "folders.json")
+    val staging = File(context.filesDir, "folders-import-staging.json")
+    val old = File(context.filesDir, "folders-import-old.json")
+    val swap = StagedSwap(live, staging, old)
+    return try {
+        if (!swap.recoverLeftovers()) return null
+        staging.parentFile?.mkdirs()
+        staging.writeText(FolderStore.encode(folders).toString())
+        swap
+    } catch (_: Exception) {
+        runCatching { staging.delete() }
+        null
+    }
+}
+
+/**
+ * Two-phase swap of a live directory or file with a staged sibling. The live entry is
+ * renamed aside to [old] before [staging] is moved into place, so [swap] can be undone
+ * with [rollback] until [commit] drops the old copy. Leftover staging entries are removed
+ * on the next staging attempt; an old copy is restored only when the live entry is missing.
+ */
+internal class StagedSwap(
+    private val live: File,
+    private val staging: File,
+    private val old: File,
+) {
+    private var oldMoved = false
+    private var newInstalled = false
+
+    fun recoverLeftovers(): Boolean {
+        if (staging.exists()) runCatching { deletePath(staging) }
+        if (old.exists()) {
+            if (live.exists()) {
+                runCatching { deletePath(old) }
+            } else {
+                restorePath(old, live)
+            }
+        }
+        return !old.exists() && !staging.exists()
+    }
+
+    fun swap(): Boolean {
+        if (!staging.exists() || old.exists()) return false
+        if (live.exists()) {
+            if (!movePath(live, old)) return false
+            oldMoved = true
+        }
+        if (!movePath(staging, live)) {
+            if (oldMoved && restorePath(old, live)) oldMoved = false
+            return false
+        }
+        newInstalled = true
+        return true
+    }
+
+    fun commit() {
+        runCatching { if (old.exists()) deletePath(old) }
+        oldMoved = false
+    }
+
+    fun rollback() {
+        if (newInstalled) {
+            runCatching { deletePath(live) }
+            newInstalled = false
+        }
+        if (oldMoved && restorePath(old, live)) {
+            oldMoved = false
+        }
+    }
+
+    fun cleanupStaging() {
+        if (staging.exists()) runCatching { deletePath(staging) }
+    }
+
+    private fun movePath(source: File, target: File): Boolean {
+        if (!source.exists() || target.exists()) return false
+        return try {
+            target.parentFile?.mkdirs()
+            if (source.renameTo(target)) {
+                true
+            } else {
+                copyPath(source, target)
+                if (deletePath(source) || !source.exists()) {
+                    true
+                } else {
+                    runCatching { deletePath(target) }
+                    false
+                }
+            }
+        } catch (_: Exception) {
+            runCatching { if (target.exists()) deletePath(target) }
+            false
+        }
+    }
+
+    private fun restorePath(old: File, live: File): Boolean {
+        if (!old.exists()) return true
+        return try {
+            if (live.exists()) deletePath(live)
+            if (!live.exists() && old.renameTo(live)) {
+                true
+            } else {
+                copyPath(old, live)
+                deletePath(old)
+                true
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun copyPath(source: File, target: File) {
+        target.parentFile?.mkdirs()
+        if (source.isDirectory) {
+            source.copyRecursively(target, overwrite = true)
+        } else {
+            source.copyTo(target, overwrite = true)
+        }
+    }
+
+    private fun deletePath(file: File): Boolean =
+        if (file.isDirectory) file.deleteRecursively() else file.delete()
 }

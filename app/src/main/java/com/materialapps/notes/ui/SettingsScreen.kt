@@ -397,9 +397,10 @@ fun SettingsScreen(
             confirmLabel = stringResource(R.string.replace),
             onDismiss = { pendingImport = null },
             onConfirm = {
-                viewModel.replaceAll(data)
                 pendingImport = null
-                onShowMessage(importDone)
+                viewModel.replaceAll(data) { ok ->
+                    onShowMessage(if (ok) importDone else importFailed)
+                }
             },
         )
     }

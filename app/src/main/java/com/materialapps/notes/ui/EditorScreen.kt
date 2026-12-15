@@ -431,33 +431,28 @@ fun EditorScreen(
     }
 
     fun deleteNoteNow() {
-        val snapshot = Note(
-            id = id,
+        val snapshot = existing?.copy(
             title = title.trim(),
             body = body.text.toString(),
-            createdAt = createdAt,
-            updatedAt = System.currentTimeMillis(),
             spans = serializeSpans(body),
             labelIds = labelIds,
+            labelDates = parseLabelDates().filterKeys { it in labelIds },
             tint = tint,
             images = images.toList(),
-            archived = isArchived,
             pinned = pinned,
             order = order,
-        )
+        ) ?: currentSnapshot()
         val wasSaved = saved
         deleted = true
+        // Deletion moves photos to a cache trash in the background; Undo restores
+        // both the photos and the note through the view model.
         viewModel.deleteNote(id)
-        // Move photos to a cache trash during the undo window. The trash is cleared
-        // on the next launch, or restored if the user taps Undo.
-        AttachmentStore.trashNote(context, id)
         keyboard?.hide()
         focusManager.clearFocus()
         onClose()
         if (wasSaved) {
             onShowAction(deletedMessage, undoLabel) {
-                AttachmentStore.restoreNote(context, id)
-                viewModel.saveNote(snapshot)
+                viewModel.restoreDeletedNote(snapshot)
             }
         }
     }

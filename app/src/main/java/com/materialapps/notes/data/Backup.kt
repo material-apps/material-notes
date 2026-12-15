@@ -14,8 +14,10 @@ object Backup {
 
     private const val FORMAT = "material-notes"
     private const val VERSION = 3
+    // ZIP backups v1-v3 share the notes/folders layout; v3 only adds attachments.
+    private const val MIN_VERSION = 1
 
-    // Import limits (hostile-ZIP hardening): maxEntries=1000, maxEntryBytes=64MB,
+    // Import limits (hostile-ZIP hardening): maxEntries=10000, maxEntryBytes=64MB,
     // maxTotalExpandedBytes=512MB. All entries count, including ignored ones.
     private const val MAX_ENTRIES = 10000
     private const val MAX_ENTRY_BYTES = 64L * 1024 * 1024
@@ -75,6 +77,7 @@ object Backup {
     }
 
     private fun decodeZip(bytes: ByteArray): BackupData? {
+        var manifestBytes: ByteArray? = null
         var folders: List<Folder> = emptyList()
         val notes = mutableListOf<Note>()
         val attachments = mutableMapOf<String, ByteArray>()
@@ -93,7 +96,8 @@ object Backup {
                     }
                     if (!entry.isDirectory) {
                         val name = entry.name
-                        val store = name == "folders.json" ||
+                        val store = name == "manifest.json" ||
+                            name == "folders.json" ||
                             (name.startsWith("attachments/") &&
                                 AttachmentStore.isSafePath(name)) ||
                             name.endsWith(".md")
@@ -119,6 +123,8 @@ object Backup {
                         val data = out?.toByteArray()
                         if (data != null) {
                             when {
+                                name == "manifest.json" -> manifestBytes = data
+
                                 name == "folders.json" ->
                                     folders = FolderStore.decode(
                                         JSONArray(String(data, Charsets.UTF_8)),
@@ -149,7 +155,14 @@ object Backup {
         } catch (_: Exception) {
             return null
         }
-        if (notes.isEmpty()) return null
+        val manifest = try {
+            manifestBytes?.let { JSONObject(String(it, Charsets.UTF_8)) }
+        } catch (_: Exception) {
+            null
+        } ?: return null
+        if (manifest.optString("format") != FORMAT) return null
+        val version = manifest.optInt("version", -1)
+        if (version < MIN_VERSION || version > VERSION) return null
         val distinctNotes = notes.distinctBy { it.id }
         val referenced = distinctNotes.flatMap { it.images }.toSet()
         return BackupData(

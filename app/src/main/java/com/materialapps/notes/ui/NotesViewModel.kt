@@ -13,7 +13,10 @@ import com.materialapps.notes.data.Backup
 import com.materialapps.notes.data.FolderStore
 import com.materialapps.notes.data.NoteStore
 import com.materialapps.notes.data.SettingsPrefs
+import com.materialapps.notes.data.StagedSwap
 import com.materialapps.notes.data.ThemeMode
+import com.materialapps.notes.data.stageFoldersImport
+import com.materialapps.notes.data.stageNotesImport
 import com.materialapps.notes.model.Folder
 import com.materialapps.notes.model.Note
 import kotlinx.coroutines.Dispatchers
@@ -190,13 +193,41 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /**
+     * Deletes a single note from the editor. Photos are moved to the cache trash so the
+     * delete can be undone, and are only touched after the note removal is persisted.
+     */
     fun deleteNote(id: String) {
         viewModelScope.launch {
             mutex.withLock {
                 val next = notes.filterNot { it.id == id }
                 notes = next
                 val saved = withContext(Dispatchers.IO) {
-                    runCatching { NoteStore.save(getApplication(), next) }.isSuccess
+                    val ok = runCatching { NoteStore.save(getApplication(), next) }.isSuccess
+                    if (ok) AttachmentStore.trashNote(getApplication(), id)
+                    ok
+                }
+                if (!saved) storageError = StorageError.SAVE
+            }
+        }
+    }
+
+    /** Undoes [deleteNote]: restores its photos first, then re-adds and persists the note. */
+    fun restoreDeletedNote(note: Note) {
+        viewModelScope.launch {
+            mutex.withLock {
+                withContext(Dispatchers.IO) {
+                    AttachmentStore.restoreNote(getApplication(), note.id)
+                }
+                val existingIndex = notes.indexOfFirst { it.id == note.id }
+                val next = if (existingIndex >= 0) {
+                    notes.toMutableList().also { it[existingIndex] = note }
+                } else {
+                    notes + note
+                }
+                notes = next
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching { NoteStore.saveNote(getApplication(), note) }.isSuccess
                 }
                 if (!saved) storageError = StorageError.SAVE
             }
@@ -513,22 +544,49 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             ?.readBytes()
     }
 
-    fun replaceAll(data: Backup.BackupData) {
+    fun replaceAll(data: Backup.BackupData, onDone: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             mutex.withLock {
                 val saved = withContext(Dispatchers.IO) {
-                    runCatching {
-                        NoteStore.save(getApplication(), data.notes)
-                        FolderStore.save(getApplication(), data.folders)
-                        check(AttachmentStore.replaceAll(getApplication(), data.attachments))
-                        AttachmentStore.clearTrash(getApplication())
-                    }.isSuccess
+                    replaceAllStores(data)
                 }
-                notes = data.notes
-                folders = data.folders
-                filter = NoteFilter.All
-                searchQuery = ""
-                if (!saved) storageError = StorageError.SAVE
+                if (saved) {
+                    notes = data.notes
+                    folders = data.folders
+                    filter = NoteFilter.All
+                    searchQuery = ""
+                }
+                onDone(saved)
+            }
+        }
+    }
+
+    /**
+     * Stages attachments, notes, and folders first, then swaps all three live entries in
+     * order. Any staging/swap failure rolls every swapped store back in reverse order so
+     * either all three old stores stay intact or all three new stores are installed.
+     */
+    private fun replaceAllStores(data: Backup.BackupData): Boolean {
+        val context = getApplication<Application>()
+        val swaps = mutableListOf<StagedSwap>()
+        var committed = false
+        try {
+            swaps.add(AttachmentStore.stageReplaceAll(context, data.attachments) ?: return false)
+            swaps.add(stageNotesImport(context, data.notes) ?: return false)
+            swaps.add(stageFoldersImport(context, data.folders) ?: return false)
+            for (swap in swaps) {
+                if (!swap.swap()) return false
+            }
+            swaps.forEach { it.commit() }
+            committed = true
+            AttachmentStore.clearTrash(context)
+            return true
+        } catch (_: Exception) {
+            return false
+        } finally {
+            if (!committed) {
+                swaps.asReversed().forEach { it.rollback() }
+                swaps.forEach { it.cleanupStaging() }
             }
         }
     }
