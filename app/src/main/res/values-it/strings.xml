@@ -85,6 +85,9 @@
     <string name="folders_empty_title">Ancora nessuna etichetta</string>
     <string name="folders_empty_hint">Crea un’etichetta per organizzare le tue note.</string>
     <string name="manage_folders">Gestisci etichette</string>
+    <string name="reorder_label">Riordina etichetta</string>
+    <string name="show_more">Mostra altro</string>
+    <string name="show_less">Mostra meno</string>
 
     <string name="settings_title">Impostazioni</string>
     <string name="editor_section">Editor</string>
@@ -120,6 +123,16 @@
     <string name="color_orange">Arancione</string>
     <string name="color_red">Rosso</string>
     <string name="color_pink">Rosa</string>
+    <string name="color_sepia">Seppia</string>
+    <string name="color_olive">Oliva</string>
+    <string name="color_ocean">Oceano</string>
+    <string name="color_rose">Rosa scuro</string>
+    <string name="color_lavender">Lavanda</string>
+    <string name="color_paper">Carta</string>
+    <string name="color_moss">Muschio</string>
+    <string name="color_slate">Ardesia</string>
+    <string name="color_wisteria">Glicine</string>
+    <string name="color_sand">Sabbia</string>
     <string name="color_monochrome">Monocromatico</string>
     <string name="color_none">Nessun colore</string>
     <string name="language_section">Lingua</string>
@@ -137,6 +150,8 @@
     <string name="export_done">Backup esportato.</string>
     <string name="export_failed">Impossibile esportare il backup.</string>
     <string name="import_failed">Impossibile leggere il backup.</string>
+    <string name="backup_too_large">Questo backup è troppo grande per essere importato.</string>
+    <string name="backup_not_encrypted">I backup non sono crittografati — chiunque abbia questo file può leggere tutte le tue note e foto.</string>
     <string name="import_confirm_title">Sostituire tutte le note?</string>
     <string name="import_confirm_message">L’importazione sostituisce tutte le note ed etichette di questo dispositivo con il contenuto del backup.</string>
     <string name="import_done">Backup importato.</string>
@@ -176,6 +191,10 @@
     <string name="archive_note">Archivia nota</string>
     <string name="pin">Fissa</string>
     <string name="find_in_page">Cerca nella nota</string>
+    <string name="find_previous_match">Corrispondenza precedente</string>
+    <string name="find_next_match">Corrispondenza successiva</string>
+    <string name="find_match_counter">%1$d/%2$d</string>
+    <string name="image_counter">%1$d/%2$d</string>
     <string name="add_image">Aggiungi immagine</string>
     <string name="take_photo">Scatta foto</string>
     <string name="choose_from_gallery">Scegli dalla galleria</string>

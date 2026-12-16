@@ -85,6 +85,9 @@
     <string name="folders_empty_title">Aún no hay etiquetas</string>
     <string name="folders_empty_hint">Crea una etiqueta para organizar tus notas.</string>
     <string name="manage_folders">Gestionar etiquetas</string>
+    <string name="reorder_label">Reordenar etiqueta</string>
+    <string name="show_more">Mostrar más</string>
+    <string name="show_less">Mostrar menos</string>
 
     <string name="settings_title">Ajustes</string>
     <string name="editor_section">Editor</string>
@@ -120,6 +123,16 @@
     <string name="color_orange">Naranja</string>
     <string name="color_red">Rojo</string>
     <string name="color_pink">Rosa</string>
+    <string name="color_sepia">Sepia</string>
+    <string name="color_olive">Oliva</string>
+    <string name="color_ocean">Océano</string>
+    <string name="color_rose">Rosa oscuro</string>
+    <string name="color_lavender">Lavanda</string>
+    <string name="color_paper">Papel</string>
+    <string name="color_moss">Musgo</string>
+    <string name="color_slate">Pizarra</string>
+    <string name="color_wisteria">Glicina</string>
+    <string name="color_sand">Arena</string>
     <string name="color_monochrome">Monocromático</string>
     <string name="color_none">Sin color</string>
     <string name="language_section">Idioma</string>
@@ -137,6 +150,8 @@
     <string name="export_done">Copia de seguridad exportada.</string>
     <string name="export_failed">No se pudo exportar la copia de seguridad.</string>
     <string name="import_failed">No se pudo leer esa copia de seguridad.</string>
+    <string name="backup_too_large">Esa copia de seguridad es demasiado grande para importarla.</string>
+    <string name="backup_not_encrypted">Las copias de seguridad no están cifradas — cualquiera que tenga este archivo puede leer todas tus notas y fotos.</string>
     <string name="import_confirm_title">¿Reemplazar todas las notas?</string>
     <string name="import_confirm_message">Al importar se sustituyen todas las notas y etiquetas de este dispositivo por el contenido de la copia de seguridad.</string>
     <string name="import_done">Copia de seguridad importada.</string>
@@ -176,6 +191,10 @@
     <string name="archive_note">Archivar nota</string>
     <string name="pin">Fijar</string>
     <string name="find_in_page">Buscar en la nota</string>
+    <string name="find_previous_match">Coincidencia anterior</string>
+    <string name="find_next_match">Coincidencia siguiente</string>
+    <string name="find_match_counter">%1$d/%2$d</string>
+    <string name="image_counter">%1$d/%2$d</string>
     <string name="add_image">Añadir imagen</string>
     <string name="take_photo">Tomar foto</string>
     <string name="choose_from_gallery">Elegir de la galería</string>

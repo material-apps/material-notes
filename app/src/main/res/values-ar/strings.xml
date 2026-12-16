@@ -85,6 +85,9 @@
     <string name="folders_empty_title">لا توجد تسميات بعد</string>
     <string name="folders_empty_hint">أنشئ تسمية لتنظيم ملاحظاتك.</string>
     <string name="manage_folders">إدارة التسميات</string>
+    <string name="reorder_label">إعادة ترتيب التسمية</string>
+    <string name="show_more">عرض المزيد</string>
+    <string name="show_less">عرض أقل</string>
 
     <string name="settings_title">الإعدادات</string>
     <string name="editor_section">المحرر</string>
@@ -120,6 +123,16 @@
     <string name="color_orange">برتقالي</string>
     <string name="color_red">أحمر</string>
     <string name="color_pink">وردي</string>
+    <string name="color_sepia">بني داكن</string>
+    <string name="color_olive">زيتوني</string>
+    <string name="color_ocean">أزرق محيطي</string>
+    <string name="color_rose">وردي غامق</string>
+    <string name="color_lavender">خزامي</string>
+    <string name="color_paper">ورقي</string>
+    <string name="color_moss">أخضر طحلبي</string>
+    <string name="color_slate">أردوازي</string>
+    <string name="color_wisteria">أرجواني فاتح</string>
+    <string name="color_sand">رملي</string>
     <string name="color_monochrome">أحادي اللون</string>
     <string name="color_none">بدون لون</string>
     <string name="language_section">اللغة</string>
@@ -137,6 +150,8 @@
     <string name="export_done">تم تصدير النسخة الاحتياطية.</string>
     <string name="export_failed">تعذّر تصدير النسخة الاحتياطية.</string>
     <string name="import_failed">تعذّرت قراءة تلك النسخة الاحتياطية.</string>
+    <string name="backup_too_large">هذه النسخة الاحتياطية كبيرة جدًا بحيث يتعذر استيرادها.</string>
+    <string name="backup_not_encrypted">النسخ الاحتياطية غير مشفرة — يمكن لأي شخص لديه هذا الملف قراءة جميع ملاحظاتك وصورك.</string>
     <string name="import_confirm_title">استبدال كل الملاحظات؟</string>
     <string name="import_confirm_message">يؤدي الاستيراد إلى استبدال كل الملاحظات والتسميات على هذا الجهاز بمحتوى النسخة الاحتياطية.</string>
     <string name="import_done">تم استيراد النسخة الاحتياطية.</string>
@@ -196,6 +211,10 @@
     <string name="archive_note">أرشفة الملاحظة</string>
     <string name="pin">تثبيت</string>
     <string name="find_in_page">البحث في الملاحظة</string>
+    <string name="find_previous_match">النتيجة السابقة</string>
+    <string name="find_next_match">النتيجة التالية</string>
+    <string name="find_match_counter">%1$d/%2$d</string>
+    <string name="image_counter">%1$d/%2$d</string>
     <string name="add_image">إضافة صورة</string>
     <string name="take_photo">التقاط صورة</string>
     <string name="choose_from_gallery">اختيار من المعرض</string>

@@ -86,6 +86,9 @@
     <string name="folders_empty_title">Belum ada label</string>
     <string name="folders_empty_hint">Buat label untuk mengatur catatan Anda.</string>
     <string name="manage_folders">Kelola label</string>
+    <string name="reorder_label">Ubah urutan label</string>
+    <string name="show_more">Tampilkan lebih banyak</string>
+    <string name="show_less">Tampilkan lebih sedikit</string>
 
     <string name="settings_title">Setelan</string>
     <string name="editor_section">Editor</string>
@@ -121,6 +124,16 @@
     <string name="color_orange">Jingga</string>
     <string name="color_red">Merah</string>
     <string name="color_pink">Merah muda</string>
+    <string name="color_sepia">Sepia</string>
+    <string name="color_olive">Zaitun</string>
+    <string name="color_ocean">Biru laut</string>
+    <string name="color_rose">Merah muda tua</string>
+    <string name="color_lavender">Lavender</string>
+    <string name="color_paper">Kertas</string>
+    <string name="color_moss">Lumut</string>
+    <string name="color_slate">Abu kebiruan</string>
+    <string name="color_wisteria">Wisteria</string>
+    <string name="color_sand">Pasir</string>
     <string name="color_monochrome">Monokrom</string>
     <string name="color_none">Tanpa warna</string>
     <string name="language_section">Bahasa</string>
@@ -138,6 +151,8 @@
     <string name="export_done">Cadangan diekspor.</string>
     <string name="export_failed">Tidak dapat mengekspor cadangan.</string>
     <string name="import_failed">Tidak dapat membaca cadangan itu.</string>
+    <string name="backup_too_large">Cadangan itu terlalu besar untuk diimpor.</string>
+    <string name="backup_not_encrypted">Cadangan tidak dienkripsi — siapa pun yang memiliki file ini dapat membaca semua catatan dan foto Anda.</string>
     <string name="import_confirm_title">Ganti semua catatan?</string>
     <string name="import_confirm_message">Mengimpor akan mengganti setiap catatan dan label di perangkat ini dengan isi cadangan.</string>
     <string name="import_done">Cadangan diimpor.</string>
@@ -172,6 +187,10 @@
     <string name="archive_note">Arsipkan catatan</string>
     <string name="pin">Sematkan</string>
     <string name="find_in_page">Cari di catatan</string>
+    <string name="find_previous_match">Kecocokan sebelumnya</string>
+    <string name="find_next_match">Kecocokan berikutnya</string>
+    <string name="find_match_counter">%1$d/%2$d</string>
+    <string name="image_counter">%1$d/%2$d</string>
     <string name="add_image">Tambah gambar</string>
     <string name="take_photo">Ambil foto</string>
     <string name="choose_from_gallery">Pilih dari galeri</string>

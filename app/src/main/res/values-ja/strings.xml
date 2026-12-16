@@ -85,6 +85,9 @@
     <string name="folders_empty_title">ラベルはまだありません</string>
     <string name="folders_empty_hint">ラベルを作成してメモを整理しましょう。</string>
     <string name="manage_folders">ラベルを管理</string>
+    <string name="reorder_label">ラベルの並べ替え</string>
+    <string name="show_more">もっと見る</string>
+    <string name="show_less">表示を減らす</string>
 
     <string name="settings_title">設定</string>
     <string name="editor_section">エディター</string>
@@ -120,6 +123,16 @@
     <string name="color_orange">オレンジ</string>
     <string name="color_red">レッド</string>
     <string name="color_pink">ピンク</string>
+    <string name="color_sepia">セピア</string>
+    <string name="color_olive">オリーブ</string>
+    <string name="color_ocean">オーシャン</string>
+    <string name="color_rose">ローズ</string>
+    <string name="color_lavender">ラベンダー</string>
+    <string name="color_paper">ペーパー</string>
+    <string name="color_moss">モス</string>
+    <string name="color_slate">スレート</string>
+    <string name="color_wisteria">ウィステリア</string>
+    <string name="color_sand">サンド</string>
     <string name="color_monochrome">モノクロ</string>
     <string name="color_none">色なし</string>
     <string name="language_section">言語</string>
@@ -137,6 +150,8 @@
     <string name="export_done">バックアップを書き出しました。</string>
     <string name="export_failed">バックアップを書き出せませんでした。</string>
     <string name="import_failed">そのバックアップを読み込めませんでした。</string>
+    <string name="backup_too_large">このバックアップは大きすぎて読み込めません。</string>
+    <string name="backup_not_encrypted">バックアップは暗号化されていません — このファイルを持っている人は誰でも、すべてのメモと写真を読むことができます。</string>
     <string name="import_confirm_title">すべてのメモを置き換えますか？</string>
     <string name="import_confirm_message">読み込むと、この端末上のすべてのメモとラベルがバックアップの内容に置き換わります。</string>
     <string name="import_done">バックアップを読み込みました。</string>
@@ -171,6 +186,10 @@
     <string name="archive_note">メモをアーカイブ</string>
     <string name="pin">固定</string>
     <string name="find_in_page">メモ内を検索</string>
+    <string name="find_previous_match">前の一致</string>
+    <string name="find_next_match">次の一致</string>
+    <string name="find_match_counter">%1$d/%2$d</string>
+    <string name="image_counter">%1$d/%2$d</string>
     <string name="add_image">画像を追加</string>
     <string name="take_photo">写真を撮る</string>
     <string name="choose_from_gallery">ギャラリーから選択</string>

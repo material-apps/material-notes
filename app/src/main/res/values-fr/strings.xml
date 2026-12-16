@@ -85,6 +85,9 @@
     <string name="folders_empty_title">Aucune étiquette pour l’instant</string>
     <string name="folders_empty_hint">Créez une étiquette pour organiser vos notes.</string>
     <string name="manage_folders">Gérer les étiquettes</string>
+    <string name="reorder_label">Réorganiser l’étiquette</string>
+    <string name="show_more">Afficher plus</string>
+    <string name="show_less">Afficher moins</string>
 
     <string name="settings_title">Paramètres</string>
     <string name="editor_section">Éditeur</string>
@@ -120,6 +123,16 @@
     <string name="color_orange">Orange</string>
     <string name="color_red">Rouge</string>
     <string name="color_pink">Rose</string>
+    <string name="color_sepia">Sépia</string>
+    <string name="color_olive">Olive</string>
+    <string name="color_ocean">Océan</string>
+    <string name="color_rose">Rosé</string>
+    <string name="color_lavender">Lavande</string>
+    <string name="color_paper">Papier</string>
+    <string name="color_moss">Mousse</string>
+    <string name="color_slate">Ardoise</string>
+    <string name="color_wisteria">Glycine</string>
+    <string name="color_sand">Sable</string>
     <string name="color_monochrome">Monochrome</string>
     <string name="color_none">Aucune couleur</string>
     <string name="language_section">Langue</string>
@@ -137,6 +150,8 @@
     <string name="export_done">Sauvegarde exportée.</string>
     <string name="export_failed">Impossible d’exporter la sauvegarde.</string>
     <string name="import_failed">Impossible de lire cette sauvegarde.</string>
+    <string name="backup_too_large">Cette sauvegarde est trop volumineuse pour être importée.</string>
+    <string name="backup_not_encrypted">Les sauvegardes ne sont pas chiffrées — toute personne disposant de ce fichier peut lire toutes vos notes et photos.</string>
     <string name="import_confirm_title">Remplacer toutes les notes ?</string>
     <string name="import_confirm_message">L’importation remplace toutes les notes et étiquettes de cet appareil par le contenu de la sauvegarde.</string>
     <string name="import_done">Sauvegarde importée.</string>
@@ -176,6 +191,10 @@
     <string name="archive_note">Archiver la note</string>
     <string name="pin">Épingler</string>
     <string name="find_in_page">Rechercher dans la note</string>
+    <string name="find_previous_match">Correspondance précédente</string>
+    <string name="find_next_match">Correspondance suivante</string>
+    <string name="find_match_counter">%1$d/%2$d</string>
+    <string name="image_counter">%1$d/%2$d</string>
     <string name="add_image">Ajouter une image</string>
     <string name="take_photo">Prendre une photo</string>
     <string name="choose_from_gallery">Choisir dans la galerie</string>

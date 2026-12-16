@@ -85,6 +85,9 @@
     <string name="folders_empty_title">尚無標籤</string>
     <string name="folders_empty_hint">建立標籤來整理你的筆記。</string>
     <string name="manage_folders">管理標籤</string>
+    <string name="reorder_label">調整標籤順序</string>
+    <string name="show_more">顯示更多</string>
+    <string name="show_less">收起</string>
 
     <string name="settings_title">設定</string>
     <string name="editor_section">編輯器</string>
@@ -120,6 +123,16 @@
     <string name="color_orange">橘色</string>
     <string name="color_red">紅色</string>
     <string name="color_pink">粉紅色</string>
+    <string name="color_sepia">棕褐色</string>
+    <string name="color_olive">橄欖綠</string>
+    <string name="color_ocean">海洋藍</string>
+    <string name="color_rose">玫瑰紅</string>
+    <string name="color_lavender">薰衣草紫</string>
+    <string name="color_paper">紙張色</string>
+    <string name="color_moss">苔蘚綠</string>
+    <string name="color_slate">石板灰</string>
+    <string name="color_wisteria">紫藤色</string>
+    <string name="color_sand">沙色</string>
     <string name="color_monochrome">單色</string>
     <string name="color_none">無顏色</string>
     <string name="language_section">語言</string>
@@ -137,6 +150,8 @@
     <string name="export_done">已匯出備份。</string>
     <string name="export_failed">無法匯出備份。</string>
     <string name="import_failed">無法讀取該備份。</string>
+    <string name="backup_too_large">該備份過大，無法匯入。</string>
+    <string name="backup_not_encrypted">備份未加密——任何擁有此檔案的人都可以讀取你的所有筆記和照片。</string>
     <string name="import_confirm_title">要取代所有筆記嗎？</string>
     <string name="import_confirm_message">匯入後，此裝置上的所有筆記和標籤都會被備份內容取代。</string>
     <string name="import_done">已匯入備份。</string>
@@ -171,6 +186,10 @@
     <string name="archive_note">封存筆記</string>
     <string name="pin">釘選</string>
     <string name="find_in_page">在筆記中尋找</string>
+    <string name="find_previous_match">上一個相符項目</string>
+    <string name="find_next_match">下一個相符項目</string>
+    <string name="find_match_counter">%1$d/%2$d</string>
+    <string name="image_counter">%1$d/%2$d</string>
     <string name="add_image">新增圖片</string>
     <string name="take_photo">拍照</string>
     <string name="choose_from_gallery">從相簿選擇</string>

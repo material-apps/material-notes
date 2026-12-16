@@ -85,6 +85,9 @@
     <string name="folders_empty_title">Nog geen labels</string>
     <string name="folders_empty_hint">Maak een label om je notities te organiseren.</string>
     <string name="manage_folders">Labels beheren</string>
+    <string name="reorder_label">Label opnieuw ordenen</string>
+    <string name="show_more">Meer tonen</string>
+    <string name="show_less">Minder tonen</string>
 
     <string name="settings_title">Instellingen</string>
     <string name="editor_section">Editor</string>
@@ -120,6 +123,16 @@
     <string name="color_orange">Oranje</string>
     <string name="color_red">Rood</string>
     <string name="color_pink">Roze</string>
+    <string name="color_sepia">Sepia</string>
+    <string name="color_olive">Olijf</string>
+    <string name="color_ocean">Oceaan</string>
+    <string name="color_rose">Rosé</string>
+    <string name="color_lavender">Lavendel</string>
+    <string name="color_paper">Papier</string>
+    <string name="color_moss">Mosgroen</string>
+    <string name="color_slate">Leisteen</string>
+    <string name="color_wisteria">Blauweregen</string>
+    <string name="color_sand">Zand</string>
     <string name="color_monochrome">Monochroom</string>
     <string name="color_none">Geen kleur</string>
     <string name="language_section">Taal</string>
@@ -137,6 +150,8 @@
     <string name="export_done">Back-up geëxporteerd.</string>
     <string name="export_failed">Kan de back-up niet exporteren.</string>
     <string name="import_failed">Kan die back-up niet lezen.</string>
+    <string name="backup_too_large">Die back-up is te groot om te importeren.</string>
+    <string name="backup_not_encrypted">Back-ups zijn niet versleuteld — iedereen met dit bestand kan al je notities en foto’s lezen.</string>
     <string name="import_confirm_title">Alle notities vervangen?</string>
     <string name="import_confirm_message">Bij importeren worden alle notities en labels op dit apparaat vervangen door de inhoud van de back-up.</string>
     <string name="import_done">Back-up geïmporteerd.</string>
@@ -176,6 +191,10 @@
     <string name="archive_note">Notitie archiveren</string>
     <string name="pin">Vastzetten</string>
     <string name="find_in_page">Zoeken in notitie</string>
+    <string name="find_previous_match">Vorige overeenkomst</string>
+    <string name="find_next_match">Volgende overeenkomst</string>
+    <string name="find_match_counter">%1$d/%2$d</string>
+    <string name="image_counter">%1$d/%2$d</string>
     <string name="add_image">Afbeelding toevoegen</string>
     <string name="take_photo">Foto maken</string>
     <string name="choose_from_gallery">Kiezen uit galerij</string>

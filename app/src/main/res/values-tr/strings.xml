@@ -85,6 +85,9 @@
     <string name="folders_empty_title">Henüz etiket yok</string>
     <string name="folders_empty_hint">Notlarınızı düzenlemek için bir etiket oluşturun.</string>
     <string name="manage_folders">Etiketleri yönet</string>
+    <string name="reorder_label">Etiketi yeniden sırala</string>
+    <string name="show_more">Daha fazla göster</string>
+    <string name="show_less">Daha az göster</string>
 
     <string name="settings_title">Ayarlar</string>
     <string name="editor_section">Düzenleyici</string>
@@ -120,6 +123,16 @@
     <string name="color_orange">Turuncu</string>
     <string name="color_red">Kırmızı</string>
     <string name="color_pink">Pembe</string>
+    <string name="color_sepia">Sepya</string>
+    <string name="color_olive">Zeytin</string>
+    <string name="color_ocean">Okyanus</string>
+    <string name="color_rose">Gül kurusu</string>
+    <string name="color_lavender">Lavanta</string>
+    <string name="color_paper">Kağıt</string>
+    <string name="color_moss">Yosun</string>
+    <string name="color_slate">Arduvaz</string>
+    <string name="color_wisteria">Mor salkım</string>
+    <string name="color_sand">Kum</string>
     <string name="color_monochrome">Tek renkli</string>
     <string name="color_none">Renk yok</string>
     <string name="language_section">Dil</string>
@@ -137,6 +150,8 @@
     <string name="export_done">Yedek dışa aktarıldı.</string>
     <string name="export_failed">Yedek dışa aktarılamadı.</string>
     <string name="import_failed">Bu yedek okunamadı.</string>
+    <string name="backup_too_large">Bu yedek içe aktarmak için çok büyük.</string>
+    <string name="backup_not_encrypted">Yedekler şifreli değildir — bu dosyaya sahip olan herkes tüm notlarınızı ve fotoğraflarınızı okuyabilir.</string>
     <string name="import_confirm_title">Tüm notlar değiştirilsin mi?</string>
     <string name="import_confirm_message">İçe aktarma, bu cihazdaki tüm notları ve etiketleri yedeğin içeriğiyle değiştirir.</string>
     <string name="import_done">Yedek içe aktarıldı.</string>
@@ -176,6 +191,10 @@
     <string name="archive_note">Notu arşivle</string>
     <string name="pin">Sabitle</string>
     <string name="find_in_page">Notta ara</string>
+    <string name="find_previous_match">Önceki eşleşme</string>
+    <string name="find_next_match">Sonraki eşleşme</string>
+    <string name="find_match_counter">%1$d/%2$d</string>
+    <string name="image_counter">%1$d/%2$d</string>
     <string name="add_image">Görsel ekle</string>
     <string name="take_photo">Fotoğraf çek</string>
     <string name="choose_from_gallery">Galeriden seç</string>

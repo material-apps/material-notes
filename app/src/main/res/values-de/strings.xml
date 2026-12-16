@@ -85,6 +85,9 @@
     <string name="folders_empty_title">Noch keine Labels</string>
     <string name="folders_empty_hint">Erstelle ein Label, um deine Notizen zu organisieren.</string>
     <string name="manage_folders">Labels verwalten</string>
+    <string name="reorder_label">Label neu anordnen</string>
+    <string name="show_more">Mehr anzeigen</string>
+    <string name="show_less">Weniger anzeigen</string>
 
     <string name="settings_title">Einstellungen</string>
     <string name="editor_section">Editor</string>
@@ -120,6 +123,16 @@
     <string name="color_orange">Orange</string>
     <string name="color_red">Rot</string>
     <string name="color_pink">Rosa</string>
+    <string name="color_sepia">Sepia</string>
+    <string name="color_olive">Oliv</string>
+    <string name="color_ocean">Ozeanblau</string>
+    <string name="color_rose">Rosé</string>
+    <string name="color_lavender">Lavendel</string>
+    <string name="color_paper">Papier</string>
+    <string name="color_moss">Moos</string>
+    <string name="color_slate">Schiefer</string>
+    <string name="color_wisteria">Glyzinie</string>
+    <string name="color_sand">Sand</string>
     <string name="color_monochrome">Einfarbig</string>
     <string name="color_none">Keine Farbe</string>
     <string name="language_section">Sprache</string>
@@ -137,6 +150,8 @@
     <string name="export_done">Backup exportiert.</string>
     <string name="export_failed">Backup konnte nicht exportiert werden.</string>
     <string name="import_failed">Backup konnte nicht gelesen werden.</string>
+    <string name="backup_too_large">Dieses Backup ist zu groß für den Import.</string>
+    <string name="backup_not_encrypted">Backups sind nicht verschlüsselt — jeder mit dieser Datei kann alle deine Notizen und Fotos lesen.</string>
     <string name="import_confirm_title">Alle Notizen ersetzen?</string>
     <string name="import_confirm_message">Beim Importieren werden alle Notizen und Labels auf diesem Gerät durch den Inhalt des Backups ersetzt.</string>
     <string name="import_done">Backup importiert.</string>
@@ -176,6 +191,10 @@
     <string name="archive_note">Notiz archivieren</string>
     <string name="pin">Anheften</string>
     <string name="find_in_page">In Notiz suchen</string>
+    <string name="find_previous_match">Vorheriger Treffer</string>
+    <string name="find_next_match">Nächster Treffer</string>
+    <string name="find_match_counter">%1$d/%2$d</string>
+    <string name="image_counter">%1$d/%2$d</string>
     <string name="add_image">Bild hinzufügen</string>
     <string name="take_photo">Foto aufnehmen</string>
     <string name="choose_from_gallery">Aus Galerie auswählen</string>

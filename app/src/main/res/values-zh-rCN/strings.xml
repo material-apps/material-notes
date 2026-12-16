@@ -85,6 +85,9 @@
     <string name="folders_empty_title">还没有标签</string>
     <string name="folders_empty_hint">创建标签以整理你的笔记。</string>
     <string name="manage_folders">管理标签</string>
+    <string name="reorder_label">调整标签顺序</string>
+    <string name="show_more">显示更多</string>
+    <string name="show_less">收起</string>
 
     <string name="settings_title">设置</string>
     <string name="editor_section">编辑器</string>
@@ -120,6 +123,16 @@
     <string name="color_orange">橙色</string>
     <string name="color_red">红色</string>
     <string name="color_pink">粉色</string>
+    <string name="color_sepia">棕褐色</string>
+    <string name="color_olive">橄榄绿</string>
+    <string name="color_ocean">海洋蓝</string>
+    <string name="color_rose">玫瑰红</string>
+    <string name="color_lavender">薰衣草色</string>
+    <string name="color_paper">纸张色</string>
+    <string name="color_moss">苔藓绿</string>
+    <string name="color_slate">石板灰</string>
+    <string name="color_wisteria">紫藤色</string>
+    <string name="color_sand">沙色</string>
     <string name="color_monochrome">单色</string>
     <string name="color_none">无颜色</string>
     <string name="language_section">语言</string>
@@ -137,6 +150,8 @@
     <string name="export_done">备份已导出。</string>
     <string name="export_failed">无法导出备份。</string>
     <string name="import_failed">无法读取该备份。</string>
+    <string name="backup_too_large">该备份过大，无法导入。</string>
+    <string name="backup_not_encrypted">备份未加密——任何拥有此文件的人都可以读取你的所有笔记和照片。</string>
     <string name="import_confirm_title">替换所有笔记？</string>
     <string name="import_confirm_message">导入会使用备份内容替换此设备上的所有笔记和标签。</string>
     <string name="import_done">备份已导入。</string>
@@ -171,6 +186,10 @@
     <string name="archive_note">归档笔记</string>
     <string name="pin">固定</string>
     <string name="find_in_page">在笔记中查找</string>
+    <string name="find_previous_match">上一个匹配项</string>
+    <string name="find_next_match">下一个匹配项</string>
+    <string name="find_match_counter">%1$d/%2$d</string>
+    <string name="image_counter">%1$d/%2$d</string>
     <string name="add_image">添加图片</string>
     <string name="take_photo">拍照</string>
     <string name="choose_from_gallery">从相册选择</string>
