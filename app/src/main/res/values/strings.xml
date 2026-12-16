@@ -5,7 +5,6 @@
     <string name="folders">Labels</string>
     <string name="settings">Settings</string>
     <string name="about">About</string>
-    <string name="help_feedback">Help &amp; feedback</string>
     <string name="edit">Edit</string>
 
     <string name="new_note">New note</string>
@@ -31,19 +30,15 @@
     <string name="archived_label">Archived %1$s</string>
     <string name="labeled_label">Labeled %1$s</string>
     <string name="created_label">Created %1$s</string>
-    <string name="in_folder">In %1$s</string>
 
     <string name="editor_title">Note</string>
     <string name="back">Back</string>
-    <string name="edit_note">Edit note</string>
     <string name="save">Save</string>
     <string name="delete_note">Delete note</string>
     <string name="move_to_folder">Add to label</string>
     <string name="not_in_folder">No label</string>
     <string name="folder_label">Label: %1$s</string>
     <string name="title_hint">Title</string>
-    <string name="body_hint">Start writing…</string>
-    <string name="empty_note">This note is empty.</string>
     <string name="draft">Draft</string>
     <string name="unsaved">Unsaved</string>
     <string name="saved">Saved</string>
@@ -60,34 +55,13 @@
     <string name="strikethrough">Strikethrough</string>
     <string name="heading_1">Heading 1</string>
     <string name="heading_2">Heading 2</string>
-    <string name="heading_3">Heading 3</string>
-    <string name="heading_4">Heading 4</string>
     <string name="body_text">Body</string>
     <string name="underline">Underline</string>
-    <string name="add_indent">Increase indent</string>
-    <string name="reduce_indent">Reduce indent</string>
-    <string name="align_start">Align start</string>
-    <string name="align_center">Align center</string>
-    <string name="align_end">Align end</string>
     <string name="bullet_list">Bullet list</string>
     <string name="numbered_list">Numbered list</string>
     <string name="checklist">Checklist</string>
-    <string name="quote">Quote</string>
-    <string name="hide_keyboard">Hide keyboard</string>
     <string name="formatting">Formatting</string>
     <string name="more_options">More options</string>
-    <string name="format_bold_symbol" translatable="false">B</string>
-    <string name="format_italic_symbol" translatable="false">I</string>
-    <string name="format_strike_symbol" translatable="false">S</string>
-    <string name="format_h1_symbol" translatable="false">H1</string>
-    <string name="format_h2_symbol" translatable="false">H2</string>
-    <string name="format_h3_symbol" translatable="false">H3</string>
-    <string name="format_h4_symbol" translatable="false">H4</string>
-    <string name="format_underline_symbol" translatable="false">U</string>
-    <string name="format_bullet_symbol" translatable="false">•</string>
-    <string name="format_number_symbol" translatable="false">1.</string>
-    <string name="format_quote_symbol" translatable="false">❝</string>
-    <string name="format_text_symbol" translatable="false">A</string>
     <string name="note_deleted">Note deleted</string>
     <string name="undo_action">Undo</string>
 
@@ -200,7 +174,6 @@
 
     <string name="about_title">About</string>
     <string name="about_card_title">What is Material Notes?</string>
-    <string name="about_tagline">A small, private place for your notes.</string>
     <string name="about_description">Material Notes is a simple, private notes app for Android. Write notes, add labels, pin what matters, color cards, and attach photos. Everything stays on your device, and you can export a ZIP backup whenever you want a copy.</string>
     <string name="support_section">Support Material Notes</string>
     <string name="support_donate_intro">Material Notes is free and open source. If it helps you, you can support it.</string>
@@ -216,45 +189,19 @@
     <string name="contact_discord">Discord</string>
     <string name="contact_mail">Mail</string>
     <string name="more_apps_row_desc">See more Material themed open source apps.</string>
-    <string name="privacy_row_desc">No permissions, no accounts, no tracking.</string>
-    <string name="privacy_summary">Your notes stay on this device. No accounts, ads, analytics, or internet permission. Backups are created only when you export them.</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="privacy_policy_desc">Read the full privacy policy</string>
     <string name="source_code">Source code</string>
     <string name="source_code_desc">View Material Notes on GitHub</string>
     <string name="libraries_licenses">Libraries &amp; licenses</string>
     <string name="libraries_licenses_desc">Open-source licenses and third-party notices</string>
-    <string name="licenses_row_desc">GPL-3.0 and open-source licenses.</string>
-    <string name="privacy_permissions">Permissions</string>
-    <string name="support_intro">Material Apps is free software. You can help by starring the project, reporting bugs, suggesting features, or sharing the app.</string>
-    <string name="support_star">Star on GitHub</string>
-    <string name="support_star_desc">Show your support for the project.</string>
-    <string name="support_bug">Report a bug</string>
-    <string name="support_bug_desc">Open an issue on GitHub.</string>
-    <string name="support_feature">Suggest a feature</string>
-    <string name="support_feature_desc">Tell us what would make the app better.</string>
-    <string name="support_contribute">Contribute</string>
-    <string name="support_contribute_desc">Source code and build instructions are on GitHub.</string>
     <string name="more_apps_section">More Material Apps</string>
-    <string name="more_apps_intro">Small, private Android apps built with Kotlin and Compose. No accounts, no analytics, no network.</string>
     <string name="more_apps_org">Material Apps</string>
-    <string name="more_apps_org_desc">Small, private Android apps that stay on your device.</string>
-    <string name="more_apps_this_app">This app</string>
-    <string name="more_apps_notes_desc">Offline notes. No permissions, no tracking.</string>
-    <string name="more_apps_reader">Material Reader</string>
-    <string name="more_apps_reader_desc">A reading app built on the same rules.</string>
-    <string name="more_apps_reader_status">In development</string>
-    <string name="more_apps_website">Material Apps website</string>
-    <string name="more_apps_website_desc">See every app and the latest releases.</string>
     <string name="licenses_title">Licenses</string>
     <string name="licenses_app">Material Notes</string>
     <string name="licenses_third_party">Third-party components</string>
-    <string name="licenses_permissions">Permissions</string>
-    <string name="licenses_permissions_note">Material Notes declares no user permissions. The camera button opens the system camera app, and the app receives only the photo you approve. Photos are added through the system photo picker. The merged APK contains one app-private signature permission added by AndroidX for non-exported broadcast receivers; it grants no access to your camera, files, data, or the internet.</string>
     <string name="licenses_notices">Third-party notices</string>
     <string name="license_full">Full license</string>
-    <string name="license_source">Source code</string>
-    <string name="license_open_source">Open-source licenses</string>
     <string name="license_copyright">Copyright (C) 2026 Material Apps contributors</string>
     <string name="license_gpl">GNU General Public License v3.0 or later</string>
     <string name="license_apache">Apache License 2.0</string>
@@ -271,15 +218,7 @@
     <string name="license_mit_copyright">MIT License · Copyright (c) 2026 Jordon de Hoog</string>
     <string name="license_ofl_copyright">SIL Open Font License 1.1 · Copyright 2016 The Inter Project Authors</string>
     <string name="version_label">Version %1$s</string>
-    <string name="license_section">License</string>
-    <string name="license_name">GNU General Public License v3.0 or later</string>
-    <string name="license_summary">This app is free software. You can use, study, share, and modify it under the terms of the GPL-3.0 or later. It comes with no warranty.</string>
     <string name="privacy_section">Privacy</string>
-    <string name="privacy_no_permissions">No permissions, including no internet access.</string>
-    <string name="privacy_local">Notes and settings stay in this app’s private storage.</string>
-    <string name="privacy_no_tracking">No accounts, ads, analytics, or tracking.</string>
-    <string name="privacy_backup">Backups are created only when you export them.</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">Could not load your notes.</string>
     <string name="storage_save_error">Could not save your notes.</string>
@@ -308,24 +247,18 @@
     <string name="pinned_section">Pinned</string>
     <string name="others_section">Others</string>
     <string name="archive_note">Archive note</string>
-    <string name="feature_unavailable">Not available yet</string>
     <string name="pin">Pin</string>
-    <string name="label">Label</string>
     <string name="find_in_page">Find in note</string>
     <string name="find_previous_match">Previous match</string>
     <string name="find_next_match">Next match</string>
     <string name="find_match_counter">%1$d/%2$d</string>
     <string name="image_counter">%1$d/%2$d</string>
-    <string name="add_to_note">Add to note</string>
-    <string name="image">Image</string>
-    <string name="background_color">Background color</string>
     <string name="add_image">Add image</string>
     <string name="take_photo">Take photo</string>
     <string name="choose_from_gallery">Choose from gallery</string>
     <string name="remove_image">Remove image</string>
     <string name="image_failed">Could not add image</string>
     <string name="note_theme">Note theme</string>
-    <string name="note_theme_default">Use app theme</string>
     <string name="archive">Archive</string>
     <string name="unarchive_note">Unarchive note</string>
     <string name="make_copy">Make a copy</string>

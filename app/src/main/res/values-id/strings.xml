@@ -7,7 +7,6 @@
     <string name="folders">Label</string>
     <string name="settings">Setelan</string>
     <string name="about">Tentang</string>
-    <string name="help_feedback">Bantuan &amp; masukan</string>
     <string name="edit">Edit</string>
 
     <string name="new_note">Catatan baru</string>
@@ -33,19 +32,15 @@
     <string name="archived_label">Diarsipkan %1$s</string>
     <string name="labeled_label">Diberi label %1$s</string>
     <string name="created_label">Dibuat %1$s</string>
-    <string name="in_folder">Di %1$s</string>
 
     <string name="editor_title">Catatan</string>
     <string name="back">Kembali</string>
-    <string name="edit_note">Edit catatan</string>
     <string name="save">Simpan</string>
     <string name="delete_note">Hapus catatan</string>
     <string name="move_to_folder">Tambahkan ke label</string>
     <string name="not_in_folder">Tanpa label</string>
     <string name="folder_label">Label: %1$s</string>
     <string name="title_hint">Judul</string>
-    <string name="body_hint">Mulai menulis…</string>
-    <string name="empty_note">Catatan ini kosong.</string>
     <string name="draft">Draf</string>
     <string name="unsaved">Belum disimpan</string>
     <string name="saved">Disimpan</string>
@@ -62,22 +57,13 @@
     <string name="strikethrough">Coret</string>
     <string name="heading_1">Judul 1</string>
     <string name="heading_2">Judul 2</string>
-    <string name="heading_3">Judul 3</string>
-    <string name="heading_4">Judul 4</string>
     <string name="body_text">Teks</string>
     <string name="underline">Garis bawah</string>
-    <string name="add_indent">Tambah indentasi</string>
-    <string name="reduce_indent">Kurangi indentasi</string>
-    <string name="align_start">Rata kiri</string>
-    <string name="align_center">Rata tengah</string>
-    <string name="align_end">Rata kanan</string>
     <string name="bullet_list">Daftar berpoin</string>
     <string name="numbered_list">Daftar bernomor</string>
     <string name="checklist">Daftar periksa</string>
-    <string name="quote">Kutipan</string>
     <string name="formatting">Pemformatan</string>
     <string name="more_options">Opsi lainnya</string>
-    <string name="hide_keyboard">Sembunyikan keyboard</string>
     <string name="note_deleted">Catatan dihapus</string>
     <string name="undo_action">Urungkan</string>
 
@@ -159,17 +145,8 @@
     <string name="about_data_hint">Catatan Anda tetap di perangkat ini. Cadangan hanya disimpan di tempat yang Anda pilih.</string>
 
     <string name="about_title">Tentang</string>
-    <string name="about_tagline">Tempat kecil dan privat untuk catatan Anda.</string>
     <string name="version_label">Versi %1$s</string>
-    <string name="license_section">Lisensi</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">Aplikasi ini adalah perangkat lunak bebas. Anda dapat menggunakan, mempelajari, membagikan, dan memodifikasinya sesuai ketentuan GPL-3.0.</string>
     <string name="privacy_section">Privasi</string>
-    <string name="privacy_no_permissions">Tidak ada izin, termasuk tanpa akses internet.</string>
-    <string name="privacy_local">Catatan dan setelan tetap di penyimpanan privat aplikasi ini.</string>
-    <string name="privacy_no_tracking">Tanpa akun, iklan, analitik, atau pelacakan.</string>
-    <string name="privacy_backup">Cadangan dibuat hanya saat Anda mengekspornya.</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">Tidak dapat memuat catatan Anda.</string>
     <string name="storage_save_error">Tidak dapat menyimpan catatan Anda.</string>
@@ -193,20 +170,14 @@
     <string name="pinned_section">Disematkan</string>
     <string name="others_section">Lainnya</string>
     <string name="archive_note">Arsipkan catatan</string>
-    <string name="feature_unavailable">Belum tersedia</string>
     <string name="pin">Sematkan</string>
-    <string name="label">Label</string>
     <string name="find_in_page">Cari di catatan</string>
-    <string name="add_to_note">Tambahkan ke catatan</string>
-    <string name="image">Gambar</string>
-    <string name="background_color">Warna latar</string>
     <string name="add_image">Tambah gambar</string>
     <string name="take_photo">Ambil foto</string>
     <string name="choose_from_gallery">Pilih dari galeri</string>
     <string name="remove_image">Hapus gambar</string>
     <string name="image_failed">Gambar tidak dapat ditambahkan</string>
     <string name="note_theme">Tema catatan</string>
-    <string name="note_theme_default">Gunakan tema aplikasi</string>
     <string name="archive">Arsip</string>
     <string name="unarchive_note">Keluarkan catatan dari arsip</string>
     <string name="make_copy">Buat salinan</string>

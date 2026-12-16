@@ -6,7 +6,6 @@
     <string name="folders">標籤</string>
     <string name="settings">設定</string>
     <string name="about">關於</string>
-    <string name="help_feedback">說明與意見回饋</string>
     <string name="edit">編輯</string>
 
     <string name="new_note">新增筆記</string>
@@ -32,19 +31,15 @@
     <string name="archived_label">%1$s封存</string>
     <string name="labeled_label">%1$s新增標籤</string>
     <string name="created_label">建立於 %1$s</string>
-    <string name="in_folder">在 %1$s 中</string>
 
     <string name="editor_title">筆記</string>
     <string name="back">返回</string>
-    <string name="edit_note">編輯筆記</string>
     <string name="save">儲存</string>
     <string name="delete_note">刪除筆記</string>
     <string name="move_to_folder">新增至標籤</string>
     <string name="not_in_folder">無標籤</string>
     <string name="folder_label">標籤：%1$s</string>
     <string name="title_hint">標題</string>
-    <string name="body_hint">開始撰寫…</string>
-    <string name="empty_note">這則筆記是空的。</string>
     <string name="draft">草稿</string>
     <string name="unsaved">未儲存</string>
     <string name="saved">已儲存</string>
@@ -61,22 +56,13 @@
     <string name="strikethrough">刪除線</string>
     <string name="heading_1">標題 1</string>
     <string name="heading_2">標題 2</string>
-    <string name="heading_3">標題 3</string>
-    <string name="heading_4">標題 4</string>
     <string name="body_text">內文</string>
     <string name="underline">底線</string>
-    <string name="add_indent">增加縮排</string>
-    <string name="reduce_indent">減少縮排</string>
-    <string name="align_start">靠左對齊</string>
-    <string name="align_center">置中對齊</string>
-    <string name="align_end">靠右對齊</string>
     <string name="bullet_list">項目符號清單</string>
     <string name="numbered_list">編號清單</string>
     <string name="checklist">檢查清單</string>
-    <string name="quote">引用</string>
     <string name="formatting">格式</string>
     <string name="more_options">更多選項</string>
-    <string name="hide_keyboard">隱藏鍵盤</string>
     <string name="note_deleted">筆記已刪除</string>
     <string name="undo_action">復原</string>
 
@@ -158,17 +144,8 @@
     <string name="about_data_hint">你的筆記會留在這部裝置上。備份只會存到你選擇的位置。</string>
 
     <string name="about_title">關於</string>
-    <string name="about_tagline">一個小巧、私密的筆記空間。</string>
     <string name="version_label">版本 %1$s</string>
-    <string name="license_section">授權條款</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">此應用程式是自由軟體。你可以依據 GPL-3.0 的條款使用、研究、分享和修改它。</string>
     <string name="privacy_section">隱私權</string>
-    <string name="privacy_no_permissions">不要求任何權限，包括無法存取網際網路。</string>
-    <string name="privacy_local">筆記和設定會保存在此應用程式的私有儲存空間。</string>
-    <string name="privacy_no_tracking">沒有帳戶、廣告、分析或追蹤。</string>
-    <string name="privacy_backup">只會在匯出時建立備份。</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">無法載入你的筆記。</string>
     <string name="storage_save_error">無法儲存你的筆記。</string>
@@ -192,20 +169,14 @@
     <string name="pinned_section">已釘選</string>
     <string name="others_section">其他</string>
     <string name="archive_note">封存筆記</string>
-    <string name="feature_unavailable">尚無法使用</string>
     <string name="pin">釘選</string>
-    <string name="label">標籤</string>
     <string name="find_in_page">在筆記中尋找</string>
-    <string name="add_to_note">加入筆記</string>
-    <string name="image">圖片</string>
-    <string name="background_color">背景顏色</string>
     <string name="add_image">新增圖片</string>
     <string name="take_photo">拍照</string>
     <string name="choose_from_gallery">從相簿選擇</string>
     <string name="remove_image">移除圖片</string>
     <string name="image_failed">無法新增圖片</string>
     <string name="note_theme">筆記主題</string>
-    <string name="note_theme_default">使用應用程式主題</string>
     <string name="archive">封存</string>
     <string name="unarchive_note">取消封存</string>
     <string name="make_copy">建立副本</string>

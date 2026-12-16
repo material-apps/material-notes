@@ -6,7 +6,6 @@
     <string name="folders">التسميات</string>
     <string name="settings">الإعدادات</string>
     <string name="about">حول</string>
-    <string name="help_feedback">المساعدة والتعليقات</string>
     <string name="edit">تعديل</string>
 
     <string name="new_note">ملاحظة جديدة</string>
@@ -32,19 +31,15 @@
     <string name="archived_label">أُرشفت %1$s</string>
     <string name="labeled_label">وُسمت %1$s</string>
     <string name="created_label">أُنشئت: %1$s</string>
-    <string name="in_folder">في %1$s</string>
 
     <string name="editor_title">ملاحظة</string>
     <string name="back">رجوع</string>
-    <string name="edit_note">تعديل الملاحظة</string>
     <string name="save">حفظ</string>
     <string name="delete_note">حذف الملاحظة</string>
     <string name="move_to_folder">إضافة إلى التسمية</string>
     <string name="not_in_folder">بدون تسمية</string>
     <string name="folder_label">التسمية: %1$s</string>
     <string name="title_hint">العنوان</string>
-    <string name="body_hint">ابدأ الكتابة…</string>
-    <string name="empty_note">هذه الملاحظة فارغة.</string>
     <string name="draft">مسودة</string>
     <string name="unsaved">غير محفوظة</string>
     <string name="saved">محفوظة</string>
@@ -61,22 +56,13 @@
     <string name="strikethrough">يتوسطه خط</string>
     <string name="heading_1">عنوان 1</string>
     <string name="heading_2">عنوان 2</string>
-    <string name="heading_3">عنوان 3</string>
-    <string name="heading_4">عنوان 4</string>
     <string name="body_text">نص</string>
     <string name="underline">تسطير</string>
-    <string name="add_indent">زيادة المسافة البادئة</string>
-    <string name="reduce_indent">تقليل المسافة البادئة</string>
-    <string name="align_start">محاذاة إلى اليسار</string>
-    <string name="align_center">محاذاة إلى الوسط</string>
-    <string name="align_end">محاذاة إلى اليمين</string>
     <string name="bullet_list">قائمة نقطية</string>
     <string name="numbered_list">قائمة مرقمة</string>
     <string name="checklist">قائمة مهام</string>
-    <string name="quote">اقتباس</string>
     <string name="formatting">التنسيق</string>
     <string name="more_options">خيارات إضافية</string>
-    <string name="hide_keyboard">إخفاء لوحة المفاتيح</string>
     <string name="note_deleted">حُذفت الملاحظة</string>
     <string name="undo_action">تراجع</string>
 
@@ -158,17 +144,8 @@
     <string name="about_data_hint">تبقى ملاحظاتك على هذا الجهاز. لا تُحفظ النسخ الاحتياطية إلا حيث تحفظها.</string>
 
     <string name="about_title">حول</string>
-    <string name="about_tagline">مساحة صغيرة وخاصة لملاحظاتك.</string>
     <string name="version_label">الإصدار %1$s</string>
-    <string name="license_section">الترخيص</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">هذا التطبيق برنامج حر. يمكنك استخدامه ودراسته ومشاركته وتعديله وفقًا لشروط GPL-3.0.</string>
     <string name="privacy_section">الخصوصية</string>
-    <string name="privacy_no_permissions">لا توجد أذونات، بما في ذلك عدم الوصول إلى الإنترنت.</string>
-    <string name="privacy_local">تبقى الملاحظات والإعدادات في مساحة التخزين الخاصة بهذا التطبيق.</string>
-    <string name="privacy_no_tracking">لا حسابات أو إعلانات أو تحليلات أو تتبّع.</string>
-    <string name="privacy_backup">لا تُنشأ النسخ الاحتياطية إلا عند تصديرها.</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">تعذّر تحميل ملاحظاتك.</string>
     <string name="storage_save_error">تعذّر حفظ ملاحظاتك.</string>
@@ -217,20 +194,14 @@
     <string name="pinned_section">مثبتة</string>
     <string name="others_section">أخرى</string>
     <string name="archive_note">أرشفة الملاحظة</string>
-    <string name="feature_unavailable">غير متاح بعد</string>
     <string name="pin">تثبيت</string>
-    <string name="label">تسمية</string>
     <string name="find_in_page">البحث في الملاحظة</string>
-    <string name="add_to_note">إضافة إلى الملاحظة</string>
-    <string name="image">صورة</string>
-    <string name="background_color">لون الخلفية</string>
     <string name="add_image">إضافة صورة</string>
     <string name="take_photo">التقاط صورة</string>
     <string name="choose_from_gallery">اختيار من المعرض</string>
     <string name="remove_image">إزالة الصورة</string>
     <string name="image_failed">تعذرت إضافة الصورة</string>
     <string name="note_theme">سمة الملاحظة</string>
-    <string name="note_theme_default">استخدام سمة التطبيق</string>
     <string name="archive">الأرشيف</string>
     <string name="unarchive_note">إلغاء أرشفة الملاحظة</string>
     <string name="make_copy">إنشاء نسخة</string>

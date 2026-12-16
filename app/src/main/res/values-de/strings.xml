@@ -6,7 +6,6 @@
     <string name="folders">Labels</string>
     <string name="settings">Einstellungen</string>
     <string name="about">Info</string>
-    <string name="help_feedback">Hilfe &amp; Feedback</string>
     <string name="edit">Bearbeiten</string>
 
     <string name="new_note">Neue Notiz</string>
@@ -32,19 +31,15 @@
     <string name="archived_label">Archiviert %1$s</string>
     <string name="labeled_label">Etikettiert %1$s</string>
     <string name="created_label">Erstellt: %1$s</string>
-    <string name="in_folder">In %1$s</string>
 
     <string name="editor_title">Notiz</string>
     <string name="back">Zurück</string>
-    <string name="edit_note">Notiz bearbeiten</string>
     <string name="save">Speichern</string>
     <string name="delete_note">Notiz löschen</string>
     <string name="move_to_folder">Zu Label hinzufügen</string>
     <string name="not_in_folder">Kein Label</string>
     <string name="folder_label">Label: %1$s</string>
     <string name="title_hint">Titel</string>
-    <string name="body_hint">Schreib los…</string>
-    <string name="empty_note">Diese Notiz ist leer.</string>
     <string name="draft">Entwurf</string>
     <string name="unsaved">Nicht gespeichert</string>
     <string name="saved">Gespeichert</string>
@@ -61,22 +56,13 @@
     <string name="strikethrough">Durchgestrichen</string>
     <string name="heading_1">Überschrift 1</string>
     <string name="heading_2">Überschrift 2</string>
-    <string name="heading_3">Überschrift 3</string>
-    <string name="heading_4">Überschrift 4</string>
     <string name="body_text">Text</string>
     <string name="underline">Unterstrichen</string>
-    <string name="add_indent">Einzug vergrößern</string>
-    <string name="reduce_indent">Einzug verkleinern</string>
-    <string name="align_start">Linksbündig</string>
-    <string name="align_center">Zentriert</string>
-    <string name="align_end">Rechtsbündig</string>
     <string name="bullet_list">Aufzählung</string>
     <string name="numbered_list">Nummerierte Liste</string>
     <string name="checklist">Checkliste</string>
-    <string name="quote">Zitat</string>
     <string name="formatting">Formatierung</string>
     <string name="more_options">Weitere Optionen</string>
-    <string name="hide_keyboard">Tastatur ausblenden</string>
     <string name="note_deleted">Notiz gelöscht</string>
     <string name="undo_action">Rückgängig</string>
 
@@ -158,17 +144,8 @@
     <string name="about_data_hint">Deine Notizen bleiben auf diesem Gerät. Backups werden nur dort gespeichert, wo du sie ablegst.</string>
 
     <string name="about_title">Info</string>
-    <string name="about_tagline">Ein kleiner, privater Ort für deine Notizen.</string>
     <string name="version_label">Version %1$s</string>
-    <string name="license_section">Lizenz</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">Diese App ist freie Software. Du darfst sie unter den Bedingungen der GPL-3.0 verwenden, studieren, weitergeben und verändern.</string>
     <string name="privacy_section">Datenschutz</string>
-    <string name="privacy_no_permissions">Keine Berechtigungen, auch kein Internetzugang.</string>
-    <string name="privacy_local">Notizen und Einstellungen bleiben im privaten Speicher dieser App.</string>
-    <string name="privacy_no_tracking">Keine Konten, Werbung, Analysen oder Tracking.</string>
-    <string name="privacy_backup">Backups werden nur erstellt, wenn du sie exportierst.</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">Notizen konnten nicht geladen werden.</string>
     <string name="storage_save_error">Notizen konnten nicht gespeichert werden.</string>
@@ -197,20 +174,14 @@
     <string name="pinned_section">Angeheftet</string>
     <string name="others_section">Andere</string>
     <string name="archive_note">Notiz archivieren</string>
-    <string name="feature_unavailable">Noch nicht verfügbar</string>
     <string name="pin">Anheften</string>
-    <string name="label">Beschriften</string>
     <string name="find_in_page">In Notiz suchen</string>
-    <string name="add_to_note">Zur Notiz hinzufügen</string>
-    <string name="image">Bild</string>
-    <string name="background_color">Hintergrundfarbe</string>
     <string name="add_image">Bild hinzufügen</string>
     <string name="take_photo">Foto aufnehmen</string>
     <string name="choose_from_gallery">Aus Galerie auswählen</string>
     <string name="remove_image">Bild entfernen</string>
     <string name="image_failed">Bild konnte nicht hinzugefügt werden</string>
     <string name="note_theme">Notizdesign</string>
-    <string name="note_theme_default">App-Design verwenden</string>
     <string name="archive">Archiv</string>
     <string name="unarchive_note">Notiz wiederherstellen</string>
     <string name="make_copy">Kopie erstellen</string>

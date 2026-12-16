@@ -6,7 +6,6 @@
     <string name="folders">标签</string>
     <string name="settings">设置</string>
     <string name="about">关于</string>
-    <string name="help_feedback">帮助与反馈</string>
     <string name="edit">编辑</string>
 
     <string name="new_note">新建笔记</string>
@@ -32,19 +31,15 @@
     <string name="archived_label">%1$s归档</string>
     <string name="labeled_label">%1$s添加标签</string>
     <string name="created_label">创建于 %1$s</string>
-    <string name="in_folder">在 %1$s 中</string>
 
     <string name="editor_title">笔记</string>
     <string name="back">返回</string>
-    <string name="edit_note">编辑笔记</string>
     <string name="save">保存</string>
     <string name="delete_note">删除笔记</string>
     <string name="move_to_folder">添加到标签</string>
     <string name="not_in_folder">无标签</string>
     <string name="folder_label">标签：%1$s</string>
     <string name="title_hint">标题</string>
-    <string name="body_hint">开始书写…</string>
-    <string name="empty_note">这条笔记是空的。</string>
     <string name="draft">草稿</string>
     <string name="unsaved">未保存</string>
     <string name="saved">已保存</string>
@@ -61,22 +56,13 @@
     <string name="strikethrough">删除线</string>
     <string name="heading_1">标题 1</string>
     <string name="heading_2">标题 2</string>
-    <string name="heading_3">标题 3</string>
-    <string name="heading_4">标题 4</string>
     <string name="body_text">正文</string>
     <string name="underline">下划线</string>
-    <string name="add_indent">增加缩进</string>
-    <string name="reduce_indent">减少缩进</string>
-    <string name="align_start">左对齐</string>
-    <string name="align_center">居中对齐</string>
-    <string name="align_end">右对齐</string>
     <string name="bullet_list">项目符号列表</string>
     <string name="numbered_list">编号列表</string>
     <string name="checklist">清单</string>
-    <string name="quote">引用</string>
     <string name="formatting">格式</string>
     <string name="more_options">更多选项</string>
-    <string name="hide_keyboard">隐藏键盘</string>
     <string name="note_deleted">笔记已删除</string>
     <string name="undo_action">撤销</string>
 
@@ -158,17 +144,8 @@
     <string name="about_data_hint">你的笔记只保留在此设备上。备份只会保存到你选择的位置。</string>
 
     <string name="about_title">关于</string>
-    <string name="about_tagline">一个小巧、私密的笔记空间。</string>
     <string name="version_label">版本 %1$s</string>
-    <string name="license_section">许可证</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">此应用是自由软件。你可以依据 GPL-3.0 的条款使用、研究、分享和修改它。</string>
     <string name="privacy_section">隐私</string>
-    <string name="privacy_no_permissions">不申请任何权限，包括无法访问互联网。</string>
-    <string name="privacy_local">笔记和设置保存在此应用的私有存储空间中。</string>
-    <string name="privacy_no_tracking">没有账户、广告、分析或跟踪。</string>
-    <string name="privacy_backup">仅在你导出时才会创建备份。</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">无法加载你的笔记。</string>
     <string name="storage_save_error">无法保存你的笔记。</string>
@@ -192,20 +169,14 @@
     <string name="pinned_section">已固定</string>
     <string name="others_section">其他</string>
     <string name="archive_note">归档笔记</string>
-    <string name="feature_unavailable">尚不可用</string>
     <string name="pin">固定</string>
-    <string name="label">标签</string>
     <string name="find_in_page">在笔记中查找</string>
-    <string name="add_to_note">添加到笔记</string>
-    <string name="image">图片</string>
-    <string name="background_color">背景颜色</string>
     <string name="add_image">添加图片</string>
     <string name="take_photo">拍照</string>
     <string name="choose_from_gallery">从相册选择</string>
     <string name="remove_image">移除图片</string>
     <string name="image_failed">无法添加图片</string>
     <string name="note_theme">笔记主题</string>
-    <string name="note_theme_default">使用应用主题</string>
     <string name="archive">归档</string>
     <string name="unarchive_note">取消归档</string>
     <string name="make_copy">创建副本</string>

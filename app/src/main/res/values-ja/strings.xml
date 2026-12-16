@@ -6,7 +6,6 @@
     <string name="folders">ラベル</string>
     <string name="settings">設定</string>
     <string name="about">このアプリについて</string>
-    <string name="help_feedback">ヘルプとフィードバック</string>
     <string name="edit">編集</string>
 
     <string name="new_note">新しいメモ</string>
@@ -32,19 +31,15 @@
     <string name="archived_label">%1$s にアーカイブ</string>
     <string name="labeled_label">%1$s にラベル付け</string>
     <string name="created_label">%1$sに作成</string>
-    <string name="in_folder">%1$s内</string>
 
     <string name="editor_title">メモ</string>
     <string name="back">戻る</string>
-    <string name="edit_note">メモを編集</string>
     <string name="save">保存</string>
     <string name="delete_note">メモを削除</string>
     <string name="move_to_folder">ラベルに追加</string>
     <string name="not_in_folder">ラベルなし</string>
     <string name="folder_label">ラベル: %1$s</string>
     <string name="title_hint">タイトル</string>
-    <string name="body_hint">書き始めましょう…</string>
-    <string name="empty_note">このメモは空です。</string>
     <string name="draft">下書き</string>
     <string name="unsaved">未保存</string>
     <string name="saved">保存済み</string>
@@ -61,22 +56,13 @@
     <string name="strikethrough">取り消し線</string>
     <string name="heading_1">見出し1</string>
     <string name="heading_2">見出し2</string>
-    <string name="heading_3">見出し3</string>
-    <string name="heading_4">見出し4</string>
     <string name="body_text">本文</string>
     <string name="underline">下線</string>
-    <string name="add_indent">インデントを増やす</string>
-    <string name="reduce_indent">インデントを減らす</string>
-    <string name="align_start">左揃え</string>
-    <string name="align_center">中央揃え</string>
-    <string name="align_end">右揃え</string>
     <string name="bullet_list">箇条書き</string>
     <string name="numbered_list">番号付きリスト</string>
     <string name="checklist">チェックリスト</string>
-    <string name="quote">引用</string>
     <string name="formatting">書式</string>
     <string name="more_options">その他のオプション</string>
-    <string name="hide_keyboard">キーボードを非表示</string>
     <string name="note_deleted">メモを削除しました</string>
     <string name="undo_action">元に戻す</string>
 
@@ -158,17 +144,8 @@
     <string name="about_data_hint">メモはこの端末に保持されます。バックアップは保存した場所にのみ書き出されます。</string>
 
     <string name="about_title">このアプリについて</string>
-    <string name="about_tagline">メモを書き留めるための、小さくプライベートな場所です。</string>
     <string name="version_label">バージョン %1$s</string>
-    <string name="license_section">ライセンス</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">このアプリはフリーソフトウェアです。GPL-3.0 の条件に従って、使用、調査、共有、変更ができます。</string>
     <string name="privacy_section">プライバシー</string>
-    <string name="privacy_no_permissions">権限は一切要求しません。インターネットアクセスもありません。</string>
-    <string name="privacy_local">メモと設定はこのアプリの専用ストレージに保存されます。</string>
-    <string name="privacy_no_tracking">アカウント、広告、分析、追跡はありません。</string>
-    <string name="privacy_backup">バックアップは書き出すときだけ作成されます。</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">メモを読み込めませんでした。</string>
     <string name="storage_save_error">メモを保存できませんでした。</string>
@@ -192,20 +169,14 @@
     <string name="pinned_section">ピン留め</string>
     <string name="others_section">その他</string>
     <string name="archive_note">メモをアーカイブ</string>
-    <string name="feature_unavailable">まだ利用できません</string>
     <string name="pin">固定</string>
-    <string name="label">ラベル</string>
     <string name="find_in_page">メモ内を検索</string>
-    <string name="add_to_note">メモに追加</string>
-    <string name="image">画像</string>
-    <string name="background_color">背景色</string>
     <string name="add_image">画像を追加</string>
     <string name="take_photo">写真を撮る</string>
     <string name="choose_from_gallery">ギャラリーから選択</string>
     <string name="remove_image">画像を削除</string>
     <string name="image_failed">画像を追加できませんでした</string>
     <string name="note_theme">メモのテーマ</string>
-    <string name="note_theme_default">アプリのテーマを使用</string>
     <string name="archive">アーカイブ</string>
     <string name="unarchive_note">メモのアーカイブを解除</string>
     <string name="make_copy">コピーを作成</string>

@@ -6,7 +6,6 @@
     <string name="folders">Labels</string>
     <string name="settings">Instellingen</string>
     <string name="about">Over</string>
-    <string name="help_feedback">Help en feedback</string>
     <string name="edit">Bewerken</string>
 
     <string name="new_note">Nieuwe notitie</string>
@@ -32,19 +31,15 @@
     <string name="archived_label">Gearchiveerd %1$s</string>
     <string name="labeled_label">Gelabeld %1$s</string>
     <string name="created_label">Aangemaakt %1$s</string>
-    <string name="in_folder">In %1$s</string>
 
     <string name="editor_title">Notitie</string>
     <string name="back">Terug</string>
-    <string name="edit_note">Notitie bewerken</string>
     <string name="save">Opslaan</string>
     <string name="delete_note">Notitie verwijderen</string>
     <string name="move_to_folder">Aan label toevoegen</string>
     <string name="not_in_folder">Geen label</string>
     <string name="folder_label">Label: %1$s</string>
     <string name="title_hint">Titel</string>
-    <string name="body_hint">Begin met schrijven…</string>
-    <string name="empty_note">Deze notitie is leeg.</string>
     <string name="draft">Concept</string>
     <string name="unsaved">Niet opgeslagen</string>
     <string name="saved">Opgeslagen</string>
@@ -61,22 +56,13 @@
     <string name="strikethrough">Doorhalen</string>
     <string name="heading_1">Kop 1</string>
     <string name="heading_2">Kop 2</string>
-    <string name="heading_3">Kop 3</string>
-    <string name="heading_4">Kop 4</string>
     <string name="body_text">Tekst</string>
     <string name="underline">Onderstreept</string>
-    <string name="add_indent">Inspringing vergroten</string>
-    <string name="reduce_indent">Inspringing verkleinen</string>
-    <string name="align_start">Links uitlijnen</string>
-    <string name="align_center">Centreren</string>
-    <string name="align_end">Rechts uitlijnen</string>
     <string name="bullet_list">Opsomming</string>
     <string name="numbered_list">Genummerde lijst</string>
     <string name="checklist">Checklist</string>
-    <string name="quote">Citaat</string>
     <string name="formatting">Opmaak</string>
     <string name="more_options">Meer opties</string>
-    <string name="hide_keyboard">Toetsenbord verbergen</string>
     <string name="note_deleted">Notitie verwijderd</string>
     <string name="undo_action">Ongedaan maken</string>
 
@@ -158,17 +144,8 @@
     <string name="about_data_hint">Je notities blijven op dit apparaat. Back-ups gaan alleen naar de plek waar je ze opslaat.</string>
 
     <string name="about_title">Over</string>
-    <string name="about_tagline">Een kleine, privéplek voor je notities.</string>
     <string name="version_label">Versie %1$s</string>
-    <string name="license_section">Licentie</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">Deze app is vrije software. Je mag hem gebruiken, bestuderen, delen en aanpassen onder de voorwaarden van de GPL-3.0.</string>
     <string name="privacy_section">Privacy</string>
-    <string name="privacy_no_permissions">Geen machtigingen, ook geen internettoegang.</string>
-    <string name="privacy_local">Notities en instellingen blijven in de privéopslag van deze app.</string>
-    <string name="privacy_no_tracking">Geen accounts, advertenties, analyses of tracking.</string>
-    <string name="privacy_backup">Back-ups worden alleen gemaakt als je ze exporteert.</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">Kan je notities niet laden.</string>
     <string name="storage_save_error">Kan je notities niet opslaan.</string>
@@ -197,20 +174,14 @@
     <string name="pinned_section">Vastgezet</string>
     <string name="others_section">Overige</string>
     <string name="archive_note">Notitie archiveren</string>
-    <string name="feature_unavailable">Nog niet beschikbaar</string>
     <string name="pin">Vastzetten</string>
-    <string name="label">Labelen</string>
     <string name="find_in_page">Zoeken in notitie</string>
-    <string name="add_to_note">Aan notitie toevoegen</string>
-    <string name="image">Afbeelding</string>
-    <string name="background_color">Achtergrondkleur</string>
     <string name="add_image">Afbeelding toevoegen</string>
     <string name="take_photo">Foto maken</string>
     <string name="choose_from_gallery">Kiezen uit galerij</string>
     <string name="remove_image">Afbeelding verwijderen</string>
     <string name="image_failed">Afbeelding toevoegen mislukt</string>
     <string name="note_theme">Notitiethema</string>
-    <string name="note_theme_default">App-thema gebruiken</string>
     <string name="archive">Archief</string>
     <string name="unarchive_note">Notitie uit archief halen</string>
     <string name="make_copy">Kopie maken</string>

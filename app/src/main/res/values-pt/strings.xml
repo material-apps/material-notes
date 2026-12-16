@@ -6,7 +6,6 @@
     <string name="folders">Etiquetas</string>
     <string name="settings">Configurações</string>
     <string name="about">Sobre</string>
-    <string name="help_feedback">Ajuda e feedback</string>
     <string name="edit">Editar</string>
 
     <string name="new_note">Nova nota</string>
@@ -32,19 +31,15 @@
     <string name="archived_label">Arquivada %1$s</string>
     <string name="labeled_label">Etiquetada %1$s</string>
     <string name="created_label">Criada %1$s</string>
-    <string name="in_folder">Em %1$s</string>
 
     <string name="editor_title">Nota</string>
     <string name="back">Voltar</string>
-    <string name="edit_note">Editar nota</string>
     <string name="save">Salvar</string>
     <string name="delete_note">Excluir nota</string>
     <string name="move_to_folder">Adicionar à etiqueta</string>
     <string name="not_in_folder">Sem etiqueta</string>
     <string name="folder_label">Etiqueta: %1$s</string>
     <string name="title_hint">Título</string>
-    <string name="body_hint">Comece a escrever…</string>
-    <string name="empty_note">Esta nota está vazia.</string>
     <string name="draft">Rascunho</string>
     <string name="unsaved">Não salva</string>
     <string name="saved">Salva</string>
@@ -61,22 +56,13 @@
     <string name="strikethrough">Tachado</string>
     <string name="heading_1">Título 1</string>
     <string name="heading_2">Título 2</string>
-    <string name="heading_3">Título 3</string>
-    <string name="heading_4">Título 4</string>
     <string name="body_text">Texto</string>
     <string name="underline">Sublinhado</string>
-    <string name="add_indent">Aumentar recuo</string>
-    <string name="reduce_indent">Reduzir recuo</string>
-    <string name="align_start">Alinhar à esquerda</string>
-    <string name="align_center">Centralizar</string>
-    <string name="align_end">Alinhar à direita</string>
     <string name="bullet_list">Lista com marcadores</string>
     <string name="numbered_list">Lista numerada</string>
     <string name="checklist">Lista de verificação</string>
-    <string name="quote">Citação</string>
     <string name="formatting">Formatação</string>
     <string name="more_options">Mais opções</string>
-    <string name="hide_keyboard">Ocultar teclado</string>
     <string name="note_deleted">Nota excluída</string>
     <string name="undo_action">Desfazer</string>
 
@@ -158,17 +144,8 @@
     <string name="about_data_hint">Suas notas ficam neste dispositivo. Os backups vão apenas para onde você os salva.</string>
 
     <string name="about_title">Sobre</string>
-    <string name="about_tagline">Um lugar pequeno e privado para suas notas.</string>
     <string name="version_label">Versão %1$s</string>
-    <string name="license_section">Licença</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">Este app é software livre. Você pode usá-lo, estudá-lo, compartilhá-lo e modificá-lo sob os termos da GPL-3.0.</string>
     <string name="privacy_section">Privacidade</string>
-    <string name="privacy_no_permissions">Nenhuma permissão, incluindo sem acesso à internet.</string>
-    <string name="privacy_local">Notas e configurações ficam no armazenamento privado deste app.</string>
-    <string name="privacy_no_tracking">Sem contas, anúncios, análises ou rastreamento.</string>
-    <string name="privacy_backup">Backups são criados apenas quando você os exporta.</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">Não foi possível carregar suas notas.</string>
     <string name="storage_save_error">Não foi possível salvar suas notas.</string>
@@ -197,20 +174,14 @@
     <string name="pinned_section">Fixadas</string>
     <string name="others_section">Outras</string>
     <string name="archive_note">Arquivar nota</string>
-    <string name="feature_unavailable">Ainda não disponível</string>
     <string name="pin">Fixar</string>
-    <string name="label">Etiquetar</string>
     <string name="find_in_page">Pesquisar na nota</string>
-    <string name="add_to_note">Adicionar à nota</string>
-    <string name="image">Imagem</string>
-    <string name="background_color">Cor de fundo</string>
     <string name="add_image">Adicionar imagem</string>
     <string name="take_photo">Tirar foto</string>
     <string name="choose_from_gallery">Escolher da galeria</string>
     <string name="remove_image">Remover imagem</string>
     <string name="image_failed">Não foi possível adicionar a imagem</string>
     <string name="note_theme">Tema da nota</string>
-    <string name="note_theme_default">Usar tema do app</string>
     <string name="archive">Arquivadas</string>
     <string name="unarchive_note">Desarquivar nota</string>
     <string name="make_copy">Fazer uma cópia</string>

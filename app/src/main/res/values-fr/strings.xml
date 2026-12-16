@@ -6,7 +6,6 @@
     <string name="folders">Étiquettes</string>
     <string name="settings">Paramètres</string>
     <string name="about">À propos</string>
-    <string name="help_feedback">Aide et commentaires</string>
     <string name="edit">Modifier</string>
 
     <string name="new_note">Nouvelle note</string>
@@ -32,19 +31,15 @@
     <string name="archived_label">Archivée %1$s</string>
     <string name="labeled_label">Étiquetée %1$s</string>
     <string name="created_label">Créée : %1$s</string>
-    <string name="in_folder">Dans %1$s</string>
 
     <string name="editor_title">Note</string>
     <string name="back">Retour</string>
-    <string name="edit_note">Modifier la note</string>
     <string name="save">Enregistrer</string>
     <string name="delete_note">Supprimer la note</string>
     <string name="move_to_folder">Ajouter à l’étiquette</string>
     <string name="not_in_folder">Aucune étiquette</string>
     <string name="folder_label">Étiquette : %1$s</string>
     <string name="title_hint">Titre</string>
-    <string name="body_hint">Commencez à écrire…</string>
-    <string name="empty_note">Cette note est vide.</string>
     <string name="draft">Brouillon</string>
     <string name="unsaved">Non enregistrée</string>
     <string name="saved">Enregistrée</string>
@@ -61,22 +56,13 @@
     <string name="strikethrough">Barré</string>
     <string name="heading_1">Titre 1</string>
     <string name="heading_2">Titre 2</string>
-    <string name="heading_3">Titre 3</string>
-    <string name="heading_4">Titre 4</string>
     <string name="body_text">Corps</string>
     <string name="underline">Souligné</string>
-    <string name="add_indent">Augmenter le retrait</string>
-    <string name="reduce_indent">Réduire le retrait</string>
-    <string name="align_start">Aligner à gauche</string>
-    <string name="align_center">Centrer</string>
-    <string name="align_end">Aligner à droite</string>
     <string name="bullet_list">Liste à puces</string>
     <string name="numbered_list">Liste numérotée</string>
     <string name="checklist">Liste de tâches</string>
-    <string name="quote">Citation</string>
     <string name="formatting">Mise en forme</string>
     <string name="more_options">Plus d’options</string>
-    <string name="hide_keyboard">Masquer le clavier</string>
     <string name="note_deleted">Note supprimée</string>
     <string name="undo_action">Annuler</string>
 
@@ -158,17 +144,8 @@
     <string name="about_data_hint">Vos notes restent sur cet appareil. Les sauvegardes ne vont que là où vous les enregistrez.</string>
 
     <string name="about_title">À propos</string>
-    <string name="about_tagline">Un petit espace privé pour vos notes.</string>
     <string name="version_label">Version %1$s</string>
-    <string name="license_section">Licence</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">Cette application est un logiciel libre. Vous pouvez l’utiliser, l’étudier, la partager et la modifier selon les termes de la GPL-3.0.</string>
     <string name="privacy_section">Confidentialité</string>
-    <string name="privacy_no_permissions">Aucune autorisation, pas même l’accès à Internet.</string>
-    <string name="privacy_local">Les notes et les paramètres restent dans le stockage privé de cette application.</string>
-    <string name="privacy_no_tracking">Aucun compte, publicité, analyse ni suivi.</string>
-    <string name="privacy_backup">Les sauvegardes ne sont créées que lorsque vous les exportez.</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">Impossible de charger vos notes.</string>
     <string name="storage_save_error">Impossible d’enregistrer vos notes.</string>
@@ -197,20 +174,14 @@
     <string name="pinned_section">Épinglées</string>
     <string name="others_section">Autres</string>
     <string name="archive_note">Archiver la note</string>
-    <string name="feature_unavailable">Pas encore disponible</string>
     <string name="pin">Épingler</string>
-    <string name="label">Étiqueter</string>
     <string name="find_in_page">Rechercher dans la note</string>
-    <string name="add_to_note">Ajouter à la note</string>
-    <string name="image">Image</string>
-    <string name="background_color">Couleur de fond</string>
     <string name="add_image">Ajouter une image</string>
     <string name="take_photo">Prendre une photo</string>
     <string name="choose_from_gallery">Choisir dans la galerie</string>
     <string name="remove_image">Supprimer l’image</string>
     <string name="image_failed">Impossible d’ajouter l’image</string>
     <string name="note_theme">Thème de la note</string>
-    <string name="note_theme_default">Utiliser le thème de l’app</string>
     <string name="archive">Archives</string>
     <string name="unarchive_note">Désarchiver la note</string>
     <string name="make_copy">Faire une copie</string>

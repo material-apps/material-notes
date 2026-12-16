@@ -6,7 +6,6 @@
     <string name="folders">라벨</string>
     <string name="settings">설정</string>
     <string name="about">앱 정보</string>
-    <string name="help_feedback">도움말 및 피드백</string>
     <string name="edit">편집</string>
 
     <string name="new_note">새 메모</string>
@@ -32,19 +31,15 @@
     <string name="archived_label">%1$s에 보관</string>
     <string name="labeled_label">%1$s에 라벨 지정</string>
     <string name="created_label">%1$s 생성</string>
-    <string name="in_folder">%1$s에 있음</string>
 
     <string name="editor_title">메모</string>
     <string name="back">뒤로</string>
-    <string name="edit_note">메모 편집</string>
     <string name="save">저장</string>
     <string name="delete_note">메모 삭제</string>
     <string name="move_to_folder">라벨에 추가</string>
     <string name="not_in_folder">라벨 없음</string>
     <string name="folder_label">라벨: %1$s</string>
     <string name="title_hint">제목</string>
-    <string name="body_hint">작성을 시작하세요…</string>
-    <string name="empty_note">이 메모는 비어 있습니다.</string>
     <string name="draft">임시 저장</string>
     <string name="unsaved">저장되지 않음</string>
     <string name="saved">저장됨</string>
@@ -61,22 +56,13 @@
     <string name="strikethrough">취소선</string>
     <string name="heading_1">제목 1</string>
     <string name="heading_2">제목 2</string>
-    <string name="heading_3">제목 3</string>
-    <string name="heading_4">제목 4</string>
     <string name="body_text">본문</string>
     <string name="underline">밑줄</string>
-    <string name="add_indent">들여쓰기 늘리기</string>
-    <string name="reduce_indent">들여쓰기 줄이기</string>
-    <string name="align_start">왼쪽 정렬</string>
-    <string name="align_center">가운데 정렬</string>
-    <string name="align_end">오른쪽 정렬</string>
     <string name="bullet_list">글머리 기호 목록</string>
     <string name="numbered_list">번호 매기기 목록</string>
     <string name="checklist">체크리스트</string>
-    <string name="quote">인용</string>
     <string name="formatting">서식</string>
     <string name="more_options">추가 옵션</string>
-    <string name="hide_keyboard">키보드 숨기기</string>
     <string name="note_deleted">메모를 삭제했습니다</string>
     <string name="undo_action">실행 취소</string>
 
@@ -158,17 +144,8 @@
     <string name="about_data_hint">메모는 이 기기에만 보관됩니다. 백업은 저장한 위치에만 생성됩니다.</string>
 
     <string name="about_title">앱 정보</string>
-    <string name="about_tagline">메모를 위한 작고 안전한 공간입니다.</string>
     <string name="version_label">버전 %1$s</string>
-    <string name="license_section">라이선스</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">이 앱은 자유 소프트웨어입니다. GPL-3.0 조건에 따라 사용, 연구, 공유, 수정할 수 있습니다.</string>
     <string name="privacy_section">개인정보 보호</string>
-    <string name="privacy_no_permissions">권한이 없으며 인터넷 접근도 없습니다.</string>
-    <string name="privacy_local">메모와 설정은 이 앱의 전용 저장 공간에 보관됩니다.</string>
-    <string name="privacy_no_tracking">계정, 광고, 분석, 추적이 없습니다.</string>
-    <string name="privacy_backup">백업은 내보낼 때만 생성됩니다.</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">메모를 불러오지 못했습니다.</string>
     <string name="storage_save_error">메모를 저장하지 못했습니다.</string>
@@ -192,20 +169,14 @@
     <string name="pinned_section">고정됨</string>
     <string name="others_section">기타</string>
     <string name="archive_note">메모 보관</string>
-    <string name="feature_unavailable">아직 사용할 수 없음</string>
     <string name="pin">고정</string>
-    <string name="label">라벨</string>
     <string name="find_in_page">메모에서 찾기</string>
-    <string name="add_to_note">메모에 추가</string>
-    <string name="image">이미지</string>
-    <string name="background_color">배경색</string>
     <string name="add_image">이미지 추가</string>
     <string name="take_photo">사진 촬영</string>
     <string name="choose_from_gallery">갤러리에서 선택</string>
     <string name="remove_image">이미지 삭제</string>
     <string name="image_failed">이미지를 추가할 수 없음</string>
     <string name="note_theme">메모 테마</string>
-    <string name="note_theme_default">앱 테마 사용</string>
     <string name="archive">보관함</string>
     <string name="unarchive_note">메모 보관 취소</string>
     <string name="make_copy">복사본 만들기</string>

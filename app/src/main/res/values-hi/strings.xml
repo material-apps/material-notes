@@ -6,7 +6,6 @@
     <string name="folders">लेबल</string>
     <string name="settings">सेटिंग्स</string>
     <string name="about">परिचय</string>
-    <string name="help_feedback">सहायता और प्रतिक्रिया</string>
     <string name="edit">संपादित करें</string>
 
     <string name="new_note">नया नोट</string>
@@ -32,19 +31,15 @@
     <string name="archived_label">%1$s संग्रहीत</string>
     <string name="labeled_label">%1$s लेबल किया गया</string>
     <string name="created_label">बनाया गया: %1$s</string>
-    <string name="in_folder">%1$s में</string>
 
     <string name="editor_title">नोट</string>
     <string name="back">वापस</string>
-    <string name="edit_note">नोट संपादित करें</string>
     <string name="save">सहेजें</string>
     <string name="delete_note">नोट हटाएँ</string>
     <string name="move_to_folder">लेबल में जोड़ें</string>
     <string name="not_in_folder">कोई लेबल नहीं</string>
     <string name="folder_label">लेबल: %1$s</string>
     <string name="title_hint">शीर्षक</string>
-    <string name="body_hint">लिखना शुरू करें…</string>
-    <string name="empty_note">यह नोट खाली है।</string>
     <string name="draft">ड्राफ़्ट</string>
     <string name="unsaved">सहेजा नहीं गया</string>
     <string name="saved">सहेजा गया</string>
@@ -61,22 +56,13 @@
     <string name="strikethrough">स्ट्राइकथ्रू</string>
     <string name="heading_1">शीर्षक 1</string>
     <string name="heading_2">शीर्षक 2</string>
-    <string name="heading_3">शीर्षक 3</string>
-    <string name="heading_4">शीर्षक 4</string>
     <string name="body_text">पाठ</string>
     <string name="underline">रेखांकित</string>
-    <string name="add_indent">इंडेंट बढ़ाएँ</string>
-    <string name="reduce_indent">इंडेंट घटाएँ</string>
-    <string name="align_start">बाएँ संरेखित करें</string>
-    <string name="align_center">केंद्र में संरेखित करें</string>
-    <string name="align_end">दाएँ संरेखित करें</string>
     <string name="bullet_list">बुलेट सूची</string>
     <string name="numbered_list">क्रमांकित सूची</string>
     <string name="checklist">चेकलिस्ट</string>
-    <string name="quote">उद्धरण</string>
     <string name="formatting">फ़ॉर्मेटिंग</string>
     <string name="more_options">अधिक विकल्प</string>
-    <string name="hide_keyboard">कीबोर्ड छिपाएँ</string>
     <string name="note_deleted">नोट हटाया गया</string>
     <string name="undo_action">पूर्ववत करें</string>
 
@@ -158,17 +144,8 @@
     <string name="about_data_hint">आपके नोट्स इसी डिवाइस पर रहते हैं। बैकअप केवल वहीं जाते हैं जहाँ आप उन्हें सहेजते हैं।</string>
 
     <string name="about_title">परिचय</string>
-    <string name="about_tagline">आपके नोट्स के लिए एक छोटी, निजी जगह।</string>
     <string name="version_label">संस्करण %1$s</string>
-    <string name="license_section">लाइसेंस</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">यह ऐप मुफ़्त सॉफ़्टवेयर है। आप GPL-3.0 की शर्तों के अंतर्गत इसे उपयोग, अध्ययन, साझा और संशोधित कर सकते हैं।</string>
     <string name="privacy_section">गोपनीयता</string>
-    <string name="privacy_no_permissions">कोई अनुमति नहीं, इंटरनेट पहुँच भी नहीं।</string>
-    <string name="privacy_local">नोट्स और सेटिंग्स इस ऐप के निजी संग्रहण में रहते हैं।</string>
-    <string name="privacy_no_tracking">कोई खाता, विज्ञापन, विश्लेषण या ट्रैकिंग नहीं।</string>
-    <string name="privacy_backup">बैकअप केवल तब बनाए जाते हैं जब आप उन्हें निर्यात करते हैं।</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">आपके नोट्स लोड नहीं हो सके।</string>
     <string name="storage_save_error">आपके नोट्स सहेजे नहीं जा सके।</string>
@@ -197,20 +174,14 @@
     <string name="pinned_section">पिन किए गए</string>
     <string name="others_section">अन्य</string>
     <string name="archive_note">नोट संग्रहीत करें</string>
-    <string name="feature_unavailable">अभी उपलब्ध नहीं है</string>
     <string name="pin">पिन करें</string>
-    <string name="label">लेबल</string>
     <string name="find_in_page">नोट में खोजें</string>
-    <string name="add_to_note">नोट में जोड़ें</string>
-    <string name="image">छवि</string>
-    <string name="background_color">पृष्ठभूमि रंग</string>
     <string name="add_image">छवि जोड़ें</string>
     <string name="take_photo">फ़ोटो लें</string>
     <string name="choose_from_gallery">गैलरी से चुनें</string>
     <string name="remove_image">छवि हटाएँ</string>
     <string name="image_failed">छवि जोड़ी नहीं जा सकी</string>
     <string name="note_theme">नोट थीम</string>
-    <string name="note_theme_default">ऐप थीम का उपयोग करें</string>
     <string name="archive">संग्रह</string>
     <string name="unarchive_note">नोट संग्रह से हटाएँ</string>
     <string name="make_copy">प्रतिलिपि बनाएँ</string>

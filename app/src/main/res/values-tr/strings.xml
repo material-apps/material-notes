@@ -6,7 +6,6 @@
     <string name="folders">Etiketler</string>
     <string name="settings">Ayarlar</string>
     <string name="about">Hakkında</string>
-    <string name="help_feedback">Yardım ve geri bildirim</string>
     <string name="edit">Düzenle</string>
 
     <string name="new_note">Yeni not</string>
@@ -32,19 +31,15 @@
     <string name="archived_label">Arşivlendi %1$s</string>
     <string name="labeled_label">Etiketlendi %1$s</string>
     <string name="created_label">%1$s oluşturuldu</string>
-    <string name="in_folder">%1$s içinde</string>
 
     <string name="editor_title">Not</string>
     <string name="back">Geri</string>
-    <string name="edit_note">Notu düzenle</string>
     <string name="save">Kaydet</string>
     <string name="delete_note">Notu sil</string>
     <string name="move_to_folder">Etikete ekle</string>
     <string name="not_in_folder">Etiket yok</string>
     <string name="folder_label">Etiket: %1$s</string>
     <string name="title_hint">Başlık</string>
-    <string name="body_hint">Yazmaya başlayın…</string>
-    <string name="empty_note">Bu not boş.</string>
     <string name="draft">Taslak</string>
     <string name="unsaved">Kaydedilmedi</string>
     <string name="saved">Kaydedildi</string>
@@ -61,22 +56,13 @@
     <string name="strikethrough">Üstü çizili</string>
     <string name="heading_1">Başlık 1</string>
     <string name="heading_2">Başlık 2</string>
-    <string name="heading_3">Başlık 3</string>
-    <string name="heading_4">Başlık 4</string>
     <string name="body_text">Metin</string>
     <string name="underline">Altı çizili</string>
-    <string name="add_indent">Girintiyi artır</string>
-    <string name="reduce_indent">Girintiyi azalt</string>
-    <string name="align_start">Sola hizala</string>
-    <string name="align_center">Ortala</string>
-    <string name="align_end">Sağa hizala</string>
     <string name="bullet_list">Madde işaretli liste</string>
     <string name="numbered_list">Numaralı liste</string>
     <string name="checklist">Kontrol listesi</string>
-    <string name="quote">Alıntı</string>
     <string name="formatting">Biçimlendirme</string>
     <string name="more_options">Diğer seçenekler</string>
-    <string name="hide_keyboard">Klavyeyi gizle</string>
     <string name="note_deleted">Not silindi</string>
     <string name="undo_action">Geri al</string>
 
@@ -158,17 +144,8 @@
     <string name="about_data_hint">Notlarınız bu cihazda kalır. Yedekler yalnızca sizin kaydettiğiniz yere gider.</string>
 
     <string name="about_title">Hakkında</string>
-    <string name="about_tagline">Notlarınız için küçük, özel bir yer.</string>
     <string name="version_label">Sürüm %1$s</string>
-    <string name="license_section">Lisans</string>
-    <string name="license_name">GNU General Public License v3.0</string>
-    <string name="license_summary">Bu uygulama özgür yazılımdır. GPL-3.0 koşulları altında kullanabilir, inceleyebilir, paylaşabilir ve değiştirebilirsiniz.</string>
     <string name="privacy_section">Gizlilik</string>
-    <string name="privacy_no_permissions">İzin yok, internet erişimi de yok.</string>
-    <string name="privacy_local">Notlar ve ayarlar bu uygulamanın özel depolama alanında kalır.</string>
-    <string name="privacy_no_tracking">Hesap, reklam, analiz veya izleme yok.</string>
-    <string name="privacy_backup">Yedekler yalnızca siz dışa aktardığınızda oluşturulur.</string>
-    <string name="copyright">© 2026 Material Apps</string>
 
     <string name="storage_load_error">Notlarınız yüklenemedi.</string>
     <string name="storage_save_error">Notlarınız kaydedilemedi.</string>
@@ -197,20 +174,14 @@
     <string name="pinned_section">Sabitlenenler</string>
     <string name="others_section">Diğerleri</string>
     <string name="archive_note">Notu arşivle</string>
-    <string name="feature_unavailable">Henüz kullanılamıyor</string>
     <string name="pin">Sabitle</string>
-    <string name="label">Etiketle</string>
     <string name="find_in_page">Notta ara</string>
-    <string name="add_to_note">Nota ekle</string>
-    <string name="image">Görsel</string>
-    <string name="background_color">Arka plan rengi</string>
     <string name="add_image">Görsel ekle</string>
     <string name="take_photo">Fotoğraf çek</string>
     <string name="choose_from_gallery">Galeriden seç</string>
     <string name="remove_image">Görseli kaldır</string>
     <string name="image_failed">Görsel eklenemedi</string>
     <string name="note_theme">Not teması</string>
-    <string name="note_theme_default">Uygulama temasını kullan</string>
     <string name="archive">Arşiv</string>
     <string name="unarchive_note">Notu arşivden çıkar</string>
     <string name="make_copy">Kopya oluştur</string>
