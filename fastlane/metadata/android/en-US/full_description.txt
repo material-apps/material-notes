@@ -10,7 +10,7 @@ Features:
 - Offline notes with labels, pinning, colors, and photos
 - Search, sorting, custom order, list or grid
 - Rich text editor with autosave, undo, and redo
-- Manual ZIP/JSON backup and restore
-- 15 languages, light/dark theme, and adjustable text size
+- Manual ZIP backup and restore, plus legacy JSON import
+- 15 languages, system/light/dark theme, and adjustable text size
 
 For Android 8.0 and newer.

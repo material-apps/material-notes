@@ -66,7 +66,7 @@ private const val NOTES_REPO_URL = "https://github.com/material-apps/material-no
 private const val ORG_SITE_URL = "https://material-apps.github.io"
 private const val BMC_URL = "https://buymeacoffee.com/potatameister"
 private const val SPONSORS_URL = "https://github.com/sponsors/potatameister"
-// Per-app privacy policy URL; the page is not published yet.
+// Per-app privacy policy URL; published at material-apps.github.io/privacy/material-notes/.
 private const val PRIVACY_URL = "https://material-apps.github.io/privacy/material-notes"
 
 @Composable

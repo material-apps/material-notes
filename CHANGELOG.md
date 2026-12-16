@@ -17,13 +17,13 @@ Expressive.
 
 ### Added
 
-- Notes with labels, folders, archiving, pinning, note colors, and photo
-  attachments, plus search, sorting, custom ordering, and a choice of
-  single-column list or two-column grid.
+- Notes with labels, archiving, pinning, note colors, and photo attachments,
+  plus search, sorting, custom ordering, and a choice of single-column list or
+  two-column grid.
 - Rich text editor with headings, lists, checklists, quotes, and text styles,
   autosave, and undo/redo.
-- Manual ZIP/JSON backup and restore: export a backup when you want one and
-  import it on any device.
+- Manual ZIP backup export and import (legacy JSON note imports are also
+  supported): export a backup when you want one and import it on any device.
 - Material 3 Expressive UI with Dynamic Color and a selectable fallback
   palette, system/light/dark theme, and adjustable text size.
 - 15 locales.

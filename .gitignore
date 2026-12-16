@@ -4,6 +4,9 @@ build/
 gradle-app.setting
 !gradle-wrapper.jar
 
+# Local fastlane promo sources (kept on disk, not published with metadata)
+fastlane/metadata/android/en-US/images/promo/
+
 # IDE / local
 *.iml
 .idea/

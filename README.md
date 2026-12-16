@@ -44,10 +44,11 @@ Read the full policy: [material-apps.github.io/privacy/material-notes](https://m
 ## Features
 
 - Material 3 Expressive UI with Dynamic Color and a selectable fallback palette
-- Notes with labels, pinning, note colors, and photo attachments
+- Notes with labels, pinning, per-note colors, archiving, and photo attachments
 - Search, sorting, custom ordering, single-column list, or two-column grid
 - Rich text editor with headings, lists, checklists, quotes, and text styles
-- Autosave, undo/redo, and manual ZIP/JSON backup and restore
+- Find in note, note info, make a copy, autosave, and undo/redo
+- Manual ZIP backup export and import, including legacy JSON note import
 - 15 locales, system/light/dark theme, and adjustable text size
 
 ## Support
@@ -71,10 +72,10 @@ Most non-English translations are machine-generated, so some wording may be impe
 
 Any contribution is welcome: report a bug, suggest a feature, fix a translation, improve the docs, send a PR, or just star the repo. There is no formal process and no CLA.
 
-Keep the privacy rules intact: no analytics, no internet permission, no tracking, and no unnecessary dependencies. For code changes, use JDK 17, Android SDK 37, and Gradle 9.6, then build a debug APK with:
+Keep the privacy rules intact: no analytics, no internet permission, no tracking, and no unnecessary dependencies. For code changes, use JDK 17, Android SDK 37, and Gradle 9.6, then build a debug APK with (this repository has no Gradle wrapper, so use an installed Gradle):
 
 ```bash
-./gradlew assembleDebug
+gradle assembleDebug
 ```
 
 Release builds run in GitHub Actions. For security issues, please email [potata@tuta.io](mailto:potata@tuta.io) privately instead of opening a public issue.

@@ -1,0 +1,47 @@
+# Style notes — Material Notes
+
+App-specific supplement to the collection `STYLE.md`. Shared tokens, shapes, typography, motion, and component defaults follow `STYLE.md`; visual deviations are recorded in `STYLE.md` §10 Deviations under Material Notes.
+
+## Navigation and labels
+
+- `ModalNavigationDrawer` with hamburger menu on all window sizes; 340dp sheet, flush start edge, 16dp end corners, `surfaceContainerLow`, 32% scrim. Swipe gestures work except inside the editor.
+- Drawer: Notes, Archive, collapsible Labels section (first 3 labels plus Show more/less; auto-expands when the active label is beyond the first 3), Create new label, Settings, About.
+- Edit labels page (drawer pencil or Settings → Manage labels): tapping a card opens that label; the pencil renames, the trash deletes the label (notes keep their content), and the drag handle reorders labels, persisted as the `folders.json` array order. Label cards use `ic_label`.
+- Archive and label pages share a header search field, view toggle, and sort; cards show a date label matching the active sort (archived/labeled, modified, or created).
+
+## Home and note cards
+
+- Notes home uses a two-column staggered grid or single-column list, pinned notes first under Pinned/Others headers. Cards show up to 4 preview lines and the note's tinted container.
+- Minimal non-interactive scrollbar: 3dp square in `onSurfaceVariant`, fades in over 150ms to 50% alpha, holds 300ms, fades out over 250ms, 2dp end inset, 72dp bottom clearance for the FAB.
+- Cards use `animateItem` with `fadeInSpec = null`, `fadeOutSpec = null`, and a spring placement spec. Placement animation is gated off while a lazy list is scrolling unless a drag-reorder is active.
+- Long-press selects and lifts a note into a floating copy for drag reorder; reorder stays within Pinned/Others and adopts the displayed order as custom order when starting from a date sort.
+
+## Editor
+
+- Rich text supports headings, bold/italic/underline/strikethrough, bullet and numbered lists, checklists, and quotes. Notes store real newlines; the old FEFF separator hack is gone.
+- Enter on an empty list/check item strips its formatting and stays on the same line; Backspace at the start of an empty/prefixed item strips the block prefix instead of deleting the preceding newline. Heading formatting resets on a new line.
+- Autosave runs 1.5s after edits and writes only the edited note through the incremental single-note store; untouched empty new notes are discarded. Undo/redo applies to body edits.
+- Viewing top pill: pin, label, more. Writing top pill: undo/redo, more, plus a circular Done check. Bottom row: camera, note theme, formatting. In view mode, camera/format enter writing at the end of the note.
+- More panel: Pin and Add to label tiles, then Find in note, Make a copy, Archive/Unarchive, Delete note, and Note info rows. Find in note adds a search bar with match counter and previous/next navigation; Note info is a bottom sheet with label, created/edited dates, status, and word count.
+- Make a copy duplicates the note content and copies its photo files to a new note with fresh timestamps, appends it last, and leaves the original unchanged. It returns to the all-notes home rather than opening the duplicate.
+- Delete note moves its photos to a cache trash and shows an undo snackbar for saved notes; Undo restores all note fields and photos. Multi-note delete permanently removes attachments.
+- `basicTextField` body uses the user text size (14–20sp, default 16sp); headings render as 28/24/20/18sp bold inline spans. Formatting toolbar is a custom segmented control while writing.
+
+## Backup and storage
+
+- Settings export writes an unencrypted ZIP: `manifest.json` (`format: material-notes`, version 3), `folders.json`, `notes/<id>.md`, and `attachments/...` photos. The UI warns that backups are not encrypted.
+- Import accepts ZIP or legacy JSON (`material-notes` format; JSON is import-only and carries no attachments). Empty backups are valid. Import validates manifest format/version, enforces entry/size limits, stages attachments, notes, and folders, swaps atomically, and rolls back on failure.
+- Import replaces all notes and labels after a confirmation showing note, label, and photo counts. Legacy `notes.json` storage is migrated on load.
+- Notes are Markdown files under `notes/<id>.md`; unreadable files are moved to `notes-quarantine` (not deleted) while readable notes still load. Photos are WebP files under `attachments/<noteId>/` (no permissions).
+
+## Theme and palette
+
+- 22 shared seed presets (lime, yellow, amber, orange, cyan, green, blue, teal, red, pink, purple, sepia, olive, ocean, rose, lavender, paper, moss, slate, wisteria, sand, monochrome) are used by both the app theme picker and the note colour sheet. Monochrome is last; the note sheet prepends No color to restore the app theme.
+- Dynamic Color is Android 12+ only: the Material You switch is hidden below Android 12 and Theme colour stays enabled there. Selecting a seed forces Dynamic Color off; Theme colour is disabled while Material You is on.
+- Theme color/note color sheets are drag-handle-less `ModalBottomSheet`s with `shapes.sheetTop` and the shared sheet container color, matching the other choice/info sheets.
+- Per-note tint derives an HCT seed scheme: tinted page and card use `primaryContainer` with `onPrimaryContainer` content (muted text at 0.76 alpha); no tint uses the app theme surfaces. Theme mode is System, Light, or Dark.
+
+## Icons and fonts
+
+- Six UI icons are custom outlined-stroke 24dp vectors (transparent fill, 1.8dp round stroke): `ic_notes`, `ic_push_pin`, `ic_archive`, `ic_photo_camera`, `ic_undo`, and `ic_redo`. Some are hand-drawn and some are official Material silhouettes rendered as strokes. Most remaining UI icons (for example `ic_more_vert`, `ic_label`, `ic_edit`, `ic_delete`) use Material Symbols Rounded filled glyphs; brand marks (`ic_bmc`, `ic_discord`, `ic_github`, `ic_x`) are custom filled glyphs, and launcher/logo assets (`ic_launcher_foreground`, `ic_launcher_monochrome`, `ic_notes_logo`) are custom drawables.
+- Latin text uses Inter Variable plus static Inter Bold for bold spans; Arabic, Hindi, CJK, and Korean fall back to system Noto sans. No CJK font is bundled.
