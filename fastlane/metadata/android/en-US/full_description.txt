@@ -11,6 +11,6 @@ Features:
 - Search, sorting, custom order, list or grid
 - Rich text editor with autosave, undo, and redo
 - Manual ZIP backup and restore, plus legacy JSON import
-- 15 languages, system/light/dark theme, and adjustable text size
+- 20 languages, system/light/dark theme, and adjustable text size
 
 For Android 8.0 and newer.

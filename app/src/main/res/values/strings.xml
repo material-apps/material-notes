@@ -155,6 +155,11 @@
     <string name="language_option_nl" translatable="false">Nederlands</string>
     <string name="language_option_zh_tw" translatable="false">繁體中文</string>
     <string name="language_option_ko" translatable="false">한국어</string>
+    <string name="language_option_ru" translatable="false">Русский</string>
+    <string name="language_option_vi" translatable="false">Tiếng Việt</string>
+    <string name="language_option_bn" translatable="false">বাংলা</string>
+    <string name="language_option_ur" translatable="false">اردو</string>
+    <string name="language_option_pl" translatable="false">Polski</string>
     <string name="data_section">Data</string>
     <string name="export_backup">Export backup</string>
     <string name="export_backup_hint">Save a ZIP archive of all notes and labels.</string>

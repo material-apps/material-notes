@@ -26,7 +26,7 @@ Expressive.
   supported): export a backup when you want one and import it on any device.
 - Material 3 Expressive UI with Dynamic Color and a selectable fallback
   palette, system/light/dark theme, and adjustable text size.
-- 15 locales.
+- 20 locales.
 - Privacy by design: no permissions (including no internet access), and no
   accounts, ads, analytics, tracking, cloud sync, or background services.
   Notes and photos stay in the app's private storage.

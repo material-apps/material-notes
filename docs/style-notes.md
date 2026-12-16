@@ -44,4 +44,4 @@ App-specific supplement to the collection `STYLE.md`. Shared tokens, shapes, typ
 ## Icons and fonts
 
 - Six UI icons are custom outlined-stroke 24dp vectors (transparent fill, 1.8dp round stroke): `ic_notes`, `ic_push_pin`, `ic_archive`, `ic_photo_camera`, `ic_undo`, and `ic_redo`. Some are hand-drawn and some are official Material silhouettes rendered as strokes. Most remaining UI icons (for example `ic_more_vert`, `ic_label`, `ic_edit`, `ic_delete`) use Material Symbols Rounded filled glyphs; brand marks (`ic_bmc`, `ic_discord`, `ic_github`, `ic_x`) are custom filled glyphs, and launcher/logo assets (`ic_launcher_foreground`, `ic_launcher_monochrome`, `ic_notes_logo`) are custom drawables.
-- Latin text uses Inter Variable plus static Inter Bold for bold spans; Arabic, Hindi, CJK, and Korean fall back to system Noto sans. No CJK font is bundled.
+- Latin text uses Inter Variable plus static Inter Bold for bold spans; Arabic, Bengali, Hindi, Urdu, CJK, and Korean fall back to system Noto sans. No CJK font is bundled.

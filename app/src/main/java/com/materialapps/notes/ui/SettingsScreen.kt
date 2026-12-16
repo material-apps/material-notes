@@ -452,26 +452,31 @@ private fun SettingsCard(
 private data class LanguageOption(val tag: String, @StringRes val nameRes: Int)
 
 /**
- * The 15 locales from DESIGN.md. Names stay in their own language. System first, English
+ * The 20 locales from DESIGN.md. Names stay in their own language. System first, English
  * second, then the rest alphabetical by English language name.
  */
 private val LanguageOptions = listOf(
     LanguageOption(AppLocale.SYSTEM_TAG, R.string.language_option_system),
     LanguageOption("en", R.string.language_option_en),
     LanguageOption("ar", R.string.language_option_ar),
-    LanguageOption("de", R.string.language_option_de),
-    LanguageOption("es", R.string.language_option_es),
+    LanguageOption("bn", R.string.language_option_bn),
+    LanguageOption("zh-CN", R.string.language_option_zh_cn),
+    LanguageOption("zh-TW", R.string.language_option_zh_tw),
+    LanguageOption("nl", R.string.language_option_nl),
     LanguageOption("fr", R.string.language_option_fr),
+    LanguageOption("de", R.string.language_option_de),
     LanguageOption("hi", R.string.language_option_hi),
     LanguageOption("id", R.string.language_option_id),
     LanguageOption("it", R.string.language_option_it),
     LanguageOption("ja", R.string.language_option_ja),
     LanguageOption("ko", R.string.language_option_ko),
-    LanguageOption("nl", R.string.language_option_nl),
+    LanguageOption("pl", R.string.language_option_pl),
     LanguageOption("pt", R.string.language_option_pt),
+    LanguageOption("ru", R.string.language_option_ru),
+    LanguageOption("es", R.string.language_option_es),
     LanguageOption("tr", R.string.language_option_tr),
-    LanguageOption("zh-CN", R.string.language_option_zh_cn),
-    LanguageOption("zh-TW", R.string.language_option_zh_tw),
+    LanguageOption("ur", R.string.language_option_ur),
+    LanguageOption("vi", R.string.language_option_vi),
 )
 
 private fun languageNameRes(tag: String): Int =

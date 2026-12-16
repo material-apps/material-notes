@@ -24,12 +24,12 @@ object AppLocale {
     const val DEFAULT_TAG = "en"
 
     /**
-     * Picker order: English first, then the other 14 supported locales alphabetical by English
+     * Picker order: English first, then the other 19 supported locales alphabetical by English
      * language name.
      */
     val SUPPORTED_TAGS = listOf(
-        "en", "ar", "de", "es", "fr", "hi", "id", "it",
-        "ja", "ko", "nl", "pt", "tr", "zh-CN", "zh-TW",
+        "en", "ar", "bn", "zh-CN", "zh-TW", "nl", "fr", "de", "hi",
+        "id", "it", "ja", "ko", "pl", "pt", "ru", "es", "tr", "ur", "vi",
     )
 
     /** Stored mode for the picker: [SYSTEM_TAG] or one of [SUPPORTED_TAGS]. */
@@ -100,7 +100,7 @@ object AppLocale {
     }
 
     /**
-     * Maps any platform tag (for example `pt-BR`, `zh-Hans-CN`, `en-GB`) onto one of the 15
+     * Maps any platform tag (for example `pt-BR`, `zh-Hans-CN`, `en-GB`) onto one of the 20
      * supported tags, so the picker always has a valid selection. Unsupported languages
      * fall back to English.
      */

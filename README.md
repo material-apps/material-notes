@@ -49,7 +49,7 @@ Read the full policy: [material-apps.github.io/privacy/material-notes](https://m
 - Rich text editor with headings, lists, checklists, quotes, and text styles
 - Find in note, note info, make a copy, autosave, and undo/redo
 - Manual ZIP backup export and import, including legacy JSON note import
-- 15 locales, system/light/dark theme, and adjustable text size
+- 20 locales, system/light/dark theme, and adjustable text size
 
 ## Support
 
@@ -64,7 +64,7 @@ Read the full policy: [material-apps.github.io/privacy/material-notes](https://m
 
 ## Translations
 
-**Languages:** English · العربية · Deutsch · Español · Français · हिन्दी · Indonesia · Italiano · 日本語 · 한국어 · Nederlands · Português · Türkçe · 简体中文 · 繁體中文
+**Languages:** English · العربية · বাংলা · Deutsch · Español · Français · हिन्दी · Indonesia · Italiano · 日本語 · 한국어 · Nederlands · Polski · Português · Русский · Türkçe · اردو · Tiếng Việt · 简体中文 · 繁體中文
 
 Most non-English translations are machine-generated, so some wording may be imperfect. Corrections are welcome. License bodies and legal copyright lines remain in English.
 
