@@ -64,7 +64,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -163,7 +163,7 @@ private fun backContentTransform(): ContentTransform =
 
 @Composable
 private fun NotesApp(viewModel: NotesViewModel) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     // Storage failures are the only error-class snackbars today; compare against the localized
@@ -235,7 +235,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
             StorageError.LOAD -> R.string.storage_load_error
             StorageError.SAVE -> R.string.storage_save_error
         }
-        snackbar.showSnackbar(context.getString(message))
+        snackbar.showSnackbar(resources.getString(message))
     }
 
     BackHandler(enabled = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open || canPop) {
