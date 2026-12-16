@@ -72,10 +72,10 @@ Most non-English translations are machine-generated, so some wording may be impe
 
 Any contribution is welcome: report a bug, suggest a feature, fix a translation, improve the docs, send a PR, or just star the repo. There is no formal process and no CLA.
 
-Keep the privacy rules intact: no analytics, no internet permission, no tracking, and no unnecessary dependencies. For code changes, use JDK 17, Android SDK 37, and Gradle 9.6, then build a debug APK with (this repository has no Gradle wrapper, so use an installed Gradle):
+Keep the privacy rules intact: no analytics, no internet permission, no tracking, and no unnecessary dependencies. For code changes, use JDK 17, Android SDK 37, and Gradle 9.6, then run unit tests and build a debug APK with (this repository has no Gradle wrapper, so use an installed Gradle):
 
 ```bash
-gradle assembleDebug
+gradle testDebugUnitTest assembleDebug
 ```
 
 Release builds run in GitHub Actions. For security issues, please email [potata@tuta.io](mailto:potata@tuta.io) privately instead of opening a public issue.

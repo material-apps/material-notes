@@ -202,21 +202,21 @@
     <string name="licenses_third_party">Third-party components</string>
     <string name="licenses_notices">Third-party notices</string>
     <string name="license_full">Full license</string>
-    <string name="license_copyright">Copyright (C) 2026 Material Apps contributors</string>
-    <string name="license_gpl">GNU General Public License v3.0 or later</string>
-    <string name="license_apache">Apache License 2.0</string>
-    <string name="license_mit">MIT License</string>
-    <string name="license_ofl">SIL Open Font License 1.1</string>
+    <string name="license_copyright" translatable="false">Copyright (C) 2026 Material Apps contributors</string>
+    <string name="license_gpl" translatable="false">GNU General Public License v3.0 or later</string>
+    <string name="license_apache" translatable="false">Apache License 2.0</string>
+    <string name="license_mit" translatable="false">MIT License</string>
+    <string name="license_ofl" translatable="false">SIL Open Font License 1.1</string>
     <string name="license_view">View license</string>
     <string name="license_unavailable">License text unavailable.</string>
-    <string name="license_component_androidx">AndroidX / Jetpack Compose</string>
-    <string name="license_component_kotlin">Kotlin &amp; kotlinx.coroutines</string>
-    <string name="license_component_materialkolor">MaterialKolor</string>
-    <string name="license_component_poko">Poko annotations</string>
-    <string name="license_component_inter">Inter</string>
-    <string name="license_component_symbols">Material Symbols</string>
-    <string name="license_mit_copyright">MIT License · Copyright (c) 2026 Jordon de Hoog</string>
-    <string name="license_ofl_copyright">SIL Open Font License 1.1 · Copyright 2016 The Inter Project Authors</string>
+    <string name="license_component_androidx" translatable="false">AndroidX / Jetpack Compose</string>
+    <string name="license_component_kotlin" translatable="false">Kotlin &amp; kotlinx.coroutines</string>
+    <string name="license_component_materialkolor" translatable="false">MaterialKolor</string>
+    <string name="license_component_poko" translatable="false">Poko annotations</string>
+    <string name="license_component_inter" translatable="false">Inter</string>
+    <string name="license_component_symbols" translatable="false">Material Symbols</string>
+    <string name="license_mit_copyright" translatable="false">MIT License · Copyright (c) 2026 Jordon de Hoog</string>
+    <string name="license_ofl_copyright" translatable="false">SIL Open Font License 1.1 · Copyright 2016 The Inter Project Authors</string>
     <string name="version_label">Version %1$s</string>
     <string name="privacy_section">Privacy</string>
 

@@ -11,10 +11,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint-and-debug:
     name: Lint and debug build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Check out repository
@@ -33,11 +38,15 @@ jobs:
           cache-provider: basic
 
       # This repository has no Gradle wrapper, so (like release.yml) CI calls
-      # the setup-gradle provisioned `gradle` binary directly. Lint is
-      # abortOnError=false in app/build.gradle.kts, so this surfaces lint
-      # results in PR checks without failing on pre-existing lint findings.
-      - name: Lint and build debug APK
-        run: gradle lintDebug assembleDebug --stacktrace
+      # the setup-gradle provisioned `gradle` binary directly. Lint fails the
+      # build on errors (abortOnError=true in app/build.gradle.kts).
+      - name: Run unit tests, lint, and build debug APK
+        run: gradle testDebugUnitTest lintDebug assembleDebug --stacktrace
+
+      # Compiles the minified release variant with R8/shrinkResources enabled
+      # without signing secrets; F-Droid uses the same allowUnsignedRelease flag.
+      - name: Release R8 smoke build (unsigned)
+        run: gradle assembleRelease -PallowUnsignedRelease=true --stacktrace
 
       - name: Upload lint report and debug APK
         if: always()

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Frozen release version (must be 1.0.0; ignored when the ref is a tag)"
+        description: "Release version matching appVersionName (ignored when the ref is a tag)"
         required: true
         type: string
       publish:
@@ -19,10 +19,15 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: Release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     name: Build release APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Check out repository
@@ -64,7 +69,7 @@ jobs:
             version="${INPUT_VERSION:-}"
             version="${version#v}"
             if [[ ! "$version" =~ ^([0-9]+)\.([0-9]+)(\.([0-9]+))?$ ]]; then
-              echo "::error title=Invalid version::workflow_dispatch requires a version input like 0.1.23."
+              echo "::error title=Invalid version::workflow_dispatch requires a version input like 1.2.3."
               exit 1
             fi
             tag=""
@@ -81,11 +86,17 @@ jobs:
           minor="${BASH_REMATCH[2]}"
           patch="${BASH_REMATCH[4]:-0}"
           version_code=$((10#${major} * 10000 + 10#${minor} * 100 + 10#${patch}))
-          if [ "$version" != "1.0.0" ] || [ "$version_code" -ne 10000 ]; then
-            echo "::error title=Version frozen::This release is frozen at v1.0.0 (version code 10000)."
+          build_version_name="$(sed -nE 's/^[[:space:]]*val appVersionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          build_version_code="$(sed -nE 's/^[[:space:]]*val appVersionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' app/build.gradle.kts | head -n 1)"
+          if [ -z "$build_version_name" ] || [ -z "$build_version_code" ]; then
+            echo "::error title=Version config::Could not read appVersionName and appVersionCode from app/build.gradle.kts."
             exit 1
           fi
-          echo "Version: ${version} (code ${version_code}); tag build: ${is_tag}; publish: ${publish}"
+          if [ "$version" != "$build_version_name" ] || [ "$version_code" -ne "$build_version_code" ]; then
+            echo "::error title=Version mismatch::Resolved version v${version} (code ${version_code}) does not match app/build.gradle.kts appVersionName=${build_version_name} appVersionCode=${build_version_code}. Tag and bump them together."
+            exit 1
+          fi
+          echo "Version: ${version} (code ${version_code}); build.gradle.kts: ${build_version_name} (code ${build_version_code}); tag build: ${is_tag}; publish: ${publish}"
           {
             echo "name=${version}"
             echo "code=${version_code}"
