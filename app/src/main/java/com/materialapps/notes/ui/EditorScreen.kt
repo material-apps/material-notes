@@ -141,6 +141,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.materialapps.notes.NoteContentTheme
+import com.materialapps.notes.NotesFontFamily
 import com.materialapps.notes.R
 import com.materialapps.notes.data.AttachmentStore
 import com.materialapps.notes.model.Note
@@ -908,6 +909,7 @@ fun EditorScreen(
                         .fillMaxWidth()
                         .onFocusChanged { if (it.isFocused) isWriting = true },
                     textStyle = MaterialTheme.typography.headlineMedium.copy(
+                        fontFamily = NotesFontFamily,
                         color = palette.content,
                     ),
                     cursorBrush = SolidColor(palette.content),
@@ -921,7 +923,9 @@ fun EditorScreen(
                             if (title.isEmpty()) {
                                 Text(
                                     text = stringResource(R.string.title_hint),
-                                    style = MaterialTheme.typography.headlineMedium,
+                                    style = MaterialTheme.typography.headlineMedium.copy(
+                                        fontFamily = NotesFontFamily,
+                                    ),
                                     color = palette.muted,
                                 )
                             }

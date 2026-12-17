@@ -503,11 +503,14 @@ private fun NotesDrawer(
                 .fillMaxHeight()
                 .padding(vertical = 12.dp),
         ) {
-            // M3 drawer headline token: titleSmall / onSurfaceVariant. The headline aligns
-            // with the item label column (12dp container inset + 16dp item inset).
+            // M3 drawer headline token: titleSmall / onSurfaceVariant, in the Unbounded
+            // chrome family. The headline aligns with the item label column (12dp container
+            // inset + 16dp item inset).
             Text(
                 text = stringResource(R.string.drawer_title),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontFamily = NotesDisplayFontFamily,
+                ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 28.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
             )

@@ -118,67 +118,101 @@ private fun schemeFromSeed(seed: Color, dark: Boolean, contrastLevel: Double): C
 }
 
 /**
- * Inter ships as one variable font bundled unmodified; the system fallback chain covers the
- * scripts it does not cover (CJK, Arabic, ...). Each weight entry reuses the same file and
- * selects a real instance through the `wght` axis instead of a synthetic bold.
+ * Noto Sans is the readability family for UI and note content. It ships as one variable font
+ * bundled unmodified; each weight entry reuses the same file and selects a real instance
+ * through the `wght` axis (the `wdth` axis stays at its default 100/normal) instead of a
+ * synthetic bold. The system fallback chain covers scripts it does not cover (Arabic,
+ * Bengali, CJK, ...).
  */
 val NotesFontFamily = FontFamily(
     Font(
-        R.font.inter_variable,
+        R.font.noto_sans_variable,
         weight = FontWeight.Normal,
         variationSettings = FontVariation.Settings(FontVariation.weight(400)),
     ),
     Font(
-        R.font.inter_variable,
+        R.font.noto_sans_variable,
         weight = FontWeight.Medium,
         variationSettings = FontVariation.Settings(FontVariation.weight(500)),
     ),
     Font(
-        R.font.inter_variable,
+        R.font.noto_sans_variable,
         weight = FontWeight.SemiBold,
         variationSettings = FontVariation.Settings(FontVariation.weight(600)),
     ),
     Font(
-        R.font.inter_variable,
+        R.font.noto_sans_variable,
         weight = FontWeight.Bold,
         variationSettings = FontVariation.Settings(FontVariation.weight(700)),
     ),
 )
 
 /**
- * Static 700-weight instance of Inter. The variable font's `wght` axis does not render
- * bold reliably on every platform text stack, so real bold spans use this dedicated instance.
+ * Unbounded is the app style/chrome family. It ships as one variable font bundled unmodified;
+ * each weight entry selects a real instance through the `wght` axis. Scripts it does not cover
+ * (Arabic, Bengali, Hindi, Urdu, CJK, Korean) fall back to system Noto sans.
+ */
+val NotesDisplayFontFamily = FontFamily(
+    Font(
+        R.font.unbounded_variable,
+        weight = FontWeight.Normal,
+        variationSettings = FontVariation.Settings(FontVariation.weight(400)),
+    ),
+    Font(
+        R.font.unbounded_variable,
+        weight = FontWeight.Medium,
+        variationSettings = FontVariation.Settings(FontVariation.weight(500)),
+    ),
+    Font(
+        R.font.unbounded_variable,
+        weight = FontWeight.SemiBold,
+        variationSettings = FontVariation.Settings(FontVariation.weight(600)),
+    ),
+    Font(
+        R.font.unbounded_variable,
+        weight = FontWeight.Bold,
+        variationSettings = FontVariation.Settings(FontVariation.weight(700)),
+    ),
+)
+
+/**
+ * Static 700-weight instance of Noto Sans. The variable font's `wght` axis does not render
+ * bold reliably on every platform text stack (notably API 26-27 variation handling), so real
+ * bold spans use this dedicated instance.
  */
 val NotesBoldFontFamily = FontFamily(
     Font(
-        R.font.inter_bold,
+        R.font.noto_sans_bold,
         weight = FontWeight.Bold,
     ),
 )
 
 /**
- * Warm up Inter in every weight the UI uses once the first frame is on screen, so
- * opening search never pays for a first-time font parse. The measured text is discarded.
+ * Warm up Noto Sans and Unbounded in every weight the UI uses once the first frame is on
+ * screen, so opening search never pays for a first-time font parse. The measured text is
+ * discarded.
  */
 @Composable
 fun PreloadNotesFont() {
     val measurer = rememberTextMeasurer()
     LaunchedEffect(measurer) {
         withFrameNanos { }
-        listOf(
-            FontWeight.Normal,
-            FontWeight.Medium,
-            FontWeight.SemiBold,
-            FontWeight.Bold,
-        ).forEach { weight ->
-            measurer.measure(
-                text = "Aa",
-                style = TextStyle(
-                    fontFamily = NotesFontFamily,
-                    fontWeight = weight,
-                    fontSize = 16.sp,
-                ),
-            )
+        listOf(NotesFontFamily, NotesDisplayFontFamily).forEach { family ->
+            listOf(
+                FontWeight.Normal,
+                FontWeight.Medium,
+                FontWeight.SemiBold,
+                FontWeight.Bold,
+            ).forEach { weight ->
+                measurer.measure(
+                    text = "Aa",
+                    style = TextStyle(
+                        fontFamily = family,
+                        fontWeight = weight,
+                        fontSize = 16.sp,
+                    ),
+                )
+            }
         }
     }
 }
@@ -186,20 +220,23 @@ fun PreloadNotesFont() {
 private val BaseTypography = Typography()
 
 /**
- * Inter is mirrored into both halves of the type scale. Material 3.5 adds 15 emphasized
- * styles next to the baseline styles; each defaults to its own heavier Material weight token,
- * so copying only the family keeps those weights intact while putting the whole scale on
- * Inter. Components keep the baseline styles, so selected, action, and headline text
- * opts into the emphasized token explicitly at the call site.
+ * Material 3 splits the scale between two families: Unbounded carries the display, headline,
+ * and titleLarge chrome slots (screen and sheet titles, empty-state headlines, the About
+ * header), while Noto Sans carries titleMedium/titleSmall, body, and label readability slots.
+ * Material 3.5 adds 15 emphasized styles next to the baseline styles; each defaults to its own
+ * heavier Material weight token, so copying only the family keeps those weights intact.
+ * Components keep the baseline styles, so selected, action, and headline text opts into the
+ * emphasized token explicitly at the call site. Note content overrides any display-derived
+ * style (such as the editor title) back to NotesFontFamily at the call site.
  */
 private val NotesTypography = Typography(
-    displayLarge = BaseTypography.displayLarge.copy(fontFamily = NotesFontFamily),
-    displayMedium = BaseTypography.displayMedium.copy(fontFamily = NotesFontFamily),
-    displaySmall = BaseTypography.displaySmall.copy(fontFamily = NotesFontFamily),
-    headlineLarge = BaseTypography.headlineLarge.copy(fontFamily = NotesFontFamily),
-    headlineMedium = BaseTypography.headlineMedium.copy(fontFamily = NotesFontFamily),
-    headlineSmall = BaseTypography.headlineSmall.copy(fontFamily = NotesFontFamily),
-    titleLarge = BaseTypography.titleLarge.copy(fontFamily = NotesFontFamily),
+    displayLarge = BaseTypography.displayLarge.copy(fontFamily = NotesDisplayFontFamily),
+    displayMedium = BaseTypography.displayMedium.copy(fontFamily = NotesDisplayFontFamily),
+    displaySmall = BaseTypography.displaySmall.copy(fontFamily = NotesDisplayFontFamily),
+    headlineLarge = BaseTypography.headlineLarge.copy(fontFamily = NotesDisplayFontFamily),
+    headlineMedium = BaseTypography.headlineMedium.copy(fontFamily = NotesDisplayFontFamily),
+    headlineSmall = BaseTypography.headlineSmall.copy(fontFamily = NotesDisplayFontFamily),
+    titleLarge = BaseTypography.titleLarge.copy(fontFamily = NotesDisplayFontFamily),
     titleMedium = BaseTypography.titleMedium.copy(fontFamily = NotesFontFamily),
     titleSmall = BaseTypography.titleSmall.copy(fontFamily = NotesFontFamily),
     bodyLarge = BaseTypography.bodyLarge.copy(fontFamily = NotesFontFamily),
@@ -208,13 +245,13 @@ private val NotesTypography = Typography(
     labelLarge = BaseTypography.labelLarge.copy(fontFamily = NotesFontFamily),
     labelMedium = BaseTypography.labelMedium.copy(fontFamily = NotesFontFamily),
     labelSmall = BaseTypography.labelSmall.copy(fontFamily = NotesFontFamily),
-    displayLargeEmphasized = BaseTypography.displayLargeEmphasized.copy(fontFamily = NotesFontFamily),
-    displayMediumEmphasized = BaseTypography.displayMediumEmphasized.copy(fontFamily = NotesFontFamily),
-    displaySmallEmphasized = BaseTypography.displaySmallEmphasized.copy(fontFamily = NotesFontFamily),
-    headlineLargeEmphasized = BaseTypography.headlineLargeEmphasized.copy(fontFamily = NotesFontFamily),
-    headlineMediumEmphasized = BaseTypography.headlineMediumEmphasized.copy(fontFamily = NotesFontFamily),
-    headlineSmallEmphasized = BaseTypography.headlineSmallEmphasized.copy(fontFamily = NotesFontFamily),
-    titleLargeEmphasized = BaseTypography.titleLargeEmphasized.copy(fontFamily = NotesFontFamily),
+    displayLargeEmphasized = BaseTypography.displayLargeEmphasized.copy(fontFamily = NotesDisplayFontFamily),
+    displayMediumEmphasized = BaseTypography.displayMediumEmphasized.copy(fontFamily = NotesDisplayFontFamily),
+    displaySmallEmphasized = BaseTypography.displaySmallEmphasized.copy(fontFamily = NotesDisplayFontFamily),
+    headlineLargeEmphasized = BaseTypography.headlineLargeEmphasized.copy(fontFamily = NotesDisplayFontFamily),
+    headlineMediumEmphasized = BaseTypography.headlineMediumEmphasized.copy(fontFamily = NotesDisplayFontFamily),
+    headlineSmallEmphasized = BaseTypography.headlineSmallEmphasized.copy(fontFamily = NotesDisplayFontFamily),
+    titleLargeEmphasized = BaseTypography.titleLargeEmphasized.copy(fontFamily = NotesDisplayFontFamily),
     titleMediumEmphasized = BaseTypography.titleMediumEmphasized.copy(fontFamily = NotesFontFamily),
     titleSmallEmphasized = BaseTypography.titleSmallEmphasized.copy(fontFamily = NotesFontFamily),
     bodyLargeEmphasized = BaseTypography.bodyLargeEmphasized.copy(fontFamily = NotesFontFamily),

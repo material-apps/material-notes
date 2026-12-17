@@ -121,6 +121,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.materialapps.notes.NotesDisplayFontFamily
 import com.materialapps.notes.R
 import com.materialapps.notes.data.AttachmentStore
 import com.materialapps.notes.data.SettingsPrefs
@@ -1397,7 +1398,9 @@ private fun DraggableNoteItem(
 private fun NotesSectionHeader(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelLarge.copy(
+            fontFamily = NotesDisplayFontFamily,
+        ),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp),
     )

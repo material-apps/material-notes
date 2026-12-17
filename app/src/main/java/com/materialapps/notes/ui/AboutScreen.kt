@@ -444,7 +444,12 @@ private fun LicensesScreen(
                         onClick = { onOpenLicense("license:apache") },
                     )
                     LicenseRow(
-                        title = stringResource(R.string.license_component_inter),
+                        title = stringResource(R.string.license_component_unbounded),
+                        supporting = stringResource(R.string.license_ofl_copyright),
+                        onClick = { onOpenLicense("license:ofl") },
+                    )
+                    LicenseRow(
+                        title = stringResource(R.string.license_component_notosans),
                         supporting = stringResource(R.string.license_ofl_copyright),
                         onClick = { onOpenLicense("license:ofl") },
                     )

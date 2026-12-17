@@ -218,10 +218,11 @@
     <string name="license_component_kotlin" translatable="false">Kotlin &amp; kotlinx.coroutines</string>
     <string name="license_component_materialkolor" translatable="false">MaterialKolor</string>
     <string name="license_component_poko" translatable="false">Poko annotations</string>
-    <string name="license_component_inter" translatable="false">Inter</string>
+    <string name="license_component_unbounded" translatable="false">Unbounded</string>
+    <string name="license_component_notosans" translatable="false">Noto Sans</string>
     <string name="license_component_symbols" translatable="false">Material Symbols</string>
     <string name="license_mit_copyright" translatable="false">MIT License · Copyright (c) 2026 Jordon de Hoog</string>
-    <string name="license_ofl_copyright" translatable="false">SIL Open Font License 1.1 · Copyright 2016 The Inter Project Authors</string>
+    <string name="license_ofl_copyright" translatable="false">SIL Open Font License 1.1 · Copyright 2022 The Unbounded Project Authors · Copyright 2022 The Noto Project Authors · Copyright 2015-2021 Google LLC</string>
     <string name="version_label">Version %1$s</string>
     <string name="privacy_section">Privacy</string>
 
