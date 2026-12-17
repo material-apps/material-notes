@@ -118,30 +118,29 @@ private fun schemeFromSeed(seed: Color, dark: Boolean, contrastLevel: Double): C
 }
 
 /**
- * Noto Sans is the readability family for UI and note content. It ships as one variable font
+ * Inter is the readability family for UI and note content. It ships as one variable font
  * bundled unmodified; each weight entry reuses the same file and selects a real instance
- * through the `wght` axis (the `wdth` axis stays at its default 100/normal) instead of a
- * synthetic bold. The system fallback chain covers scripts it does not cover (Arabic,
- * Bengali, CJK, ...).
+ * through the `wght` axis instead of a synthetic bold. The system fallback chain covers
+ * scripts it does not cover (Arabic, Bengali, Hindi, Urdu, CJK, Korean).
  */
 val NotesFontFamily = FontFamily(
     Font(
-        R.font.noto_sans_variable,
+        R.font.inter_variable,
         weight = FontWeight.Normal,
         variationSettings = FontVariation.Settings(FontVariation.weight(400)),
     ),
     Font(
-        R.font.noto_sans_variable,
+        R.font.inter_variable,
         weight = FontWeight.Medium,
         variationSettings = FontVariation.Settings(FontVariation.weight(500)),
     ),
     Font(
-        R.font.noto_sans_variable,
+        R.font.inter_variable,
         weight = FontWeight.SemiBold,
         variationSettings = FontVariation.Settings(FontVariation.weight(600)),
     ),
     Font(
-        R.font.noto_sans_variable,
+        R.font.inter_variable,
         weight = FontWeight.Bold,
         variationSettings = FontVariation.Settings(FontVariation.weight(700)),
     ),
@@ -150,7 +149,7 @@ val NotesFontFamily = FontFamily(
 /**
  * Unbounded is the app style/chrome family. It ships as one variable font bundled unmodified;
  * each weight entry selects a real instance through the `wght` axis. Scripts it does not cover
- * (Arabic, Bengali, Hindi, Urdu, CJK, Korean) fall back to system Noto sans.
+ * (Arabic, Bengali, Greek, Hindi, Urdu, CJK, Korean) fall back to system Noto sans.
  */
 val NotesDisplayFontFamily = FontFamily(
     Font(
@@ -176,19 +175,19 @@ val NotesDisplayFontFamily = FontFamily(
 )
 
 /**
- * Static 700-weight instance of Noto Sans. The variable font's `wght` axis does not render
- * bold reliably on every platform text stack (notably API 26-27 variation handling), so real
- * bold spans use this dedicated instance.
+ * Static 700-weight instance of Inter. The variable font's `wght` axis does not render bold
+ * reliably on every platform text stack (notably API 26-27 variation handling), so real bold
+ * spans use this dedicated instance.
  */
 val NotesBoldFontFamily = FontFamily(
     Font(
-        R.font.noto_sans_bold,
+        R.font.inter_bold,
         weight = FontWeight.Bold,
     ),
 )
 
 /**
- * Warm up Noto Sans and Unbounded in every weight the UI uses once the first frame is on
+ * Warm up Inter and Unbounded in every weight the UI uses once the first frame is on
  * screen, so opening search never pays for a first-time font parse. The measured text is
  * discarded.
  */
@@ -222,7 +221,7 @@ private val BaseTypography = Typography()
 /**
  * Material 3 splits the scale between two families: Unbounded carries the display, headline,
  * and titleLarge chrome slots (screen and sheet titles, empty-state headlines, the About
- * header), while Noto Sans carries titleMedium/titleSmall, body, and label readability slots.
+ * header), while Inter carries titleMedium/titleSmall, body, and label readability slots.
  * Material 3.5 adds 15 emphasized styles next to the baseline styles; each defaults to its own
  * heavier Material weight token, so copying only the family keeps those weights intact.
  * Components keep the baseline styles, so selected, action, and headline text opts into the

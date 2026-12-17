@@ -27,11 +27,10 @@ License: SIL OFL 1.1
 Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
 Source: https://github.com/google/fonts/tree/main/ofl/unbounded
 
-Noto Sans
+Inter
 License: SIL OFL 1.1
-Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
-Copyright 2015-2021 Google LLC. All Rights Reserved.
-Source: https://github.com/google/fonts/tree/main/ofl/notosans and https://github.com/notofonts/noto-fonts
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Source: https://github.com/rsms/inter
 
 Material Symbols icons
 License: Apache-2.0
