@@ -168,7 +168,6 @@ fun NotesScreen(
     val notes by remember(viewModel) {
         derivedStateOf { viewModel.visibleNotes }
     }
-    val countLabel = pluralStringResource(R.plurals.note_count, notes.size, notes.size)
     val selectedNotes = notes.filter { it.id in selectedIds }
     val selectionMode = selectedIds.isNotEmpty()
 
@@ -321,18 +320,6 @@ fun NotesScreen(
             ) {
                 if (notes.isNotEmpty()) {
                     Column(Modifier.fillMaxSize()) {
-                        if (!selectionMode) {
-                            Text(
-                                text = countLabel,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(
-                                    start = 20.dp,
-                                    top = 4.dp,
-                                    bottom = 4.dp,
-                                ),
-                            )
-                        }
                         NotesList(
                             notes = notes,
                             viewModel = viewModel,

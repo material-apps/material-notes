@@ -236,6 +236,7 @@ fun EditorScreen(
     var dirty by rememberSaveable(id) { mutableStateOf(false) }
     var deleted by remember { mutableStateOf(false) }
     var showLabelPicker by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
     var showImageSheet by remember { mutableStateOf(false) }
     var showColorSheet by remember { mutableStateOf(false) }
@@ -1023,7 +1024,7 @@ fun EditorScreen(
             },
             onDelete = {
                 panelOpen = false
-                deleteNoteNow()
+                showDeleteConfirm = true
             },
             onInfo = {
                 panelOpen = false
@@ -1090,6 +1091,19 @@ fun EditorScreen(
                 )
             }
         }
+    }
+
+    if (showDeleteConfirm) {
+        DeleteNotesDialog(
+            count = 1,
+            onConfirm = {
+                if (showDeleteConfirm) {
+                    showDeleteConfirm = false
+                    deleteNoteNow()
+                }
+            },
+            onDismiss = { showDeleteConfirm = false },
+        )
     }
 
     if (showLabelPicker) {
