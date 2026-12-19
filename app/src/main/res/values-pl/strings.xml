@@ -10,6 +10,7 @@
     <string name="edit">Edytuj</string>
 
     <string name="new_note">Nowa notatka</string>
+    <string name="shortcut_new_checklist">Nowa lista zadań</string>
     <string name="open_menu">Otwórz menu</string>
     <string name="search_notes">Szukaj notatek</string>
     <string name="search_archive">Szukaj w archiwum</string>

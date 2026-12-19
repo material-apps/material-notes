@@ -143,6 +143,12 @@ private fun spanMatches(style: SpanStyle, target: SpanStyle): Boolean = when (ta
     else -> style == target
 }
 
+/** Initial body for a new checklist note: one unchecked item with the caret after its prefix. */
+fun newChecklistBody(): String = CHECK_OPEN
+
+/** True when a brand-new note holds no user content (empty or just the checklist prefix). */
+fun isUntouchedNewNoteBody(body: String): Boolean = body.isBlank() || body == CHECK_OPEN
+
 fun createRichTextState(text: String, spans: List<NoteSpan>): TextFieldState =
     TextFieldState(text).also { state ->
         if (spans.isNotEmpty()) {

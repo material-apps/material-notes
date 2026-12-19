@@ -10,6 +10,7 @@
     <string name="edit">সম্পাদনা করুন</string>
 
     <string name="new_note">নতুন নোট</string>
+    <string name="shortcut_new_checklist">নতুন চেকলিস্ট</string>
     <string name="open_menu">মেনু খুলুন</string>
     <string name="search_notes">নোট খুঁজুন</string>
     <string name="search_archive">আর্কাইভ খুঁজুন</string>

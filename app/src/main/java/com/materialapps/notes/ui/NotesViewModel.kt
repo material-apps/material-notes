@@ -18,6 +18,7 @@ import com.materialapps.notes.data.LauncherName
 import com.materialapps.notes.data.MarkdownCodec
 import com.materialapps.notes.data.NoteStore
 import com.materialapps.notes.data.SettingsPrefs
+import com.materialapps.notes.data.ShortcutAction
 import com.materialapps.notes.data.StagedSwap
 import com.materialapps.notes.data.ThemeMode
 import com.materialapps.notes.data.TrashPolicy
@@ -98,6 +99,13 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     var newNoteLabelIds by mutableStateOf<List<String>>(emptyList())
+        private set
+
+    var newNoteChecklist by mutableStateOf(false)
+        private set
+
+    /** Pending launcher shortcut request, consumed by the UI once notes are loaded. */
+    var pendingShortcut by mutableStateOf<ShortcutAction?>(null)
         private set
 
     var storageError by mutableStateOf<StorageError?>(null)
@@ -245,8 +253,17 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         searchQuery = value
     }
 
-    fun prepareNewNote() {
+    fun prepareNewNote(checklist: Boolean = false) {
         newNoteLabelIds = emptyList()
+        newNoteChecklist = checklist
+    }
+
+    fun requestShortcut(action: ShortcutAction) {
+        pendingShortcut = action
+    }
+
+    fun clearPendingShortcut() {
+        pendingShortcut = null
     }
 
     /** Next custom-order value; new notes append after the current maximum. */

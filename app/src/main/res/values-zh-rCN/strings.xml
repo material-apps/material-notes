@@ -10,6 +10,7 @@
     <string name="edit">编辑</string>
 
     <string name="new_note">新建笔记</string>
+    <string name="shortcut_new_checklist">新建清单</string>
     <string name="open_menu">打开菜单</string>
     <string name="search_notes">搜索笔记</string>
     <string name="search_archive">搜索归档</string>

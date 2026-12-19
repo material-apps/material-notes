@@ -10,6 +10,7 @@
     <string name="edit">편집</string>
 
     <string name="new_note">새 메모</string>
+    <string name="shortcut_new_checklist">새 체크리스트</string>
     <string name="open_menu">메뉴 열기</string>
     <string name="search_notes">메모 검색</string>
     <string name="search_archive">보관함 검색</string>

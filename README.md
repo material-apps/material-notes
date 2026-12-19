@@ -47,6 +47,7 @@ Read the full policy: [material-apps.github.io/privacy/material-notes](https://m
 - Notes with labels, pinning, per-note colors, archiving, and photo attachments
 - Search, sorting, custom ordering, single-column list, or two-column grid
 - Rich text editor with headings, lists, checklists, quotes, and text styles
+- Launcher shortcuts for New note and New checklist
 - Find in note, note info, make a copy, autosave, and undo/redo
 - Manual ZIP backup export and import, including legacy JSON note import, plus optional daily Auto backup to a file you choose
 - 20 locales, system/light/dark theme, and adjustable text size

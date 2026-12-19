@@ -11,6 +11,7 @@
     <string name="edit">Edit</string>
 
     <string name="new_note">Catatan baru</string>
+    <string name="shortcut_new_checklist">Daftar periksa baru</string>
     <string name="open_menu">Buka menu</string>
     <string name="search_notes">Cari catatan</string>
     <string name="search_archive">Cari di arsip</string>

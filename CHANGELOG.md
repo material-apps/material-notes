@@ -22,6 +22,7 @@ Expressive.
   two-column grid.
 - Rich text editor with headings, lists, checklists, quotes, and text styles,
   autosave, and undo/redo.
+- Launcher long-press shortcuts for a new note or a new checklist.
 - Manual ZIP backup export and import (legacy JSON note imports are also
   supported), plus an optional Auto backup (off by default) that writes a ZIP
   to a file you choose on app open, at most once a day: export a backup when

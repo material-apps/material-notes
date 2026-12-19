@@ -10,6 +10,7 @@
     <string name="edit">編輯</string>
 
     <string name="new_note">新增筆記</string>
+    <string name="shortcut_new_checklist">新增檢查清單</string>
     <string name="open_menu">開啟選單</string>
     <string name="search_notes">搜尋筆記</string>
     <string name="search_archive">搜尋封存</string>

@@ -10,6 +10,7 @@
     <string name="edit">Изменить</string>
 
     <string name="new_note">Новая заметка</string>
+    <string name="shortcut_new_checklist">Новый список задач</string>
     <string name="open_menu">Открыть меню</string>
     <string name="search_notes">Поиск заметок</string>
     <string name="search_archive">Поиск в архиве</string>

@@ -10,6 +10,7 @@
     <string name="edit">Chỉnh sửa</string>
 
     <string name="new_note">Ghi chú mới</string>
+    <string name="shortcut_new_checklist">Danh sách kiểm tra mới</string>
     <string name="open_menu">Mở menu</string>
     <string name="search_notes">Tìm kiếm ghi chú</string>
     <string name="search_archive">Tìm trong lưu trữ</string>

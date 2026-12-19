@@ -1,6 +1,7 @@
 package com.materialapps.notes
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -70,6 +71,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.materialapps.notes.data.AppLocale
 import com.materialapps.notes.data.LauncherAlias
+import com.materialapps.notes.data.LauncherShortcuts
+import com.materialapps.notes.data.ShortcutAction
 import com.materialapps.notes.data.ThemeMode
 import com.materialapps.notes.model.Folder
 import com.materialapps.notes.ui.AboutScreen
@@ -100,6 +103,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         LauncherAlias.sync(applicationContext)
+        LauncherShortcuts.sync(this)
+        // Only a fresh launch consumes the intent action; recreation from saved state
+        // (rotation, locale change, process death restore) must not create another note.
+        if (savedInstanceState == null) consumeShortcutIntent(intent)
 
         setContent {
             val dark = when (notesViewModel.themeMode) {
@@ -128,6 +135,20 @@ class MainActivity : ComponentActivity() {
                 NotesApp(notesViewModel)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        consumeShortcutIntent(intent)
+    }
+
+    private fun consumeShortcutIntent(intent: Intent?) {
+        if (intent == null) return
+        val action = LauncherShortcuts.actionFrom(intent) ?: return
+        // Clear the delivered action so later recreations cannot replay the shortcut.
+        intent.action = null
+        notesViewModel.requestShortcut(action)
     }
 }
 
@@ -177,6 +198,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
     )
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var routeKey by rememberSaveable { mutableStateOf("notes") }
+    // Monotonic token for shortcut-opened new-note editors, so a shortcut always yields a
+    // fresh editor route key even when the previous route was already a new-note editor.
+    var shortcutNonce by rememberSaveable { mutableStateOf(0) }
     val route = routeKey.substringAfterLast('|')
     val canPop = routeKey.contains('|')
 
@@ -239,6 +263,25 @@ private fun NotesApp(viewModel: NotesViewModel) {
             StorageError.SAVE -> R.string.storage_save_error
         }
         snackbar.showSnackbar(resources.getString(message))
+    }
+
+    // Launcher shortcut intents wait for the first load so a cold start can open the
+    // editor safely; a warm launch processes the request immediately.
+    LaunchedEffect(viewModel.loaded, viewModel.pendingShortcut) {
+        val shortcut = viewModel.pendingShortcut ?: return@LaunchedEffect
+        if (!viewModel.loaded) return@LaunchedEffect
+        val previousKey = routeKey
+        viewModel.clearPendingShortcut()
+        closeDrawer()
+        goHome()
+        viewModel.prepareNewNote(checklist = shortcut == ShortcutAction.NEW_CHECKLIST)
+        shortcutNonce += 1
+        var nextRoute = "editor:new~$shortcutNonce"
+        while ("notes|$nextRoute" == previousKey) {
+            shortcutNonce += 1
+            nextRoute = "editor:new~$shortcutNonce"
+        }
+        push(nextRoute)
     }
 
     BackHandler(enabled = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open || canPop) {
@@ -399,8 +442,10 @@ private fun NotesApp(viewModel: NotesViewModel) {
 
                     screenRoute.startsWith("editor:") -> EditorScreen(
                         viewModel = viewModel,
+                        // "new" is the regular FAB route; "new~<nonce>" is the unique
+                        // shortcut-opened route. Real note ids contain no '~' (SAFE_ID).
                         noteId = screenRoute.removePrefix("editor:")
-                            .takeUnless { it == "new" },
+                            .takeUnless { it == "new" || it.startsWith("new~") },
                         onClose = { pop() },
                         onShowAction = { message, label, action ->
                             showAction(message, label, action)

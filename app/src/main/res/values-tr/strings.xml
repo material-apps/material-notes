@@ -10,6 +10,7 @@
     <string name="edit">Düzenle</string>
 
     <string name="new_note">Yeni not</string>
+    <string name="shortcut_new_checklist">Yeni kontrol listesi</string>
     <string name="open_menu">Menüyü aç</string>
     <string name="search_notes">Notlarda ara</string>
     <string name="search_archive">Arşivde ara</string>

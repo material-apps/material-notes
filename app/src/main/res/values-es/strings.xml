@@ -10,6 +10,7 @@
     <string name="edit">Editar</string>
 
     <string name="new_note">Nota nueva</string>
+    <string name="shortcut_new_checklist">Nueva lista de tareas</string>
     <string name="open_menu">Abrir menú</string>
     <string name="search_notes">Buscar notas</string>
     <string name="search_archive">Buscar en el archivo</string>

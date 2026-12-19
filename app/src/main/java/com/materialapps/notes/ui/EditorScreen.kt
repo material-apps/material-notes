@@ -227,10 +227,16 @@ fun EditorScreen(
     var tint by rememberSaveable(id) { mutableStateOf(existing?.tint.orEmpty()) }
     var pinned by rememberSaveable(id) { mutableStateOf(existing?.pinned == true) }
     val body = rememberSaveable(id, saver = RichTextStateSaver) {
+        val initialText = existing?.body
+            ?: if (viewModel.newNoteChecklist) newChecklistBody() else ""
         createRichTextState(
-            existing?.body.orEmpty(),
+            initialText,
             existing?.spans.orEmpty(),
-        )
+        ).also { state ->
+            if (existing == null && viewModel.newNoteChecklist) {
+                placeCursorAt(state, initialText.length)
+            }
+        }
     }
     var saved by rememberSaveable(id) { mutableStateOf(existing != null) }
     var dirty by rememberSaveable(id) { mutableStateOf(false) }
@@ -365,7 +371,7 @@ fun EditorScreen(
         val snapshot = currentSnapshot()
         if (!saved &&
             snapshot.title.isEmpty() &&
-            snapshot.body.isBlank() &&
+            isUntouchedNewNoteBody(snapshot.body) &&
             images.isEmpty()
         ) {
             return false
@@ -447,7 +453,7 @@ fun EditorScreen(
         // Untouched new notes are still discarded, matching the previous behavior.
         val emptyNewNote = !wasSaved &&
             snapshot.title.isEmpty() &&
-            snapshot.body.isBlank() &&
+            isUntouchedNewNoteBody(snapshot.body) &&
             snapshot.images.isEmpty()
         deleted = true
         if (!emptyNewNote) {

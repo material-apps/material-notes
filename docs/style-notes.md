@@ -31,6 +31,10 @@ App-specific supplement to the collection `STYLE.md`. Shared tokens, shapes, typ
 - Text selection is the stock `BasicTextField` selection (long-press drag, handles, selection toolbar; double-tap selects a word; triple-tap selects a paragraph per current Compose Foundation); the custom pointer handler only observes downs and consumes checkbox-box hits, so selection gestures are not blocked.
 - The title is single-line with `ImeAction.Next`; Enter moves focus to the note body (cursor stays where it last was in the body).
 
+## Launcher shortcuts
+
+- Launcher long-press exposes two package-level dynamic shortcuts (`ShortcutManager`, IDs `new_note` and `new_checklist`): New note and New checklist. Labels come from `new_note` and `shortcut_new_checklist` (refreshed on app start), with `ic_notes` and `ic_check_box` icons. Each opens the editor on a new note; New checklist starts the body with an unchecked item (`☐  `) and places the caret after the prefix. Backing out without typing discards an untouched checklist note like any other empty new note, and shortcut intents are consumed once so recreation does not duplicate notes.
+
 ## Backup and storage
 
 - Settings export writes an unencrypted ZIP: `manifest.json` (`format: material-notes`, version 3), `folders.json`, `notes/<id>.md`, and `attachments/...` photos. The UI warns that backups are not encrypted.

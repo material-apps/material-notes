@@ -10,6 +10,7 @@ Features:
 - Offline notes with labels, pinning, colors, and photos
 - Search, sorting, custom order, list or grid
 - Rich text editor with autosave, undo, and redo
+- Launcher shortcuts for a new note or checklist
 - Manual ZIP backup and restore, legacy JSON import, and optional daily Auto backup
 - 20 languages, system/light/dark theme, and adjustable text size
 
