@@ -109,6 +109,7 @@
     <string name="theme_system">跟隨系統</string>
     <string name="theme_light">淺色</string>
     <string name="theme_dark">深色</string>
+    <string name="theme_black">黑色</string>
     <string name="dynamic_color_title">Material You</string>
     <string name="dynamic_color_subtitle">使用桌布中的自動調色（Android 12 以上）。</string>
     <string name="theme_color_title">主題顏色</string>

@@ -109,6 +109,7 @@
     <string name="theme_system">सिस्टम</string>
     <string name="theme_light">हल्का</string>
     <string name="theme_dark">गहरा</string>
+    <string name="theme_black">काला</string>
     <string name="dynamic_color_title">Material You</string>
     <string name="dynamic_color_subtitle">अपने वॉलपेपर से अनुकूली रंग उपयोग करें (Android 12+)।</string>
     <string name="theme_color_title">थीम रंग</string>

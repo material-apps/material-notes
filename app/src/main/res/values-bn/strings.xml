@@ -109,6 +109,7 @@
     <string name="theme_system">সিস্টেম</string>
     <string name="theme_light">হালকা</string>
     <string name="theme_dark">গাঢ়</string>
+    <string name="theme_black">কালো</string>
     <string name="dynamic_color_title">Material You</string>
     <string name="dynamic_color_subtitle">আপনার ওয়ালপেপার থেকে অ্যাডাপ্টিভ রঙ ব্যবহার করুন (Android 12+)।</string>
     <string name="theme_color_title">থিমের রঙ</string>

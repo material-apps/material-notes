@@ -246,6 +246,7 @@ fun SettingsScreen(
                                 ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
                                 ThemeMode.LIGHT -> stringResource(R.string.theme_light)
                                 ThemeMode.DARK -> stringResource(R.string.theme_dark)
+                                ThemeMode.BLACK -> stringResource(R.string.theme_black)
                             },
                             onClick = { dialog = "theme" },
                         )
@@ -425,6 +426,7 @@ fun SettingsScreen(
                 stringResource(R.string.theme_system) to ThemeMode.SYSTEM,
                 stringResource(R.string.theme_light) to ThemeMode.LIGHT,
                 stringResource(R.string.theme_dark) to ThemeMode.DARK,
+                stringResource(R.string.theme_black) to ThemeMode.BLACK,
             ),
             selected = viewModel.themeMode,
             onDismiss = { dialog = null },

@@ -28,7 +28,7 @@ Expressive.
   to a file you choose on app open, at most once a day: export a backup when
   you want one and import it on any device.
 - Material 3 Expressive UI with Dynamic Color and a selectable fallback
-  palette, system/light/dark theme, and adjustable text size.
+  palette, system/light/dark/black theme, and adjustable text size.
 - 20 locales.
 - Privacy by design: no permissions (including no internet access), and no
   accounts, ads, analytics, tracking, cloud sync, or background services.

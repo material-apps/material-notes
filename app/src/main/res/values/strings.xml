@@ -109,6 +109,7 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="theme_black">Black</string>
     <string name="dynamic_color_title">Material You</string>
     <string name="dynamic_color_subtitle">Use adaptive colors from your wallpaper (Android 12+).</string>
     <string name="theme_color_title">Theme color</string>

@@ -109,6 +109,7 @@
     <string name="theme_system">سسٹم</string>
     <string name="theme_light">ہلکا</string>
     <string name="theme_dark">گہرا</string>
+    <string name="theme_black">سیاہ</string>
     <string name="dynamic_color_title">Material You</string>
     <string name="dynamic_color_subtitle">اپنے وال پیپر سے موافق رنگ استعمال کریں (Android 12+)۔</string>
     <string name="theme_color_title">تھیم کا رنگ</string>

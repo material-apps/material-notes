@@ -109,6 +109,7 @@
     <string name="theme_system">Systemowy</string>
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
+    <string name="theme_black">Czarny</string>
     <string name="dynamic_color_title">Material You</string>
     <string name="dynamic_color_subtitle">Używaj kolorów adaptacyjnych z tapety (Android 12+).</string>
     <string name="theme_color_title">Kolor motywu</string>

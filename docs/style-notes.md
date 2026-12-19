@@ -49,7 +49,8 @@ App-specific supplement to the collection `STYLE.md`. Shared tokens, shapes, typ
 - 22 shared seed presets (lime, yellow, amber, orange, cyan, green, blue, teal, red, pink, purple, sepia, olive, ocean, rose, lavender, paper, moss, slate, wisteria, sand, monochrome) are used by both the app theme picker and the note colour sheet. Monochrome is last; the note sheet prepends No color to restore the app theme.
 - Dynamic Color is Android 12+ only: the Material You switch is hidden below Android 12 and Theme colour stays enabled there. Selecting a seed forces Dynamic Color off; Theme colour is disabled while Material You is on.
 - Theme color/note color sheets are drag-handle-less `ModalBottomSheet`s with `shapes.sheetTop` and the shared sheet container color, matching the other choice/info sheets.
-- Per-note tint derives an HCT seed scheme: tinted page and card use `primaryContainer` with `onPrimaryContainer` content (muted text at 0.76 alpha); no tint uses the app theme surfaces. Theme mode is System, Light, or Dark.
+- Per-note tint derives an HCT seed scheme: tinted page and card use `primaryContainer` with `onPrimaryContainer` content (muted text at 0.76 alpha); no tint uses the app theme surfaces. Theme mode is System, Light, Dark, or Black.
+- Black forces the dark scheme regardless of the system setting and overlays a true-black page/background with near-black elevated surfaces, keeping the generated dark accent, content, and inverse roles; tinted notes stay on their seed scheme. Works with both Dynamic Color and the seed palette.
 
 ## Icons and fonts
 

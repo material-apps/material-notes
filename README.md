@@ -50,7 +50,7 @@ Read the full policy: [material-apps.github.io/privacy/material-notes](https://m
 - Launcher shortcuts for New note and New checklist
 - Find in note, note info, make a copy, autosave, and undo/redo
 - Manual ZIP backup export and import, including legacy JSON note import, plus optional daily Auto backup to a file you choose
-- 20 locales, system/light/dark theme, and adjustable text size
+- 20 locales, system/light/dark/black theme, and adjustable text size
 
 ## Support
 

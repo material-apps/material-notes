@@ -109,6 +109,7 @@
     <string name="theme_system">Système</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
+    <string name="theme_black">Noir</string>
     <string name="dynamic_color_title">Material You</string>
     <string name="dynamic_color_subtitle">Utilisez des couleurs adaptatives issues de votre fond d’écran (Android 12+).</string>
     <string name="theme_color_title">Couleur du thème</string>

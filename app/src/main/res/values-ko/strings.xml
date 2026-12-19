@@ -109,6 +109,7 @@
     <string name="theme_system">시스템</string>
     <string name="theme_light">라이트</string>
     <string name="theme_dark">다크</string>
+    <string name="theme_black">블랙</string>
     <string name="dynamic_color_title">Material You</string>
     <string name="dynamic_color_subtitle">배경화면의 색상을 사용해 테마를 조정합니다 (Android 12 이상).</string>
     <string name="theme_color_title">테마 색상</string>

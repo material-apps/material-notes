@@ -294,30 +294,57 @@ val Shapes.sheetTop: CornerBasedShape
     get() = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 
 /**
+ * True-black AMOLED variant of a dark scheme. The generated dark scheme still supplies the
+ * accent, container, error, outline, inverse, and content roles, so accents from either
+ * Dynamic Color or the seed scheme stay untouched; only the neutral surfaces are replaced
+ * with true black and near-black tonal steps. Page background (`surfaceContainerLow`) is
+ * true black, while cards/sheets (`surfaceContainerHigh`) and bars (`surfaceContainer`)
+ * keep subtle separation from the page.
+ */
+private fun ColorScheme.forBlackTheme(): ColorScheme = copy(
+    background = Color(0xFF000000),
+    surface = Color(0xFF000000),
+    surfaceDim = Color(0xFF000000),
+    surfaceContainerLowest = Color(0xFF050505),
+    surfaceContainerLow = Color(0xFF000000),
+    surfaceContainer = Color(0xFF101010),
+    surfaceContainerHigh = Color(0xFF171717),
+    surfaceContainerHighest = Color(0xFF1D1D1D),
+    surfaceBright = Color(0xFF222222),
+    surfaceVariant = Color(0xFF141414),
+    surfaceTint = primary,
+)
+
+/**
  * App theme.
  *
  * [contrastLevel] is Material's scheme contrast: 0.0 standard, 0.5 medium, 1.0 high. It only
  * affects the seed-based scheme; Dynamic Color keeps the platform's own contrast handling.
  * Android does not expose a system-wide contrast tri-state on every supported API level, so
  * the theme defaults to standard and callers can pass an explicit level when they have one.
+ * [blackTheme] forces the dark scheme and applies the true-black AMOLED surface override;
+ * other modes are unchanged.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NotesTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    blackTheme: Boolean = false,
     dynamicColor: Boolean = true,
     seedColor: Color = Seed,
     contrastLevel: Double = 0.0,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val colorScheme: ColorScheme = when {
+    val dark = darkTheme || blackTheme
+    val baseScheme: ColorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 
         // Dynamic Color unavailable (or disabled): the official HCT scheme drives the palette.
-        else -> schemeFromSeed(seedColor, darkTheme, contrastLevel)
+        else -> schemeFromSeed(seedColor, dark, contrastLevel)
     }
+    val colorScheme = if (blackTheme) baseScheme.forBlackTheme() else baseScheme
 
     MaterialExpressiveTheme(
         colorScheme = colorScheme,

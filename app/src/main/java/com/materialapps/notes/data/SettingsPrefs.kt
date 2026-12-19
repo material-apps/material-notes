@@ -8,6 +8,7 @@ enum class ThemeMode {
     SYSTEM,
     LIGHT,
     DARK,
+    BLACK,
 }
 
 enum class LauncherName {
@@ -98,6 +99,7 @@ object SettingsPrefs {
         when (prefs(context).getString(KEY_THEME, null)) {
             "light" -> ThemeMode.LIGHT
             "dark" -> ThemeMode.DARK
+            "black" -> ThemeMode.BLACK
             else -> ThemeMode.SYSTEM
         }
 
@@ -109,6 +111,7 @@ object SettingsPrefs {
                     ThemeMode.SYSTEM -> "system"
                     ThemeMode.LIGHT -> "light"
                     ThemeMode.DARK -> "dark"
+                    ThemeMode.BLACK -> "black"
                 },
             )
         }
@@ -193,6 +196,7 @@ object SettingsPrefs {
     fun resolveDark(context: Context): Boolean = when (themeMode(context)) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
+        ThemeMode.BLACK -> true
         ThemeMode.SYSTEM ->
             (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES

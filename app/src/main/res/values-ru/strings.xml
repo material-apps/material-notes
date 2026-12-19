@@ -109,6 +109,7 @@
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
+    <string name="theme_black">Чёрная</string>
     <string name="dynamic_color_title">Material You</string>
     <string name="dynamic_color_subtitle">Использовать адаптивные цвета обоев (Android 12+).</string>
     <string name="theme_color_title">Цвет темы</string>

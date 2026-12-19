@@ -109,11 +109,14 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) consumeShortcutIntent(intent)
 
         setContent {
-            val dark = when (notesViewModel.themeMode) {
+            val mode = notesViewModel.themeMode
+            val dark = when (mode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
+                ThemeMode.BLACK -> true
             }
+            val black = mode == ThemeMode.BLACK
             SideEffect {
                 enableEdgeToEdge(
                     statusBarStyle = SystemBarStyle.auto(
@@ -128,6 +131,7 @@ class MainActivity : ComponentActivity() {
             }
             NotesTheme(
                 darkTheme = dark,
+                blackTheme = black,
                 dynamicColor = notesViewModel.dynamicColor,
                 seedColor = Color(notesViewModel.seedColor),
             ) {

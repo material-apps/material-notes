@@ -109,6 +109,7 @@
     <string name="theme_system">Hệ thống</string>
     <string name="theme_light">Sáng</string>
     <string name="theme_dark">Tối</string>
+    <string name="theme_black">Đen</string>
     <string name="dynamic_color_title">Material You</string>
     <string name="dynamic_color_subtitle">Dùng màu thích ứng từ hình nền của bạn (Android 12+).</string>
     <string name="theme_color_title">Màu chủ đề</string>
