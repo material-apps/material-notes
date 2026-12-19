@@ -51,6 +51,38 @@ class MarkdownCodecTest {
         assertEquals(note.archivedAt, roundTripped.archivedAt)
         assertTrue(roundTripped.pinned)
         assertEquals(note.order, roundTripped.order)
+        assertEquals(0L, roundTripped.deletedAt)
+        // Active notes keep the original frontmatter shape (no deletedAt field).
+        assertFalse(encoded.contains("deletedAt:"))
+    }
+
+    @Test
+    fun trashDeletedAtRoundTripsAndIsOptional() {
+        val note = Note(
+            id = "trash-1",
+            title = "Trashed",
+            body = "Body",
+            createdAt = 10L,
+            updatedAt = 20L,
+            deletedAt = 1_700_000_300_000L,
+        )
+
+        val encoded = MarkdownCodec.encode(note)
+        assertTrue(encoded.contains("deletedAt: 1700000300000"))
+        val decoded = MarkdownCodec.decode(note.id, encoded)
+        assertNotNull(decoded)
+        assertEquals(note.deletedAt, decoded!!.deletedAt)
+
+        val legacy = MarkdownCodec.decode("n-old", "---\ntitle: Old\n---\nBody")
+        assertNotNull(legacy)
+        assertEquals(0L, legacy!!.deletedAt)
+
+        val malformed = MarkdownCodec.decode(
+            "n-bad",
+            "---\ntitle: Bad\ndeletedAt: nope\n---\nBody",
+        )
+        assertNotNull(malformed)
+        assertEquals(0L, malformed!!.deletedAt)
     }
 
     @Test
@@ -175,6 +207,7 @@ class MarkdownCodecTest {
         assertTrue(note.archived)
         assertEquals(99L, note.archivedAt)
         assertFalse(note.pinned)
+        assertEquals(0L, note.deletedAt)
         assertTrue(note.spans.isEmpty())
 
         val legacy = MarkdownCodec.decode(

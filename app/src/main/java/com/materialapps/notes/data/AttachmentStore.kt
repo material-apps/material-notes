@@ -18,7 +18,8 @@ import java.util.UUID
 object AttachmentStore {
 
     private const val ROOT = "attachments"
-    private const val TRASH = "attachment-trash"
+    private const val TRASH_ROOT = "trash-attachments"
+    private const val LEGACY_CACHE_TRASH = "attachment-trash"
     private const val MAX_SIDE = 2048
     private const val MAX_PATH_LENGTH = 200
     private val SEGMENT = Regex("[A-Za-z0-9._-]+")
@@ -187,15 +188,16 @@ object AttachmentStore {
     }
 
     /**
-     * Moves a note's attachments into a cache trash folder so deleting a note can be
-     * undone. The trash is cleared on the next launch, after the undo window has passed.
+     * Moves a note's attachments into the persistent Bin folder so the note can be restored
+     * or permanently removed later. The trash folder lives outside the active attachments
+     * root, so backups and active note operations never see it.
      */
     fun trashNote(context: Context, noteId: String) {
         if (!isSafeSegment(noteId)) return
         val source = File(attachmentsDir(context), noteId)
         if (!source.exists()) return
         try {
-            val trashRoot = File(context.cacheDir, TRASH).apply { mkdirs() }
+            val trashRoot = trashAttachmentsDir(context).apply { mkdirs() }
             val target = File(trashRoot, noteId)
             if (target.exists()) target.deleteRecursively()
             if (!source.renameTo(target)) {
@@ -207,25 +209,55 @@ object AttachmentStore {
         }
     }
 
-    fun restoreNote(context: Context, noteId: String) {
-        if (!isSafeSegment(noteId)) return
-        val source = File(File(context.cacheDir, TRASH), noteId)
-        if (!source.exists()) return
-        try {
+    /**
+     * Moves a trashed note's attachments back under the active attachments root.
+     * Returns true when the files were restored or no trashed files existed; false when
+     * moving failed and the files remain in the trash for a retry.
+     */
+    fun restoreNote(context: Context, noteId: String): Boolean {
+        if (!isSafeSegment(noteId)) return false
+        val source = File(trashAttachmentsDir(context), noteId)
+        if (!source.exists()) return true
+        return try {
             val target = File(attachmentsDir(context), noteId)
             if (target.exists()) target.deleteRecursively()
-            if (!source.renameTo(target)) {
+            attachmentsDir(context).mkdirs()
+            if (source.renameTo(target)) {
+                true
+            } else {
                 source.copyRecursively(target, overwrite = true)
                 source.deleteRecursively()
+                !source.exists()
             }
         } catch (_: Exception) {
-            // Best effort; a failed restore leaves the files in the trash.
+            false
         }
     }
 
+    /** Permanently removes one trashed note's attachment folder; idempotent. */
+    fun deleteTrashNote(context: Context, noteId: String) {
+        if (!isSafeSegment(noteId)) return
+        try {
+            File(trashAttachmentsDir(context), noteId).deleteRecursively()
+        } catch (_: Exception) {
+            // Best effort cleanup.
+        }
+    }
+
+    /** Clears all persistent Bin attachments and any legacy cache-trash leftovers. */
     fun clearTrash(context: Context) {
         try {
-            File(context.cacheDir, TRASH).deleteRecursively()
+            trashAttachmentsDir(context).deleteRecursively()
+        } catch (_: Exception) {
+            // Best effort cleanup.
+        }
+        clearLegacyCacheTrash(context)
+    }
+
+    /** The previous release kept undo photos in cache; drop any leftovers safely. */
+    fun clearLegacyCacheTrash(context: Context) {
+        try {
+            File(context.cacheDir, LEGACY_CACHE_TRASH).deleteRecursively()
         } catch (_: Exception) {
             // Best effort cleanup.
         }
@@ -265,6 +297,9 @@ object AttachmentStore {
 
     private fun attachmentsDir(context: Context): File =
         File(context.filesDir, ROOT)
+
+    private fun trashAttachmentsDir(context: Context): File =
+        File(context.filesDir, TRASH_ROOT)
 
     private fun inSampleSize(width: Int, height: Int, maxSize: Int): Int {
         if (width <= 0 || height <= 0) return 1

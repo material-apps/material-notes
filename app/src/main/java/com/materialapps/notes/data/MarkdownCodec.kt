@@ -38,6 +38,11 @@ object MarkdownCodec {
             append("created: ").append(note.createdAt).append('\n')
             append("updated: ").append(note.updatedAt).append('\n')
             append("order: ").append(note.order).append('\n')
+            // Only trashed notes carry this field, so active notes and backups keep the
+            // existing frontmatter shape.
+            if (note.deletedAt > 0) {
+                append("deletedAt: ").append(note.deletedAt).append('\n')
+            }
             if (note.labelIds.isNotEmpty()) {
                 append("labels: ").append(note.labelIds.joinToString(",")).append('\n')
                 val labeled = note.labelDates
@@ -134,6 +139,7 @@ object MarkdownCodec {
             archivedAt = meta["archivedAt"]?.toLongOrNull() ?: 0L,
             pinned = meta["pinned"].toBoolean(),
             order = meta["order"]?.toLongOrNull() ?: 0L,
+            deletedAt = meta["deletedAt"]?.toLongOrNull() ?: 0L,
         )
     }
 

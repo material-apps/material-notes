@@ -28,6 +28,7 @@ object SettingsPrefs {
     private const val KEY_DYNAMIC_COLOR = "dynamic_color"
     private const val KEY_SEED_COLOR = "seed_color"
     private const val KEY_APP_LOCALE = "app_locale"
+    private const val KEY_TRASH_AUTO_DELETE_DAYS = "trash_auto_delete_days"
 
     /** Default brand seed (#FFC107, brand yellow), used by the manual palette picker. */
     val DEFAULT_SEED_COLOR = 0xFFFFC107.toInt()
@@ -148,6 +149,18 @@ object SettingsPrefs {
 
     fun setAppLocale(context: Context, tag: String) {
         prefs(context).edit { putString(KEY_APP_LOCALE, AppLocale.normalizeStored(tag)) }
+    }
+
+    /** Days before a trashed note is purged; 0 means automatic deletion is off. */
+    fun autoDeleteDays(context: Context): Int =
+        TrashPolicy.normalizeDays(
+            prefs(context).getInt(KEY_TRASH_AUTO_DELETE_DAYS, TrashPolicy.DEFAULT_DAYS),
+        )
+
+    fun setAutoDeleteDays(context: Context, days: Int) {
+        prefs(context).edit {
+            putInt(KEY_TRASH_AUTO_DELETE_DAYS, TrashPolicy.normalizeDays(days))
+        }
     }
 
     fun resolveDark(context: Context): Boolean = when (themeMode(context)) {

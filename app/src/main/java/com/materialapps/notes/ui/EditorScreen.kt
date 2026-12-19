@@ -444,16 +444,23 @@ fun EditorScreen(
             order = order,
         ) ?: currentSnapshot()
         val wasSaved = saved
+        // Untouched new notes are still discarded, matching the previous behavior.
+        val emptyNewNote = !wasSaved &&
+            snapshot.title.isEmpty() &&
+            snapshot.body.isBlank() &&
+            snapshot.images.isEmpty()
         deleted = true
-        // Deletion moves photos to a cache trash in the background; Undo restores
-        // both the photos and the note through the view model.
-        viewModel.deleteNote(id)
+        if (!emptyNewNote) {
+            // Move the latest snapshot and its photos into the persistent Bin; Undo restores
+            // the exact note from the Bin and removes the Bin entry.
+            viewModel.deleteNote(snapshot)
+        }
         keyboard?.hide()
         focusManager.clearFocus()
         onClose()
-        if (wasSaved) {
+        if (!emptyNewNote) {
             onShowAction(deletedMessage, undoLabel) {
-                viewModel.restoreDeletedNote(snapshot)
+                viewModel.restoreFromTrash(snapshot.id)
             }
         }
     }

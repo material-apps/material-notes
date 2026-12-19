@@ -12,10 +12,13 @@ import com.materialapps.notes.data.AttachmentStore
 import com.materialapps.notes.data.Backup
 import com.materialapps.notes.data.FolderStore
 import com.materialapps.notes.data.LauncherName
+import com.materialapps.notes.data.MarkdownCodec
 import com.materialapps.notes.data.NoteStore
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.data.StagedSwap
 import com.materialapps.notes.data.ThemeMode
+import com.materialapps.notes.data.TrashPolicy
+import com.materialapps.notes.data.TrashStore
 import com.materialapps.notes.data.stageFoldersImport
 import com.materialapps.notes.data.stageNotesImport
 import com.materialapps.notes.model.Folder
@@ -44,6 +47,10 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     var folders by mutableStateOf<List<Folder>>(emptyList())
+        private set
+
+    /** Notes in the Bin, newest deletion first. */
+    var trashNotes by mutableStateOf<List<Note>>(emptyList())
         private set
 
     var loaded by mutableStateOf(false)
@@ -79,6 +86,10 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     var launcherName by mutableStateOf(SettingsPrefs.launcherName(application))
         private set
 
+    /** Days before trashed notes are purged; 0 (TrashPolicy.OFF) means never. */
+    var autoDeleteDays by mutableStateOf(SettingsPrefs.autoDeleteDays(application))
+        private set
+
     var newNoteLabelIds by mutableStateOf<List<String>>(emptyList())
         private set
 
@@ -96,22 +107,57 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             mutex.withLock {
                 val loadedData = withContext(Dispatchers.IO) {
                     runCatching {
-                        val storedNotes = NoteStore.load(getApplication())
-                        // Deleted notes stay in a cache trash until the next launch so the
-                        // delete undo can still restore their photos.
-                        AttachmentStore.clearTrash(getApplication())
-                        storedNotes to FolderStore.load(getApplication())
+                        val app = getApplication<Application>()
+                        // Drop only legacy cache-trash leftovers; the persistent Bin stays.
+                        AttachmentStore.clearLegacyCacheTrash(app)
+                        val storedNotes = NoteStore.load(app)
+                        val storedFolders = FolderStore.load(app)
+                        // Trash loading/purging is non-fatal so it never blocks active notes.
+                        val storedTrash = runCatching { loadTrash(app, storedNotes) }
+                            .getOrDefault(emptyList())
+                        Triple(storedNotes, storedFolders, storedTrash)
                     }
                 }
-                loadedData.onSuccess { (loadedNotes, loadedFolders) ->
+                loadedData.onSuccess { (loadedNotes, loadedFolders, loadedTrash) ->
                     notes = loadedNotes
                     folders = loadedFolders
+                    trashNotes = loadedTrash
                 }.onFailure {
                     storageError = StorageError.LOAD
                 }
                 loaded = true
             }
         }
+    }
+
+    /**
+     * Loads the Bin, drops stale entries whose id is also active, and purges notes older than
+     * the configured retention window. Runs on the IO dispatcher; failures are contained.
+     */
+    private fun loadTrash(app: Application, activeNotes: List<Note>): List<Note> {
+        val activeIds = activeNotes.mapTo(HashSet()) { it.id }
+        val (collisions, candidates) = TrashStore.load(app).partition { it.id in activeIds }
+        collisions.forEach { stale ->
+            runCatching { TrashStore.remove(app, stale.id) }
+            runCatching { AttachmentStore.deleteTrashNote(app, stale.id) }
+        }
+        val days = SettingsPrefs.autoDeleteDays(app)
+        val now = System.currentTimeMillis()
+        val remaining = mutableListOf<Note>()
+        candidates.forEach { note ->
+            if (TrashPolicy.isExpired(note.deletedAt, days, now)) {
+                val removed = runCatching { TrashStore.remove(app, note.id) }
+                    .getOrDefault(false)
+                if (removed) {
+                    runCatching { AttachmentStore.deleteTrashNote(app, note.id) }
+                } else {
+                    remaining.add(note)
+                }
+            } else {
+                remaining.add(note)
+            }
+        }
+        return TrashStore.sorted(remaining)
     }
 
     val visibleNotes: List<Note>
@@ -195,42 +241,99 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Deletes a single note from the editor. Photos are moved to the cache trash so the
-     * delete can be undone, and are only touched after the note removal is persisted.
+     * Moves a single note from the editor into the persisted Bin, preserving every field and
+     * its photos. Undo routes through [restoreFromTrash].
      */
-    fun deleteNote(id: String) {
+    fun deleteNote(note: Note) {
         viewModelScope.launch {
             mutex.withLock {
-                val next = notes.filterNot { it.id == id }
-                notes = next
-                val saved = withContext(Dispatchers.IO) {
-                    val ok = runCatching { NoteStore.save(getApplication(), next) }.isSuccess
-                    if (ok) AttachmentStore.trashNote(getApplication(), id)
-                    ok
-                }
-                if (!saved) storageError = StorageError.SAVE
+                val now = System.currentTimeMillis()
+                moveToTrash(listOf(note.copy(deletedAt = now)))
             }
         }
     }
 
-    /** Undoes [deleteNote]: restores its photos first, then re-adds and persists the note. */
-    fun restoreDeletedNote(note: Note) {
+    /**
+     * Applies already-timestamped trashed notes: updates active/Bin state, persists the Bin
+     * notes and active list, then moves photos into the persistent trash. Restores the
+     * previous state if persistence fails.
+     */
+    private suspend fun moveToTrash(trashed: List<Note>) {
+        if (trashed.isEmpty()) return
+        val ids = trashed.mapTo(HashSet()) { it.id }
+        val previousNotes = notes
+        val previousTrash = trashNotes
+        val nextNotes = notes.filterNot { it.id in ids }
+        val nextTrash = TrashStore.sorted(trashNotes.filterNot { it.id in ids } + trashed)
+        notes = nextNotes
+        trashNotes = nextTrash
+        val app = getApplication<Application>()
+        val saved = withContext(Dispatchers.IO) {
+            val stored = runCatching {
+                trashed.forEach { TrashStore.save(app, it) }
+                NoteStore.save(app, nextNotes)
+            }.isSuccess
+            if (stored) {
+                trashed.forEach { AttachmentStore.trashNote(app, it.id) }
+            } else {
+                // Leave active storage authoritative; drop any partially written trash files.
+                trashed.forEach { runCatching { TrashStore.remove(app, it.id) } }
+            }
+            stored
+        }
+        if (!saved) {
+            notes = previousNotes
+            trashNotes = previousTrash
+            storageError = StorageError.SAVE
+        }
+    }
+
+    /**
+     * Restores a trashed note and its photos to active notes. Every original field is kept;
+     * only deletedAt is cleared. If an active note with the same id exists, the active note
+     * wins and the Bin copy is discarded instead of overwriting it.
+     */
+    fun restoreFromTrash(id: String) {
         viewModelScope.launch {
             mutex.withLock {
-                withContext(Dispatchers.IO) {
-                    AttachmentStore.restoreNote(getApplication(), note.id)
+                val trashed = trashNotes.firstOrNull { it.id == id } ?: return@withLock
+                val app = getApplication<Application>()
+                val restored = trashed.copy(deletedAt = 0L)
+                if (notes.any { it.id == id }) {
+                    val removed = withContext(Dispatchers.IO) {
+                        val fileRemoved = runCatching { TrashStore.remove(app, id) }
+                            .getOrDefault(false)
+                        if (fileRemoved) {
+                            runCatching { AttachmentStore.deleteTrashNote(app, id) }
+                        }
+                        fileRemoved
+                    }
+                    if (removed) {
+                        trashNotes = trashNotes.filterNot { it.id == id }
+                    } else {
+                        storageError = StorageError.SAVE
+                    }
+                    return@withLock
                 }
-                val existingIndex = notes.indexOfFirst { it.id == note.id }
-                val next = if (existingIndex >= 0) {
-                    notes.toMutableList().also { it[existingIndex] = note }
+                val restoredOk = withContext(Dispatchers.IO) {
+                    runCatching {
+                        if (!AttachmentStore.restoreNote(app, id)) {
+                            false
+                        } else {
+                            NoteStore.saveNote(app, restored)
+                            TrashStore.remove(app, id)
+                        }
+                    }.getOrDefault(false)
+                }
+                if (restoredOk) {
+                    // Insert by stored custom order so the restored note matches a fresh load.
+                    notes = (notes + restored).sortedWith(
+                        compareBy({ it.order }, { it.id }),
+                    )
+                    trashNotes = trashNotes.filterNot { it.id == id }
                 } else {
-                    notes + note
+                    storageError = StorageError.SAVE
                 }
-                notes = next
-                val saved = withContext(Dispatchers.IO) {
-                    runCatching { NoteStore.saveNote(getApplication(), note) }.isSuccess
-                }
-                if (!saved) storageError = StorageError.SAVE
             }
         }
     }
@@ -385,23 +488,122 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
 
+    /** Moves the selected active notes into the Bin with one shared deletion timestamp. */
     fun deleteNotes(ids: Set<String>) {
         if (ids.isEmpty()) return
         viewModelScope.launch {
             mutex.withLock {
-                val next = notes.filterNot { it.id in ids }
-                notes = next
-                val saved = withContext(Dispatchers.IO) {
-                    val ok = runCatching { NoteStore.save(getApplication(), next) }.isSuccess
-                    if (ok) {
-                        ids.forEach { id ->
-                            AttachmentStore.deleteNote(getApplication(), id)
+                val now = System.currentTimeMillis()
+                val trashed = notes.filter { it.id in ids }.map { it.copy(deletedAt = now) }
+                if (trashed.isEmpty()) return@withLock
+                moveToTrash(trashed)
+            }
+        }
+    }
+
+    /**
+     * Permanently deletes one trashed note and its photos. Idempotent: an id that is not in
+     * the Bin only triggers cleanup of any stray trash files for that id.
+     */
+    fun deleteForeverFromTrash(id: String) {
+        viewModelScope.launch {
+            mutex.withLock {
+                if (!MarkdownCodec.isSafeId(id)) {
+                    trashNotes = trashNotes.filterNot { it.id == id }
+                    return@withLock
+                }
+                val app = getApplication<Application>()
+                val hadEntry = trashNotes.any { it.id == id }
+                val activeIds = notes.mapTo(HashSet()) { it.id }
+                val removed = withContext(Dispatchers.IO) {
+                    val fileRemoved = runCatching { TrashStore.remove(app, id) }
+                        .getOrDefault(false)
+                    if (fileRemoved) {
+                        runCatching { AttachmentStore.deleteTrashNote(app, id) }
+                        // Photos left in the active root are orphaned only if no active note owns id.
+                        if (id !in activeIds) {
+                            runCatching { AttachmentStore.deleteNote(app, id) }
                         }
                     }
-                    ok
+                    fileRemoved
                 }
-                if (!saved) storageError = StorageError.SAVE
+                if (removed) {
+                    trashNotes = trashNotes.filterNot { it.id == id }
+                } else if (hadEntry) {
+                    storageError = StorageError.SAVE
+                }
             }
+        }
+    }
+
+    /** Permanently deletes every trashed note and its photos. */
+    fun emptyTrash() {
+        viewModelScope.launch {
+            mutex.withLock {
+                val ids = trashNotes.map { it.id }
+                if (ids.isEmpty()) return@withLock
+                val app = getApplication<Application>()
+                val activeIds = notes.mapTo(HashSet()) { it.id }
+                val failed = withContext(Dispatchers.IO) {
+                    val failedIds = mutableSetOf<String>()
+                    ids.forEach { id ->
+                        if (!MarkdownCodec.isSafeId(id)) return@forEach
+                        val fileRemoved = runCatching { TrashStore.remove(app, id) }
+                            .getOrDefault(false)
+                        if (fileRemoved) {
+                            runCatching { AttachmentStore.deleteTrashNote(app, id) }
+                            if (id !in activeIds) {
+                                runCatching { AttachmentStore.deleteNote(app, id) }
+                            }
+                        } else {
+                            failedIds.add(id)
+                        }
+                    }
+                    failedIds
+                }
+                trashNotes = trashNotes.filter { it.id in failed }
+                if (failed.isNotEmpty()) storageError = StorageError.SAVE
+            }
+        }
+    }
+
+    /**
+     * Permanently removes trashed notes whose deletedAt is at least the configured number
+     * of days old. Safe to call when the Bin opens, after retention changes, or on demand.
+     */
+    fun purgeExpiredTrash() {
+        viewModelScope.launch {
+            mutex.withLock {
+                purgeExpiredTrashLocked()
+            }
+        }
+    }
+
+    private suspend fun purgeExpiredTrashLocked() {
+        val days = autoDeleteDays
+        if (days <= TrashPolicy.OFF) return
+        val now = System.currentTimeMillis()
+        val expired = trashNotes.filter { TrashPolicy.isExpired(it.deletedAt, days, now) }
+        if (expired.isEmpty()) return
+        val app = getApplication<Application>()
+        val activeIds = notes.mapTo(HashSet()) { it.id }
+        val removedIds = withContext(Dispatchers.IO) {
+            expired.mapNotNull { note ->
+                val fileRemoved = runCatching { TrashStore.remove(app, note.id) }
+                    .getOrDefault(false)
+                if (fileRemoved) {
+                    runCatching { AttachmentStore.deleteTrashNote(app, note.id) }
+                    if (note.id !in activeIds) {
+                        runCatching { AttachmentStore.deleteNote(app, note.id) }
+                    }
+                    note.id
+                } else {
+                    null
+                }
+            }.toSet()
+        }
+        if (removedIds.isNotEmpty()) {
+            trashNotes = trashNotes.filterNot { it.id in removedIds }
         }
     }
 
@@ -535,6 +737,13 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         launcherName = name
     }
 
+    fun updateAutoDeleteDays(days: Int) {
+        val value = TrashPolicy.normalizeDays(days)
+        SettingsPrefs.setAutoDeleteDays(getApplication(), value)
+        autoDeleteDays = value
+        if (value > TrashPolicy.OFF) purgeExpiredTrash()
+    }
+
     /** Selecting a manual palette always opts out of Material You wallpaper colors. */
     fun selectSeedColor(color: Int) {
         SettingsPrefs.setSeedColor(getApplication(), color)
@@ -558,6 +767,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 if (saved) {
                     notes = data.notes
                     folders = data.folders
+                    trashNotes = emptyList()
                     filter = NoteFilter.All
                     searchQuery = ""
                 }
@@ -585,6 +795,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             swaps.forEach { it.commit() }
             committed = true
             AttachmentStore.clearTrash(context)
+            TrashStore.clear(context)
             return true
         } catch (_: Exception) {
             return false

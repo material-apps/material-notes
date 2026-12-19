@@ -15,6 +15,8 @@ data class Note(
     val archivedAt: Long = 0L,
     val pinned: Boolean = false,
     val order: Long = 0L,
+    /** Non-zero only for notes stored in the Bin; cleared when restored. */
+    val deletedAt: Long = 0L,
 )
 
 data class NoteSpan(
