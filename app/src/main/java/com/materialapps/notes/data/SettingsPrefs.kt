@@ -29,6 +29,9 @@ object SettingsPrefs {
     private const val KEY_SEED_COLOR = "seed_color"
     private const val KEY_APP_LOCALE = "app_locale"
     private const val KEY_TRASH_AUTO_DELETE_DAYS = "trash_auto_delete_days"
+    private const val KEY_AUTO_BACKUP_ENABLED = "auto_backup_enabled"
+    private const val KEY_AUTO_BACKUP_URI = "auto_backup_uri"
+    private const val KEY_AUTO_BACKUP_LAST_AT = "auto_backup_last_at"
 
     /** Default brand seed (#FFC107, brand yellow), used by the manual palette picker. */
     val DEFAULT_SEED_COLOR = 0xFFFFC107.toInt()
@@ -161,6 +164,30 @@ object SettingsPrefs {
         prefs(context).edit {
             putInt(KEY_TRASH_AUTO_DELETE_DAYS, TrashPolicy.normalizeDays(days))
         }
+    }
+
+    /** Optional once-a-day backup is off until the user picks a destination file. */
+    fun autoBackupEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_AUTO_BACKUP_ENABLED, false)
+
+    fun setAutoBackupEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit { putBoolean(KEY_AUTO_BACKUP_ENABLED, enabled) }
+    }
+
+    /** Persisted SAF document URI for auto backup; empty when never chosen. */
+    fun autoBackupUri(context: Context): String =
+        prefs(context).getString(KEY_AUTO_BACKUP_URI, "") ?: ""
+
+    fun setAutoBackupUri(context: Context, uri: String) {
+        prefs(context).edit { putString(KEY_AUTO_BACKUP_URI, uri) }
+    }
+
+    /** Epoch millis of the last successful auto backup; 0 means none yet. */
+    fun autoBackupLastAt(context: Context): Long =
+        prefs(context).getLong(KEY_AUTO_BACKUP_LAST_AT, 0L)
+
+    fun setAutoBackupLastAt(context: Context, timestamp: Long) {
+        prefs(context).edit { putLong(KEY_AUTO_BACKUP_LAST_AT, timestamp) }
     }
 
     fun resolveDark(context: Context): Boolean = when (themeMode(context)) {

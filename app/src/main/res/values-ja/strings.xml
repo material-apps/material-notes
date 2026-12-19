@@ -150,6 +150,8 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">バックアップを書き出しました。</string>
     <string name="export_failed">バックアップを書き出せませんでした。</string>
+    <string name="auto_backup_title">自動バックアップ</string>
+    <string name="auto_backup_hint">1日1回、選んだファイルにZIPのコピーを保存します。</string>
     <string name="import_failed">そのバックアップを読み込めませんでした。</string>
     <string name="backup_too_large">このバックアップは大きすぎて読み込めません。</string>
     <string name="backup_not_encrypted">バックアップは暗号化されていません — このファイルを持っている人は誰でも、すべてのメモと写真を読むことができます。</string>

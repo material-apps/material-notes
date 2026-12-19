@@ -170,6 +170,8 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">Backup exported.</string>
     <string name="export_failed">Could not export the backup.</string>
+    <string name="auto_backup_title">Auto backup</string>
+    <string name="auto_backup_hint">Saves a ZIP copy to a file you choose once a day.</string>
     <string name="import_failed">Could not read that backup.</string>
     <string name="backup_too_large">That backup is too large to import.</string>
     <string name="backup_not_encrypted">Backups are not encrypted — anyone with this file can read all your notes and photos.</string>

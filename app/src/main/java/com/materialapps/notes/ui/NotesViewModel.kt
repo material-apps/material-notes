@@ -1,6 +1,8 @@
 package com.materialapps.notes.ui
 
 import android.app.Application
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.materialapps.notes.data.AppLocale
 import com.materialapps.notes.data.AttachmentStore
+import com.materialapps.notes.data.AutoBackupPolicy
 import com.materialapps.notes.data.Backup
 import com.materialapps.notes.data.FolderStore
 import com.materialapps.notes.data.LauncherName
@@ -90,6 +93,10 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     var autoDeleteDays by mutableStateOf(SettingsPrefs.autoDeleteDays(application))
         private set
 
+    /** Optional once-a-day backup to a user-chosen SAF document; off by default. */
+    var autoBackupEnabled by mutableStateOf(SettingsPrefs.autoBackupEnabled(application))
+        private set
+
     var newNoteLabelIds by mutableStateOf<List<String>>(emptyList())
         private set
 
@@ -126,9 +133,46 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                     storageError = StorageError.LOAD
                 }
                 loaded = true
+                if (loadedData.isSuccess) {
+                    maybeAutoBackupLocked()
+                }
             }
         }
     }
+
+    /**
+     * Runs after a successful load while [load] still holds the mutex, so no note or
+     * label mutation overlaps the snapshot. IO and non-fatal: failures leave the last
+     * success timestamp unchanged and retry on the next launch.
+     */
+    private suspend fun maybeAutoBackupLocked() {
+        val app = getApplication<Application>()
+        val completedAt = withContext(Dispatchers.IO) {
+            runCatching {
+                if (!SettingsPrefs.autoBackupEnabled(app)) return@runCatching null
+                val uriString = SettingsPrefs.autoBackupUri(app)
+                if (uriString.isEmpty()) return@runCatching null
+                val last = SettingsPrefs.autoBackupLastAt(app)
+                if (!AutoBackupPolicy.isDue(System.currentTimeMillis(), last)) {
+                    return@runCatching null
+                }
+                if (writeBackup(app, Uri.parse(uriString))) {
+                    System.currentTimeMillis()
+                } else {
+                    null
+                }
+            }.getOrNull()
+        } ?: return
+        runCatching { SettingsPrefs.setAutoBackupLastAt(app, completedAt) }
+    }
+
+    /** Builds the manual-export ZIP and writes it to [uri], truncating any old bytes. */
+    private fun writeBackup(app: Application, uri: Uri): Boolean = runCatching {
+        val data = exportData()
+        app.contentResolver.openOutputStream(uri, "wt")?.use { stream ->
+            stream.write(data)
+        } ?: error("No output stream")
+    }.isSuccess
 
     /**
      * Loads the Bin, drops stale entries whose id is also active, and purges notes older than
@@ -742,6 +786,43 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         SettingsPrefs.setAutoDeleteDays(getApplication(), value)
         autoDeleteDays = value
         if (value > TrashPolicy.OFF) purgeExpiredTrash()
+    }
+
+    /** Turning auto backup off keeps the stored target/timestamp; turning it on re-picks a file. */
+    fun updateAutoBackupEnabled(enabled: Boolean) {
+        SettingsPrefs.setAutoBackupEnabled(getApplication(), enabled)
+        autoBackupEnabled = enabled
+    }
+
+    /**
+     * Grants persistent read/write access to the chosen document, writes a backup
+     * immediately, and only turns auto backup on after that write succeeds.
+     */
+    fun enableAutoBackup(uri: Uri, onDone: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            val ok = mutex.withLock {
+                val written = withContext(Dispatchers.IO) {
+                    runCatching {
+                        app.contentResolver.takePersistableUriPermission(
+                            uri,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                        )
+                    }
+                    writeBackup(app, uri)
+                }
+                if (written) {
+                    val now = System.currentTimeMillis()
+                    SettingsPrefs.setAutoBackupUri(app, uri.toString())
+                    SettingsPrefs.setAutoBackupLastAt(app, now)
+                    SettingsPrefs.setAutoBackupEnabled(app, true)
+                    autoBackupEnabled = true
+                }
+                written
+            }
+            onDone(ok)
+        }
     }
 
     /** Selecting a manual palette always opts out of Material You wallpaper colors. */

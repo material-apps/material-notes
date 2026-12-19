@@ -2,7 +2,7 @@ Material Notes is a private, lightweight notes app for Android, built with Mater
 
 Write notes, add labels, pin what matters, color cards, and attach photos. Search, sort, or choose between a single-column list and a two-column grid. The rich editor supports headings, lists, checklists, quotes, bold, italic, underline, and strikethrough. Autosave keeps your work safe, with undo and redo.
 
-Everything stays on your device. There are no accounts, ads, analytics, tracking, cloud sync, or internet permission. Export a ZIP backup whenever you want a copy, and import it on any device.
+Everything stays on your device. There are no accounts, ads, analytics, tracking, cloud sync, or internet permission. Export a ZIP backup whenever you want a copy, and import it on any device. You can also turn on Auto backup (off by default) to save a ZIP to a file you choose once a day when the app opens.
 
 Features:
 
@@ -10,7 +10,7 @@ Features:
 - Offline notes with labels, pinning, colors, and photos
 - Search, sorting, custom order, list or grid
 - Rich text editor with autosave, undo, and redo
-- Manual ZIP backup and restore, plus legacy JSON import
+- Manual ZIP backup and restore, legacy JSON import, and optional daily Auto backup
 - 20 languages, system/light/dark theme, and adjustable text size
 
 For Android 8.0 and newer.

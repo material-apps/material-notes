@@ -34,6 +34,7 @@ App-specific supplement to the collection `STYLE.md`. Shared tokens, shapes, typ
 ## Backup and storage
 
 - Settings export writes an unencrypted ZIP: `manifest.json` (`format: material-notes`, version 3), `folders.json`, `notes/<id>.md`, and `attachments/...` photos. The UI warns that backups are not encrypted.
+- Auto backup is off by default. Turning it on opens the system document picker to choose a ZIP file (with a persisted URI permission), writes an immediate backup, and stays off if the picker is cancelled or the write fails. On later app launches it writes the same unencrypted ZIP when at least 24 hours have passed since the last successful backup; the Bin is excluded, failures retry on the next launch, and no background work or scheduling runs.
 - Import accepts ZIP or legacy JSON (`material-notes` format; JSON is import-only and carries no attachments). Empty backups are valid. Import validates manifest format/version, enforces entry/size limits, stages attachments, notes, and folders, swaps atomically, and rolls back on failure.
 - Import replaces all notes and labels after a confirmation showing note, label, and photo counts. Legacy `notes.json` storage is migrated on load.
 - Notes are Markdown files under `notes/<id>.md`; unreadable files are moved to `notes-quarantine` (not deleted) while readable notes still load. Photos are WebP files under `attachments/<noteId>/` (no permissions).

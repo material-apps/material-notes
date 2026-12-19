@@ -151,6 +151,8 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">Cadangan diekspor.</string>
     <string name="export_failed">Tidak dapat mengekspor cadangan.</string>
+    <string name="auto_backup_title">Cadangan otomatis</string>
+    <string name="auto_backup_hint">Menyimpan salinan ZIP ke file yang Anda pilih sekali sehari.</string>
     <string name="import_failed">Tidak dapat membaca cadangan itu.</string>
     <string name="backup_too_large">Cadangan itu terlalu besar untuk diimpor.</string>
     <string name="backup_not_encrypted">Cadangan tidak dienkripsi — siapa pun yang memiliki file ini dapat membaca semua catatan dan foto Anda.</string>

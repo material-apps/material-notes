@@ -118,6 +118,17 @@ fun SettingsScreen(
         }
     }
 
+    val autoBackupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri ->
+        // A cancelled picker leaves auto backup off.
+        if (uri != null) {
+            viewModel.enableAutoBackup(uri) { ok ->
+                onShowMessage(if (ok) exportDone else exportFailed)
+            }
+        }
+    }
+
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
@@ -335,6 +346,20 @@ fun SettingsScreen(
                                         "application/octet-stream",
                                     ),
                                 )
+                            },
+                        )
+                    }
+                    SettingsCard(position = SettingsCardPosition.Middle) {
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.auto_backup_title),
+                            supporting = stringResource(R.string.auto_backup_hint),
+                            checked = viewModel.autoBackupEnabled,
+                            onCheckedChange = { enabled ->
+                                if (enabled) {
+                                    autoBackupLauncher.launch(backupFileName)
+                                } else {
+                                    viewModel.updateAutoBackupEnabled(false)
+                                }
                             },
                         )
                     }

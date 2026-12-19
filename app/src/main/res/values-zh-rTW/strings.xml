@@ -150,6 +150,8 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">已匯出備份。</string>
     <string name="export_failed">無法匯出備份。</string>
+    <string name="auto_backup_title">自動備份</string>
+    <string name="auto_backup_hint">每天將 ZIP 副本儲存到所選檔案一次。</string>
     <string name="import_failed">無法讀取該備份。</string>
     <string name="backup_too_large">該備份過大，無法匯入。</string>
     <string name="backup_not_encrypted">備份未加密——任何擁有此檔案的人都可以讀取你的所有筆記和照片。</string>

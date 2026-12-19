@@ -23,7 +23,9 @@ Expressive.
 - Rich text editor with headings, lists, checklists, quotes, and text styles,
   autosave, and undo/redo.
 - Manual ZIP backup export and import (legacy JSON note imports are also
-  supported): export a backup when you want one and import it on any device.
+  supported), plus an optional Auto backup (off by default) that writes a ZIP
+  to a file you choose on app open, at most once a day: export a backup when
+  you want one and import it on any device.
 - Material 3 Expressive UI with Dynamic Color and a selectable fallback
   palette, system/light/dark theme, and adjustable text size.
 - 20 locales.

@@ -150,6 +150,8 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">Đã xuất bản sao lưu.</string>
     <string name="export_failed">Không thể xuất bản sao lưu.</string>
+    <string name="auto_backup_title">Sao lưu tự động</string>
+    <string name="auto_backup_hint">Lưu bản sao ZIP vào tệp bạn chọn mỗi ngày một lần.</string>
     <string name="import_failed">Không thể đọc bản sao lưu đó.</string>
     <string name="backup_too_large">Bản sao lưu đó quá lớn để nhập.</string>
     <string name="backup_not_encrypted">Bản sao lưu không được mã hóa — bất kỳ ai có tệp này đều có thể đọc tất cả ghi chú và ảnh của bạn.</string>

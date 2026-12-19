@@ -150,6 +150,8 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">Back-up geëxporteerd.</string>
     <string name="export_failed">Kan de back-up niet exporteren.</string>
+    <string name="auto_backup_title">Automatische back-up</string>
+    <string name="auto_backup_hint">Slaat één keer per dag een ZIP-kopie op in een bestand dat je kiest.</string>
     <string name="import_failed">Kan die back-up niet lezen.</string>
     <string name="backup_too_large">Die back-up is te groot om te importeren.</string>
     <string name="backup_not_encrypted">Back-ups zijn niet versleuteld — iedereen met dit bestand kan al je notities en foto’s lezen.</string>
