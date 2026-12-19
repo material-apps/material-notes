@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ghi chú</string>
+    <string name="app_name_setting">Tên ứng dụng</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Ghi chú</string>
     <string name="folders">Nhãn</string>

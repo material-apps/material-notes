@@ -11,6 +11,7 @@ import com.materialapps.notes.data.AppLocale
 import com.materialapps.notes.data.AttachmentStore
 import com.materialapps.notes.data.Backup
 import com.materialapps.notes.data.FolderStore
+import com.materialapps.notes.data.LauncherName
 import com.materialapps.notes.data.NoteStore
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.data.StagedSwap
@@ -73,6 +74,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     var appLocale by mutableStateOf(AppLocale.selectedTag(application))
+        private set
+
+    var launcherName by mutableStateOf(SettingsPrefs.launcherName(application))
         private set
 
     var newNoteLabelIds by mutableStateOf<List<String>>(emptyList())
@@ -524,6 +528,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         val value = AppLocale.normalizeStored(tag)
         AppLocale.select(getApplication(), value)
         appLocale = value
+    }
+
+    fun updateLauncherName(name: LauncherName) {
+        SettingsPrefs.saveLauncherName(getApplication(), name)
+        launcherName = name
     }
 
     /** Selecting a manual palette always opts out of Material You wallpaper colors. */

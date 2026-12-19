@@ -69,6 +69,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.materialapps.notes.data.AppLocale
+import com.materialapps.notes.data.LauncherAlias
 import com.materialapps.notes.data.ThemeMode
 import com.materialapps.notes.model.Folder
 import com.materialapps.notes.ui.AboutScreen
@@ -97,6 +98,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        LauncherAlias.sync(applicationContext)
 
         setContent {
             val dark = when (notesViewModel.themeMode) {

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ملاحظات</string>
+    <string name="app_name_setting">اسم التطبيق</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">ملاحظات</string>
     <string name="folders">التسميات</string>

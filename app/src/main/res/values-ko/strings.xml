@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">메모</string>
+    <string name="app_name_setting">앱 이름</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">메모</string>
     <string name="folders">라벨</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Notities</string>
+    <string name="app_name_setting">Naam van de app</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Notities</string>
     <string name="folders">Labels</string>

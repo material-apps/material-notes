@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">নোট</string>
+    <string name="app_name_setting">অ্যাপের নাম</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">নোট</string>
     <string name="folders">লেবেল</string>

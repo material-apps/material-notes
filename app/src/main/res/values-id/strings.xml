@@ -2,6 +2,7 @@
 <!-- Android may resolve Indonesian under the legacy "in" qualifier; keep values-in and values-id in sync. -->
 <resources>
     <string name="app_name">Catatan</string>
+    <string name="app_name_setting">Nama aplikasi</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Catatan</string>
     <string name="folders">Label</string>

@@ -10,6 +10,11 @@ enum class ThemeMode {
     DARK,
 }
 
+enum class LauncherName {
+    NOTES,
+    MATERIAL_NOTES,
+}
+
 object SettingsPrefs {
 
     private const val FILE = "settings"
@@ -18,6 +23,7 @@ object SettingsPrefs {
     private const val KEY_ARCHIVE_SORT = "archive_sort_order"
     private const val KEY_LABEL_SORT = "label_sort"
     private const val KEY_THEME = "theme_mode"
+    private const val KEY_LAUNCHER_NAME = "launcher_name"
     private const val KEY_VIEW = "view_mode"
     private const val KEY_DYNAMIC_COLOR = "dynamic_color"
     private const val KEY_SEED_COLOR = "seed_color"
@@ -99,6 +105,24 @@ object SettingsPrefs {
                     ThemeMode.SYSTEM -> "system"
                     ThemeMode.LIGHT -> "light"
                     ThemeMode.DARK -> "dark"
+                },
+            )
+        }
+    }
+
+    fun launcherName(context: Context): LauncherName =
+        when (prefs(context).getString(KEY_LAUNCHER_NAME, null)) {
+            "material_notes" -> LauncherName.MATERIAL_NOTES
+            else -> LauncherName.NOTES
+        }
+
+    fun saveLauncherName(context: Context, name: LauncherName) {
+        prefs(context).edit {
+            putString(
+                KEY_LAUNCHER_NAME,
+                when (name) {
+                    LauncherName.NOTES -> "notes"
+                    LauncherName.MATERIAL_NOTES -> "material_notes"
                 },
             )
         }

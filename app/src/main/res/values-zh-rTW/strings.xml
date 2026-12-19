@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">筆記</string>
+    <string name="app_name_setting">應用程式名稱</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">筆記</string>
     <string name="folders">標籤</string>

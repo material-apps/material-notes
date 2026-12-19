@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">Notes</string>
+    <string name="app_name_brand" translatable="false">Material Notes</string>
+    <string name="app_name_setting">App name</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Notes</string>
     <string name="folders">Labels</string>

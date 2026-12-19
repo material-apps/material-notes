@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Notas</string>
+    <string name="app_name_setting">Nombre de la aplicación</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Notas</string>
     <string name="folders">Etiquetas</string>
