@@ -248,4 +248,23 @@
     <string name="make_copy">Создать копию</string>
     <string name="no_archived_title">В архиве нет заметок</string>
     <string name="no_archived_hint">Здесь появятся заметки, которые вы отправите в архив.</string>
+
+    <string name="bin_title">Корзина</string>
+    <string name="empty_bin">Очистить корзину</string>
+    <string name="empty_bin_title">Очистить корзину?</string>
+    <string name="empty_bin_message">Все заметки и фотографии в корзине будут удалены навсегда.</string>
+    <string name="bin_empty_title">Корзина пуста</string>
+    <string name="bin_empty_hint">Удалённые заметки остаются здесь, пока вы не очистите корзину.</string>
+    <string name="restore">Восстановить</string>
+    <string name="delete_forever">Удалить навсегда</string>
+    <string name="delete_forever_title">Удалить навсегда?</string>
+    <string name="delete_forever_message">Эта заметка и её фотографии будут удалены навсегда.</string>
+    <string name="note_restored">Заметка восстановлена</string>
+    <string name="auto_delete_title">Автоудаление заметок из корзины</string>
+    <string name="auto_delete_hint">Удалённые заметки безвозвратно удаляются по истечении этого срока.</string>
+    <string name="auto_delete_7">7 дней</string>
+    <string name="auto_delete_14">14 дней</string>
+    <string name="auto_delete_30">30 дней</string>
+    <string name="auto_delete_60">60 дней</string>
+    <string name="auto_delete_off">Выкл.</string>
 </resources>

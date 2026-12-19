@@ -248,4 +248,23 @@
     <string name="make_copy">Utwórz kopię</string>
     <string name="no_archived_title">Brak zarchiwizowanych notatek</string>
     <string name="no_archived_hint">Zarchiwizowane notatki pojawią się tutaj.</string>
+
+    <string name="bin_title">Kosz</string>
+    <string name="empty_bin">Opróżnij kosz</string>
+    <string name="empty_bin_title">Opróżnić kosz?</string>
+    <string name="empty_bin_message">Wszystkie notatki i zdjęcia w koszu zostaną trwale usunięte.</string>
+    <string name="bin_empty_title">Kosz jest pusty</string>
+    <string name="bin_empty_hint">Usunięte notatki pozostają tutaj, dopóki nie opróżnisz kosza.</string>
+    <string name="restore">Przywróć</string>
+    <string name="delete_forever">Usuń na zawsze</string>
+    <string name="delete_forever_title">Usunąć na zawsze?</string>
+    <string name="delete_forever_message">Ta notatka i jej zdjęcia zostaną trwale usunięte.</string>
+    <string name="note_restored">Przywrócono notatkę</string>
+    <string name="auto_delete_title">Automatycznie usuwaj notatki z kosza</string>
+    <string name="auto_delete_hint">Usunięte notatki zostaną trwale usunięte po tym czasie.</string>
+    <string name="auto_delete_7">7 dni</string>
+    <string name="auto_delete_14">14 dni</string>
+    <string name="auto_delete_30">30 dni</string>
+    <string name="auto_delete_60">60 dni</string>
+    <string name="auto_delete_off">Wyłączone</string>
 </resources>

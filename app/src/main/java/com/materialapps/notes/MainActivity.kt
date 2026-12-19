@@ -74,6 +74,7 @@ import com.materialapps.notes.data.ThemeMode
 import com.materialapps.notes.model.Folder
 import com.materialapps.notes.ui.AboutScreen
 import com.materialapps.notes.ui.ArchiveScreen
+import com.materialapps.notes.ui.BinScreen
 import com.materialapps.notes.ui.EditorScreen
 import com.materialapps.notes.ui.FolderNameDialog
 import com.materialapps.notes.ui.FoldersScreen
@@ -136,7 +137,7 @@ private fun routeName(key: String): String =
 private fun routeDepth(key: String): Int = key.count { it == '|' }
 
 private fun isPageRoute(name: String): Boolean =
-    name == "settings" || name == "archive" || name == "label" ||
+    name == "settings" || name == "archive" || name == "bin" || name == "label" ||
         name == "about" || name == "collections"
 
 private fun forwardContentTransform(): ContentTransform =
@@ -260,6 +261,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
                 viewModel = viewModel,
                 drawerState = drawerState,
                 archiveSelected = route == "archive",
+                binSelected = route == "bin",
                 activeLabelId = route.removePrefix("label:").takeIf {
                     route.startsWith("label:")
                 },
@@ -269,6 +271,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
                 },
                 onSelectArchive = {
                     if (route != "archive") push("archive")
+                },
+                onSelectBin = {
+                    if (route != "bin") push("bin")
                 },
                 onSelectFolder = { id ->
                     if (route != "label:$id") push("label:$id")
@@ -345,6 +350,12 @@ private fun NotesApp(viewModel: NotesViewModel) {
                         viewModel = viewModel,
                         onBack = { pop() },
                         onOpenNote = { note -> push("editor:${note.id}") },
+                    )
+
+                    screenRoute == "bin" -> BinScreen(
+                        viewModel = viewModel,
+                        onBack = { pop() },
+                        onShowMessage = { showMessage(it) },
                     )
 
                     screenRoute == "collections" || screenRoute == "collections:edit" ->
@@ -466,9 +477,11 @@ private fun NotesDrawer(
     viewModel: NotesViewModel,
     drawerState: androidx.compose.material3.DrawerState,
     archiveSelected: Boolean,
+    binSelected: Boolean,
     activeLabelId: String?,
     onSelectAll: () -> Unit,
     onSelectArchive: () -> Unit,
+    onSelectBin: () -> Unit,
     onSelectFolder: (String) -> Unit,
     onManageCollections: () -> Unit,
     onSettings: () -> Unit,
@@ -535,6 +548,7 @@ private fun NotesDrawer(
                             // The selected pill label uses the emphasized label token; the
                             // drawer does not apply it automatically.
                             style = if (!archiveSelected &&
+                                !binSelected &&
                                 activeLabelId == null &&
                                 viewModel.filter == NoteFilter.All
                             ) {
@@ -545,6 +559,7 @@ private fun NotesDrawer(
                         )
                     },
                     selected = !archiveSelected &&
+                        !binSelected &&
                         activeLabelId == null &&
                         viewModel.filter == NoteFilter.All,
                     onClick = {
@@ -583,6 +598,30 @@ private fun NotesDrawer(
                     },
                 )
 
+                NavigationDrawerItem(
+                    label = {
+                        Text(
+                            stringResource(R.string.bin_title),
+                            style = if (binSelected) {
+                                MaterialTheme.typography.labelLargeEmphasized
+                            } else {
+                                MaterialTheme.typography.labelLarge
+                            },
+                        )
+                    },
+                    selected = binSelected,
+                    onClick = {
+                        onSelectBin()
+                        close()
+                    },
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_delete),
+                            contentDescription = null,
+                        )
+                    },
+                )
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -608,7 +647,7 @@ private fun NotesDrawer(
 
                 val shownFolders = if (labelsExpanded) folders else folders.take(3)
                 shownFolders.forEach { folder ->
-                    val selected = !archiveSelected && folder.id == activeLabelId
+                    val selected = !archiveSelected && !binSelected && folder.id == activeLabelId
                     NavigationDrawerItem(
                         label = {
                             Text(

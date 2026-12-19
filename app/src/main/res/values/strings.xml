@@ -272,4 +272,23 @@
     <string name="make_copy">Make a copy</string>
     <string name="no_archived_title">No archived notes</string>
     <string name="no_archived_hint">Notes you archive will appear here.</string>
+
+    <string name="bin_title">Bin</string>
+    <string name="empty_bin">Empty bin</string>
+    <string name="empty_bin_title">Empty bin?</string>
+    <string name="empty_bin_message">All notes and photos in the bin will be permanently deleted.</string>
+    <string name="bin_empty_title">Bin is empty</string>
+    <string name="bin_empty_hint">Deleted notes stay here until you empty the bin.</string>
+    <string name="restore">Restore</string>
+    <string name="delete_forever">Delete forever</string>
+    <string name="delete_forever_title">Delete forever?</string>
+    <string name="delete_forever_message">This note and its photos will be permanently deleted.</string>
+    <string name="note_restored">Note restored</string>
+    <string name="auto_delete_title">Auto-delete bin notes</string>
+    <string name="auto_delete_hint">Deleted notes are permanently removed after this time.</string>
+    <string name="auto_delete_7">7 days</string>
+    <string name="auto_delete_14">14 days</string>
+    <string name="auto_delete_30">30 days</string>
+    <string name="auto_delete_60">60 days</string>
+    <string name="auto_delete_off">Off</string>
 </resources>

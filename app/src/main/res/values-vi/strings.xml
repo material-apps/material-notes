@@ -233,4 +233,23 @@
     <string name="make_copy">Tạo bản sao</string>
     <string name="no_archived_title">Không có ghi chú lưu trữ</string>
     <string name="no_archived_hint">Ghi chú bạn lưu trữ sẽ xuất hiện ở đây.</string>
+
+    <string name="bin_title">Thùng rác</string>
+    <string name="empty_bin">Làm trống thùng rác</string>
+    <string name="empty_bin_title">Làm trống thùng rác?</string>
+    <string name="empty_bin_message">Tất cả ghi chú và ảnh trong thùng rác sẽ bị xóa vĩnh viễn.</string>
+    <string name="bin_empty_title">Thùng rác trống</string>
+    <string name="bin_empty_hint">Ghi chú đã xóa vẫn ở đây cho đến khi bạn làm trống thùng rác.</string>
+    <string name="restore">Khôi phục</string>
+    <string name="delete_forever">Xóa vĩnh viễn</string>
+    <string name="delete_forever_title">Xóa vĩnh viễn?</string>
+    <string name="delete_forever_message">Ghi chú này và ảnh của nó sẽ bị xóa vĩnh viễn.</string>
+    <string name="note_restored">Đã khôi phục ghi chú</string>
+    <string name="auto_delete_title">Tự động xóa ghi chú trong thùng rác</string>
+    <string name="auto_delete_hint">Ghi chú đã xóa sẽ bị xóa vĩnh viễn sau thời gian này.</string>
+    <string name="auto_delete_7">7 ngày</string>
+    <string name="auto_delete_14">14 ngày</string>
+    <string name="auto_delete_30">30 ngày</string>
+    <string name="auto_delete_60">60 ngày</string>
+    <string name="auto_delete_off">Tắt</string>
 </resources>

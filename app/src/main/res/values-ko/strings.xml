@@ -236,4 +236,23 @@
     <string name="support_section">Material Notes 후원</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">정기 후원</string>
+
+    <string name="bin_title">휴지통</string>
+    <string name="empty_bin">휴지통 비우기</string>
+    <string name="empty_bin_title">휴지통을 비울까요?</string>
+    <string name="empty_bin_message">휴지통에 있는 모든 메모와 사진이 영구적으로 삭제됩니다.</string>
+    <string name="bin_empty_title">휴지통이 비어 있습니다</string>
+    <string name="bin_empty_hint">삭제한 메모는 휴지통을 비울 때까지 여기에 보관됩니다.</string>
+    <string name="restore">복원</string>
+    <string name="delete_forever">영구 삭제</string>
+    <string name="delete_forever_title">영구 삭제할까요?</string>
+    <string name="delete_forever_message">이 메모와 사진이 영구적으로 삭제됩니다.</string>
+    <string name="note_restored">메모를 복원했습니다</string>
+    <string name="auto_delete_title">휴지통 메모 자동 삭제</string>
+    <string name="auto_delete_hint">삭제한 메모는 이 기간이 지나면 영구적으로 제거됩니다.</string>
+    <string name="auto_delete_7">7일</string>
+    <string name="auto_delete_14">14일</string>
+    <string name="auto_delete_30">30일</string>
+    <string name="auto_delete_60">60일</string>
+    <string name="auto_delete_off">사용 안 함</string>
 </resources>

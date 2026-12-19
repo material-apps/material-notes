@@ -241,4 +241,23 @@
     <string name="support_section">Material Notes’u destekle</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">Düzenli bağış</string>
+
+    <string name="bin_title">Çöp kutusu</string>
+    <string name="empty_bin">Çöp kutusunu boşalt</string>
+    <string name="empty_bin_title">Çöp kutusu boşaltılsın mı?</string>
+    <string name="empty_bin_message">Çöp kutusundaki tüm notlar ve fotoğraflar kalıcı olarak silinir.</string>
+    <string name="bin_empty_title">Çöp kutusu boş</string>
+    <string name="bin_empty_hint">Silinen notlar, çöp kutusunu boşaltana kadar burada kalır.</string>
+    <string name="restore">Geri yükle</string>
+    <string name="delete_forever">Kalıcı olarak sil</string>
+    <string name="delete_forever_title">Kalıcı olarak silinsin mi?</string>
+    <string name="delete_forever_message">Bu not ve fotoğrafları kalıcı olarak silinir.</string>
+    <string name="note_restored">Not geri yüklendi</string>
+    <string name="auto_delete_title">Çöp kutusundaki notları otomatik sil</string>
+    <string name="auto_delete_hint">Silinen notlar bu süreden sonra kalıcı olarak kaldırılır.</string>
+    <string name="auto_delete_7">7 gün</string>
+    <string name="auto_delete_14">14 gün</string>
+    <string name="auto_delete_30">30 gün</string>
+    <string name="auto_delete_60">60 gün</string>
+    <string name="auto_delete_off">Kapalı</string>
 </resources>

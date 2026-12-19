@@ -241,4 +241,23 @@
     <string name="support_section">Material Notes unterstützen</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">Wiederkehrende Spende</string>
+
+    <string name="bin_title">Papierkorb</string>
+    <string name="empty_bin">Papierkorb leeren</string>
+    <string name="empty_bin_title">Papierkorb leeren?</string>
+    <string name="empty_bin_message">Alle Notizen und Fotos im Papierkorb werden dauerhaft gelöscht.</string>
+    <string name="bin_empty_title">Papierkorb ist leer</string>
+    <string name="bin_empty_hint">Gelöschte Notizen bleiben hier, bis du den Papierkorb leerst.</string>
+    <string name="restore">Wiederherstellen</string>
+    <string name="delete_forever">Endgültig löschen</string>
+    <string name="delete_forever_title">Endgültig löschen?</string>
+    <string name="delete_forever_message">Diese Notiz und ihre Fotos werden dauerhaft gelöscht.</string>
+    <string name="note_restored">Notiz wiederhergestellt</string>
+    <string name="auto_delete_title">Notizen im Papierkorb automatisch löschen</string>
+    <string name="auto_delete_hint">Gelöschte Notizen werden nach dieser Zeit dauerhaft entfernt.</string>
+    <string name="auto_delete_7">7 Tage</string>
+    <string name="auto_delete_14">14 Tage</string>
+    <string name="auto_delete_30">30 Tage</string>
+    <string name="auto_delete_60">60 Tage</string>
+    <string name="auto_delete_off">Aus</string>
 </resources>

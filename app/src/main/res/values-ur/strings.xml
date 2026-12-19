@@ -238,4 +238,23 @@
     <string name="make_copy">کاپی بنائیں</string>
     <string name="no_archived_title">کوئی آرکائیو شدہ نوٹ نہیں</string>
     <string name="no_archived_hint">آرکائیو کیے گئے نوٹس یہاں دکھائی دیں گے۔</string>
+
+    <string name="bin_title">بِن</string>
+    <string name="empty_bin">بِن خالی کریں</string>
+    <string name="empty_bin_title">بِن خالی کریں؟</string>
+    <string name="empty_bin_message">بِن میں موجود تمام نوٹس اور تصاویر مستقل طور پر حذف ہو جائیں گی۔</string>
+    <string name="bin_empty_title">بِن خالی ہے</string>
+    <string name="bin_empty_hint">حذف شدہ نوٹس بِن خالی کرنے تک یہیں رہتے ہیں۔</string>
+    <string name="restore">بحال کریں</string>
+    <string name="delete_forever">ہمیشہ کے لیے حذف کریں</string>
+    <string name="delete_forever_title">ہمیشہ کے لیے حذف کریں؟</string>
+    <string name="delete_forever_message">یہ نوٹ اور اس کی تصاویر مستقل طور پر حذف ہو جائیں گی۔</string>
+    <string name="note_restored">نوٹ بحال ہو گیا</string>
+    <string name="auto_delete_title">بِن کے نوٹس خودکار طور پر حذف کریں</string>
+    <string name="auto_delete_hint">حذف شدہ نوٹس اس مدت کے بعد مستقل طور پر ہٹا دیے جاتے ہیں۔</string>
+    <string name="auto_delete_7">7 دن</string>
+    <string name="auto_delete_14">14 دن</string>
+    <string name="auto_delete_30">30 دن</string>
+    <string name="auto_delete_60">60 دن</string>
+    <string name="auto_delete_off">بند</string>
 </resources>

@@ -241,4 +241,23 @@
     <string name="support_section">Sostieni Material Notes</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">Donazione ricorrente</string>
+
+    <string name="bin_title">Cestino</string>
+    <string name="empty_bin">Svuota cestino</string>
+    <string name="empty_bin_title">Svuotare il cestino?</string>
+    <string name="empty_bin_message">Tutte le note e le foto nel cestino verranno eliminate definitivamente.</string>
+    <string name="bin_empty_title">Il cestino è vuoto</string>
+    <string name="bin_empty_hint">Le note eliminate restano qui finché non svuoti il cestino.</string>
+    <string name="restore">Ripristina</string>
+    <string name="delete_forever">Elimina definitivamente</string>
+    <string name="delete_forever_title">Eliminare definitivamente?</string>
+    <string name="delete_forever_message">Questa nota e le sue foto verranno eliminate definitivamente.</string>
+    <string name="note_restored">Nota ripristinata</string>
+    <string name="auto_delete_title">Eliminazione automatica delle note nel cestino</string>
+    <string name="auto_delete_hint">Le note eliminate vengono rimosse definitivamente dopo questo periodo.</string>
+    <string name="auto_delete_7">7 giorni</string>
+    <string name="auto_delete_14">14 giorni</string>
+    <string name="auto_delete_30">30 giorni</string>
+    <string name="auto_delete_60">60 giorni</string>
+    <string name="auto_delete_off">Disattivato</string>
 </resources>

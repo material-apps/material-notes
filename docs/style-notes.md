@@ -5,7 +5,7 @@ App-specific supplement to the collection `STYLE.md`. Shared tokens, shapes, typ
 ## Navigation and labels
 
 - `ModalNavigationDrawer` with hamburger menu on all window sizes; 340dp sheet, flush start edge, 16dp end corners, `surfaceContainerLow`, 32% scrim. Swipe gestures work except inside the editor.
-- Drawer: Notes, Archive, collapsible Labels section (first 3 labels plus Show more/less; auto-expands when the active label is beyond the first 3), Create new label, Settings, About.
+- Drawer: Notes, Archive, Bin, collapsible Labels section (first 3 labels plus Show more/less; auto-expands when the active label is beyond the first 3), Create new label, Settings, About.
 - Edit labels page (drawer pencil or Settings → Manage labels): tapping a card opens that label; the pencil renames, the trash deletes the label (notes keep their content), and the drag handle reorders labels, persisted as the `folders.json` array order. Label cards use `ic_label`.
 - Archive and label pages share a header search field, view toggle, and sort; cards show a date label matching the active sort (archived/labeled, modified, or created).
 
@@ -37,6 +37,7 @@ App-specific supplement to the collection `STYLE.md`. Shared tokens, shapes, typ
 - Import accepts ZIP or legacy JSON (`material-notes` format; JSON is import-only and carries no attachments). Empty backups are valid. Import validates manifest format/version, enforces entry/size limits, stages attachments, notes, and folders, swaps atomically, and rolls back on failure.
 - Import replaces all notes and labels after a confirmation showing note, label, and photo counts. Legacy `notes.json` storage is migrated on load.
 - Notes are Markdown files under `notes/<id>.md`; unreadable files are moved to `notes-quarantine` (not deleted) while readable notes still load. Photos are WebP files under `attachments/<noteId>/` (no permissions).
+- Bin stores deleted notes and their photos under `filesDir/trash` and `trash-attachments`; the Bin page restores, deletes forever, or empties them. Auto-delete in Settings runs after 7/14/30/60 days or Off (default 30 days), purging expired notes on load and when the Bin opens. Backups exclude the Bin, and import clears it.
 
 ## Theme and palette
 

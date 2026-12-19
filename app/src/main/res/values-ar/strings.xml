@@ -261,4 +261,23 @@
     <string name="support_section">ادعم Material Notes</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">تبرع متكرر</string>
+
+    <string name="bin_title">سلة المحذوفات</string>
+    <string name="empty_bin">إفراغ السلة</string>
+    <string name="empty_bin_title">إفراغ السلة؟</string>
+    <string name="empty_bin_message">ستُحذف جميع الملاحظات والصور في السلة نهائيًا.</string>
+    <string name="bin_empty_title">السلة فارغة</string>
+    <string name="bin_empty_hint">تبقى الملاحظات المحذوفة هنا حتى تفرغ السلة.</string>
+    <string name="restore">استعادة</string>
+    <string name="delete_forever">حذف نهائي</string>
+    <string name="delete_forever_title">حذف نهائي؟</string>
+    <string name="delete_forever_message">ستُحذف هذه الملاحظة وصورها نهائيًا.</string>
+    <string name="note_restored">تمت استعادة الملاحظة</string>
+    <string name="auto_delete_title">الحذف التلقائي لملاحظات السلة</string>
+    <string name="auto_delete_hint">تُحذف الملاحظات المحذوفة نهائيًا بعد هذه المدة.</string>
+    <string name="auto_delete_7">7 أيام</string>
+    <string name="auto_delete_14">14 يومًا</string>
+    <string name="auto_delete_30">30 يومًا</string>
+    <string name="auto_delete_60">60 يومًا</string>
+    <string name="auto_delete_off">إيقاف</string>
 </resources>

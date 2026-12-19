@@ -241,4 +241,23 @@
     <string name="support_section">Material Notes steunen</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">Terugkerende donatie</string>
+
+    <string name="bin_title">Prullenbak</string>
+    <string name="empty_bin">Prullenbak legen</string>
+    <string name="empty_bin_title">Prullenbak legen?</string>
+    <string name="empty_bin_message">Alle notities en foto’s in de prullenbak worden permanent verwijderd.</string>
+    <string name="bin_empty_title">De prullenbak is leeg</string>
+    <string name="bin_empty_hint">Verwijderde notities blijven hier staan tot je de prullenbak leegt.</string>
+    <string name="restore">Herstellen</string>
+    <string name="delete_forever">Permanent verwijderen</string>
+    <string name="delete_forever_title">Permanent verwijderen?</string>
+    <string name="delete_forever_message">Deze notitie en de foto’s ervan worden permanent verwijderd.</string>
+    <string name="note_restored">Notitie hersteld</string>
+    <string name="auto_delete_title">Notities in de prullenbak automatisch verwijderen</string>
+    <string name="auto_delete_hint">Verwijderde notities worden na deze tijd permanent verwijderd.</string>
+    <string name="auto_delete_7">7 dagen</string>
+    <string name="auto_delete_14">14 dagen</string>
+    <string name="auto_delete_30">30 dagen</string>
+    <string name="auto_delete_60">60 dagen</string>
+    <string name="auto_delete_off">Uit</string>
 </resources>

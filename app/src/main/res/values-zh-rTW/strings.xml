@@ -236,4 +236,23 @@
     <string name="support_section">支援 Material Notes</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">定期捐款</string>
+
+    <string name="bin_title">垃圾桶</string>
+    <string name="empty_bin">清空垃圾桶</string>
+    <string name="empty_bin_title">清空垃圾桶？</string>
+    <string name="empty_bin_message">垃圾桶中的所有筆記和照片將被永久刪除。</string>
+    <string name="bin_empty_title">垃圾桶是空的</string>
+    <string name="bin_empty_hint">刪除的筆記會保留在這裡，直到你清空垃圾桶。</string>
+    <string name="restore">還原</string>
+    <string name="delete_forever">永久刪除</string>
+    <string name="delete_forever_title">永久刪除？</string>
+    <string name="delete_forever_message">此筆記及其照片將被永久刪除。</string>
+    <string name="note_restored">筆記已還原</string>
+    <string name="auto_delete_title">自動刪除垃圾桶中的筆記</string>
+    <string name="auto_delete_hint">刪除的筆記將在此時間後被永久移除。</string>
+    <string name="auto_delete_7">7 天</string>
+    <string name="auto_delete_14">14 天</string>
+    <string name="auto_delete_30">30 天</string>
+    <string name="auto_delete_60">60 天</string>
+    <string name="auto_delete_off">關閉</string>
 </resources>

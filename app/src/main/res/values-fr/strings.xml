@@ -241,4 +241,23 @@
     <string name="support_section">Soutenir Material Notes</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">Don récurrent</string>
+
+    <string name="bin_title">Corbeille</string>
+    <string name="empty_bin">Vider la corbeille</string>
+    <string name="empty_bin_title">Vider la corbeille ?</string>
+    <string name="empty_bin_message">Toutes les notes et photos de la corbeille seront définitivement supprimées.</string>
+    <string name="bin_empty_title">La corbeille est vide</string>
+    <string name="bin_empty_hint">Les notes supprimées restent ici jusqu’à ce que vous vidiez la corbeille.</string>
+    <string name="restore">Restaurer</string>
+    <string name="delete_forever">Supprimer définitivement</string>
+    <string name="delete_forever_title">Supprimer définitivement ?</string>
+    <string name="delete_forever_message">Cette note et ses photos seront définitivement supprimées.</string>
+    <string name="note_restored">Note restaurée</string>
+    <string name="auto_delete_title">Suppression automatique des notes de la corbeille</string>
+    <string name="auto_delete_hint">Les notes supprimées sont définitivement effacées après ce délai.</string>
+    <string name="auto_delete_7">7 jours</string>
+    <string name="auto_delete_14">14 jours</string>
+    <string name="auto_delete_30">30 jours</string>
+    <string name="auto_delete_60">60 jours</string>
+    <string name="auto_delete_off">Désactivé</string>
 </resources>

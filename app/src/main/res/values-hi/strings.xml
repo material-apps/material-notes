@@ -241,4 +241,23 @@
     <string name="support_section">Material Notes का समर्थन करें</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">आवर्ती दान</string>
+
+    <string name="bin_title">बिन</string>
+    <string name="empty_bin">बिन खाली करें</string>
+    <string name="empty_bin_title">बिन खाली करें?</string>
+    <string name="empty_bin_message">बिन के सभी नोट्स और फ़ोटो स्थायी रूप से हटा दिए जाएँगे।</string>
+    <string name="bin_empty_title">बिन खाली है</string>
+    <string name="bin_empty_hint">हटाए गए नोट्स बिन खाली करने तक यहाँ रहते हैं।</string>
+    <string name="restore">पुनर्स्थापित करें</string>
+    <string name="delete_forever">हमेशा के लिए हटाएँ</string>
+    <string name="delete_forever_title">हमेशा के लिए हटाएँ?</string>
+    <string name="delete_forever_message">यह नोट और इसकी फ़ोटो स्थायी रूप से हटा दिए जाएँगे।</string>
+    <string name="note_restored">नोट पुनर्स्थापित हुआ</string>
+    <string name="auto_delete_title">बिन के नोट्स अपने आप हटाएँ</string>
+    <string name="auto_delete_hint">हटाए गए नोट्स इस समय के बाद स्थायी रूप से हटा दिए जाते हैं।</string>
+    <string name="auto_delete_7">7 दिन</string>
+    <string name="auto_delete_14">14 दिन</string>
+    <string name="auto_delete_30">30 दिन</string>
+    <string name="auto_delete_60">60 दिन</string>
+    <string name="auto_delete_off">बंद</string>
 </resources>

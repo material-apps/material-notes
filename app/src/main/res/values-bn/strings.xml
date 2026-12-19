@@ -238,4 +238,23 @@
     <string name="make_copy">একটি কপি তৈরি করুন</string>
     <string name="no_archived_title">কোনো আর্কাইভ করা নোট নেই</string>
     <string name="no_archived_hint">আপনি যে নোট আর্কাইভ করবেন সেগুলো এখানে দেখা যাবে।</string>
+
+    <string name="bin_title">ট্র্যাশ</string>
+    <string name="empty_bin">ট্র্যাশ খালি করুন</string>
+    <string name="empty_bin_title">ট্র্যাশ খালি করবেন?</string>
+    <string name="empty_bin_message">ট্র্যাশের সব নোট ও ছবি স্থায়ীভাবে মুছে ফেলা হবে।</string>
+    <string name="bin_empty_title">ট্র্যাশ খালি</string>
+    <string name="bin_empty_hint">মুছে ফেলা নোটগুলো ট্র্যাশ খালি করা পর্যন্ত এখানে থাকে।</string>
+    <string name="restore">পুনরুদ্ধার করুন</string>
+    <string name="delete_forever">স্থায়ীভাবে মুছুন</string>
+    <string name="delete_forever_title">স্থায়ীভাবে মুছবেন?</string>
+    <string name="delete_forever_message">এই নোট ও এর ছবিগুলো স্থায়ীভাবে মুছে ফেলা হবে।</string>
+    <string name="note_restored">নোট পুনরুদ্ধার হয়েছে</string>
+    <string name="auto_delete_title">ট্র্যাশের নোট স্বয়ংক্রিয়ভাবে মুছুন</string>
+    <string name="auto_delete_hint">মুছে ফেলা নোটগুলো এই সময়ের পরে স্থায়ীভাবে সরানো হবে।</string>
+    <string name="auto_delete_7">7 দিন</string>
+    <string name="auto_delete_14">14 দিন</string>
+    <string name="auto_delete_30">30 দিন</string>
+    <string name="auto_delete_60">60 দিন</string>
+    <string name="auto_delete_off">বন্ধ</string>
 </resources>

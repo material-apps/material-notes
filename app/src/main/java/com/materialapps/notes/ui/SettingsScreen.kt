@@ -63,6 +63,7 @@ import com.materialapps.notes.data.LauncherAlias
 import com.materialapps.notes.data.LauncherName
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.data.ThemeMode
+import com.materialapps.notes.data.TrashPolicy
 import com.materialapps.notes.notesBarColor
 import com.materialapps.notes.notesCardColor
 import com.materialapps.notes.notesPageColor
@@ -321,7 +322,7 @@ fun SettingsScreen(
                             onClick = { exportLauncher.launch(backupFileName) },
                         )
                     }
-                    SettingsCard(position = SettingsCardPosition.Bottom) {
+                    SettingsCard(position = SettingsCardPosition.Middle) {
                         SettingsRow(
                             title = stringResource(R.string.import_backup),
                             supporting = stringResource(R.string.import_backup_hint),
@@ -335,6 +336,14 @@ fun SettingsScreen(
                                     ),
                                 )
                             },
+                        )
+                    }
+                    SettingsCard(position = SettingsCardPosition.Bottom) {
+                        SettingsRow(
+                            title = stringResource(R.string.auto_delete_title),
+                            supporting = stringResource(R.string.auto_delete_hint),
+                            value = stringResource(autoDeleteLabelRes(viewModel.autoDeleteDays)),
+                            onClick = { dialog = "auto_delete" },
                         )
                     }
                 }
@@ -367,6 +376,20 @@ fun SettingsScreen(
             onDismiss = { dialog = null },
             onSelect = {
                 viewModel.updateSortOrder(it)
+                dialog = null
+            },
+        )
+
+        "auto_delete" -> ChoiceSheet(
+            title = stringResource(R.string.auto_delete_title),
+            supporting = stringResource(R.string.auto_delete_hint),
+            options = TrashPolicy.DAY_OPTIONS.map { days ->
+                stringResource(autoDeleteLabelRes(days)) to days
+            } + (stringResource(R.string.auto_delete_off) to TrashPolicy.OFF),
+            selected = viewModel.autoDeleteDays,
+            onDismiss = { dialog = null },
+            onSelect = { days ->
+                viewModel.updateAutoDeleteDays(days)
                 dialog = null
             },
         )
@@ -510,6 +533,15 @@ private val LanguageOptions = listOf(
 private fun languageNameRes(tag: String): Int =
     LanguageOptions.firstOrNull { it.tag == tag }?.nameRes
         ?: R.string.language_option_en
+
+@StringRes
+private fun autoDeleteLabelRes(days: Int): Int = when (days) {
+    7 -> R.string.auto_delete_7
+    14 -> R.string.auto_delete_14
+    30 -> R.string.auto_delete_30
+    60 -> R.string.auto_delete_60
+    else -> R.string.auto_delete_off
+}
 
 @Composable
 private fun TextSizeRow(

@@ -241,4 +241,23 @@
     <string name="support_section">Apoiar o Material Notes</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">Donativo recorrente</string>
+
+    <string name="bin_title">Lixeira</string>
+    <string name="empty_bin">Esvaziar lixeira</string>
+    <string name="empty_bin_title">Esvaziar lixeira?</string>
+    <string name="empty_bin_message">Todas as notas e fotos da lixeira serão excluídas permanentemente.</string>
+    <string name="bin_empty_title">A lixeira está vazia</string>
+    <string name="bin_empty_hint">As notas excluídas ficam aqui até você esvaziar a lixeira.</string>
+    <string name="restore">Restaurar</string>
+    <string name="delete_forever">Excluir permanentemente</string>
+    <string name="delete_forever_title">Excluir permanentemente?</string>
+    <string name="delete_forever_message">Esta nota e suas fotos serão excluídas permanentemente.</string>
+    <string name="note_restored">Nota restaurada</string>
+    <string name="auto_delete_title">Excluir automaticamente notas da lixeira</string>
+    <string name="auto_delete_hint">As notas excluídas são removidas permanentemente após esse período.</string>
+    <string name="auto_delete_7">7 dias</string>
+    <string name="auto_delete_14">14 dias</string>
+    <string name="auto_delete_30">30 dias</string>
+    <string name="auto_delete_60">60 dias</string>
+    <string name="auto_delete_off">Desativado</string>
 </resources>

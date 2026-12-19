@@ -237,4 +237,23 @@
     <string name="support_section">Dukung Material Notes</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">Donasi berulang</string>
+
+    <string name="bin_title">Tempat sampah</string>
+    <string name="empty_bin">Kosongkan tempat sampah</string>
+    <string name="empty_bin_title">Kosongkan tempat sampah?</string>
+    <string name="empty_bin_message">Semua catatan dan foto di tempat sampah akan dihapus permanen.</string>
+    <string name="bin_empty_title">Tempat sampah kosong</string>
+    <string name="bin_empty_hint">Catatan yang dihapus tetap di sini sampai Anda mengosongkan tempat sampah.</string>
+    <string name="restore">Pulihkan</string>
+    <string name="delete_forever">Hapus permanen</string>
+    <string name="delete_forever_title">Hapus permanen?</string>
+    <string name="delete_forever_message">Catatan ini dan fotonya akan dihapus permanen.</string>
+    <string name="note_restored">Catatan dipulihkan</string>
+    <string name="auto_delete_title">Hapus otomatis catatan di tempat sampah</string>
+    <string name="auto_delete_hint">Catatan yang dihapus akan dihapus permanen setelah waktu ini.</string>
+    <string name="auto_delete_7">7 hari</string>
+    <string name="auto_delete_14">14 hari</string>
+    <string name="auto_delete_30">30 hari</string>
+    <string name="auto_delete_60">60 hari</string>
+    <string name="auto_delete_off">Nonaktif</string>
 </resources>

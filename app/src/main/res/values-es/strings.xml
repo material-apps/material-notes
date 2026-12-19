@@ -241,4 +241,23 @@
     <string name="support_section">Apoya Material Notes</string>
     <string name="support_sponsor">GitHub Sponsor</string>
     <string name="support_sponsor_desc">Donación recurrente</string>
+
+    <string name="bin_title">Papelera</string>
+    <string name="empty_bin">Vaciar papelera</string>
+    <string name="empty_bin_title">¿Vaciar papelera?</string>
+    <string name="empty_bin_message">Todas las notas y fotos de la papelera se eliminarán de forma permanente.</string>
+    <string name="bin_empty_title">La papelera está vacía</string>
+    <string name="bin_empty_hint">Las notas eliminadas permanecen aquí hasta que vacíes la papelera.</string>
+    <string name="restore">Restaurar</string>
+    <string name="delete_forever">Eliminar para siempre</string>
+    <string name="delete_forever_title">¿Eliminar para siempre?</string>
+    <string name="delete_forever_message">Esta nota y sus fotos se eliminarán de forma permanente.</string>
+    <string name="note_restored">Nota restaurada</string>
+    <string name="auto_delete_title">Eliminar automáticamente las notas de la papelera</string>
+    <string name="auto_delete_hint">Las notas eliminadas se borran de forma permanente después de este tiempo.</string>
+    <string name="auto_delete_7">7 días</string>
+    <string name="auto_delete_14">14 días</string>
+    <string name="auto_delete_30">30 días</string>
+    <string name="auto_delete_60">60 días</string>
+    <string name="auto_delete_off">Desactivado</string>
 </resources>
