@@ -11,7 +11,7 @@ App-specific supplement to the collection `STYLE.md`. Shared tokens, shapes, typ
 
 ## Home and note cards
 
-- Notes home uses a two-column staggered grid or single-column list, pinned notes first under Pinned/Others headers. Cards show up to 4 preview lines and the note's tinted container.
+- Notes home uses a two-column staggered grid or single-column list, pinned notes first under Pinned/Others headers; there is no note-count label on home — the list goes directly into the Pinned/Others headers (the search overlay keeps its own result count). Cards show up to 4 preview lines and the note's tinted container.
 - Minimal non-interactive scrollbar: 3dp square in `onSurfaceVariant`, fades in over 150ms to 50% alpha, holds 300ms, fades out over 250ms, 2dp end inset, 72dp bottom clearance for the FAB.
 - Cards use `animateItem` with `fadeInSpec = null`, `fadeOutSpec = null`, and a spring placement spec. Placement animation is gated off while a lazy list is scrolling unless a drag-reorder is active.
 - Long-press selects and lifts a note into a floating copy for drag reorder; reorder stays within Pinned/Others and adopts the displayed order as custom order when starting from a date sort.
@@ -19,13 +19,17 @@ App-specific supplement to the collection `STYLE.md`. Shared tokens, shapes, typ
 ## Editor
 
 - Rich text supports headings, bold/italic/underline/strikethrough, bullet and numbered lists, checklists, and quotes. Notes store real newlines; the old FEFF separator hack is gone.
-- Enter on an empty list/check item strips its formatting and stays on the same line; Backspace at the start of an empty/prefixed item strips the block prefix instead of deleting the preceding newline. Heading formatting resets on a new line.
+- List/block keyboard behavior: Enter at the end of a non-empty prefixed item starts the next item of the same kind (bulleted continues, numbered increments, checklist always resets to unchecked ☐ even from checked, quote continues); Enter on an empty prefixed item removes that line's prefix without adding a newline (exits block formatting on that line); Backspace at content start of a prefixed item strips the prefix first without joining the previous line (a second Backspace joins normally); Enter in a heading/body resets to plain body on the new line; typed Markdown shortcuts (e.g. `- `, `1. `, `# `) are not auto-applied — formatting comes from the toolbar.
 - Autosave runs 1.5s after edits and writes only the edited note through the incremental single-note store; untouched empty new notes are discarded. Undo/redo applies to body edits.
 - Viewing top pill: pin, label, more. Writing top pill: undo/redo, more, plus a circular Done check. Bottom row: camera, note theme, formatting. In view mode, camera/format enter writing at the end of the note.
 - More panel: Pin and Add to label tiles, then Find in note, Make a copy, Archive/Unarchive, Delete note, and Note info rows. Find in note adds a search bar with match counter and previous/next navigation; Note info is a bottom sheet with label, created/edited dates, status, and word count.
 - Make a copy duplicates the note content and copies its photo files to a new note with fresh timestamps, appends it last, and leaves the original unchanged. It returns to the all-notes home rather than opening the duplicate.
-- Delete note moves its photos to a cache trash and shows an undo snackbar for saved notes; Undo restores all note fields and photos. Multi-note delete permanently removes attachments.
-- `basicTextField` body uses the user text size (14–20sp, default 16sp); headings render as 28/24/20/18sp bold inline spans. Formatting toolbar is a custom segmented control while writing.
+- Delete note from the More panel shows the delete confirmation dialog (Delete note / 1 note / Cancel) before running; on confirm, saved notes move photos to a cache trash and show the undo snackbar (Undo restores all fields and photos). Multi-note delete still confirms via a selection dialog and permanently removes attachments.
+- `basicTextField` body uses the user text size (14–20sp, default 16sp); headings render as 28/24/20/18sp bold inline spans. Formatting toolbar is a custom segmented control shown in the Scaffold bottom bar above the keyboard while writing.
+- Editor Scaffold uses `imePadding` with `windowSoftInputMode` `adjustResize` and the toolbar lives in its `bottomBar`, so the formatting panel/pill row sits above the on-screen keyboard. The H1/H2/body/checklist/lists/BIUS panel is shown only in writing mode after toggling the format button; the camera/theme/format row is visible in both view and edit modes.
+- Checkbox boxes are tappable in both view and edit modes: tapping the box toggles ☐↔☑ immediately without entering edit/keyboard or moving the cursor; tapping the checkbox text or any other body text enters edit. The custom pointer handler only consumes taps inside the checkbox box.
+- Text selection is the stock `BasicTextField` selection (long-press drag, handles, selection toolbar; double-tap selects a word; triple-tap selects a paragraph per current Compose Foundation); the custom pointer handler only observes downs and consumes checkbox-box hits, so selection gestures are not blocked.
+- The title is single-line with `ImeAction.Next`; Enter moves focus to the note body (cursor stays where it last was in the body).
 
 ## Backup and storage
 
