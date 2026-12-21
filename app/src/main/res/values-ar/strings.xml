@@ -67,6 +67,7 @@
     <string name="formatting">التنسيق</string>
     <string name="more_options">خيارات إضافية</string>
     <string name="moved_to_bin">تم نقل الملاحظة إلى سلة المحذوفات</string>
+    <string name="moved_to_bin_count">نُقلت %1$s إلى سلة المحذوفات</string>
     <string name="undo_action">تراجع</string>
 
     <string name="new_folder">تسمية جديدة</string>
@@ -278,6 +279,7 @@
     <string name="note_restored">تمت استعادة الملاحظة</string>
     <string name="auto_delete_title">الحذف التلقائي لملاحظات السلة</string>
     <string name="auto_delete_hint">تُحذف الملاحظات المحذوفة نهائيًا بعد هذه المدة.</string>
+    <string name="bin_retention">الحذف التلقائي: %1$s</string>
     <string name="auto_delete_7">7 أيام</string>
     <string name="auto_delete_14">14 يومًا</string>
     <string name="auto_delete_30">30 يومًا</string>

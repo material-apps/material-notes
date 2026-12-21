@@ -67,6 +67,7 @@
     <string name="formatting">Форматирование</string>
     <string name="more_options">Дополнительные параметры</string>
     <string name="moved_to_bin">Перемещено в корзину</string>
+    <string name="moved_to_bin_count">Перемещено в корзину: %1$s</string>
     <string name="undo_action">Отменить</string>
 
     <string name="new_folder">Новая метка</string>
@@ -265,6 +266,7 @@
     <string name="note_restored">Заметка восстановлена</string>
     <string name="auto_delete_title">Автоудаление заметок из корзины</string>
     <string name="auto_delete_hint">Удалённые заметки безвозвратно удаляются по истечении этого срока.</string>
+    <string name="bin_retention">Автоудаление: %1$s</string>
     <string name="auto_delete_7">7 дней</string>
     <string name="auto_delete_14">14 дней</string>
     <string name="auto_delete_30">30 дней</string>

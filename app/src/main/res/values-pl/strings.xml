@@ -67,6 +67,7 @@
     <string name="formatting">Formatowanie</string>
     <string name="more_options">Więcej opcji</string>
     <string name="moved_to_bin">Przeniesiono do kosza</string>
+    <string name="moved_to_bin_count">Przeniesiono do kosza: %1$s</string>
     <string name="undo_action">Cofnij</string>
 
     <string name="new_folder">Nowa etykieta</string>
@@ -265,6 +266,7 @@
     <string name="note_restored">Przywrócono notatkę</string>
     <string name="auto_delete_title">Automatycznie usuwaj notatki z kosza</string>
     <string name="auto_delete_hint">Usunięte notatki zostaną trwale usunięte po tym czasie.</string>
+    <string name="bin_retention">Automatyczne usuwanie: %1$s</string>
     <string name="auto_delete_7">7 dni</string>
     <string name="auto_delete_14">14 dni</string>
     <string name="auto_delete_30">30 dni</string>

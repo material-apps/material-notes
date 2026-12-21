@@ -67,6 +67,7 @@
     <string name="formatting">Biçimlendirme</string>
     <string name="more_options">Diğer seçenekler</string>
     <string name="moved_to_bin">Çöp kutusuna taşındı</string>
+    <string name="moved_to_bin_count">%1$s çöp kutusuna taşındı</string>
     <string name="undo_action">Geri al</string>
 
     <string name="new_folder">Yeni etiket</string>
@@ -258,6 +259,7 @@
     <string name="note_restored">Not geri yüklendi</string>
     <string name="auto_delete_title">Çöp kutusundaki notları otomatik sil</string>
     <string name="auto_delete_hint">Silinen notlar bu süreden sonra kalıcı olarak kaldırılır.</string>
+    <string name="bin_retention">Otomatik silme: %1$s</string>
     <string name="auto_delete_7">7 gün</string>
     <string name="auto_delete_14">14 gün</string>
     <string name="auto_delete_30">30 gün</string>

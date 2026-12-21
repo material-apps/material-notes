@@ -49,6 +49,7 @@ fun ArchiveScreen(
     viewModel: NotesViewModel,
     onBack: () -> Unit,
     onOpenNote: (Note) -> Unit,
+    onShowAction: (message: String, actionLabel: String, action: () -> Unit) -> Unit,
 ) {
     val context = LocalContext.current
     var sort by rememberSaveable { mutableStateOf(SettingsPrefs.archiveSort(context)) }
@@ -285,10 +286,24 @@ fun ArchiveScreen(
 
     if (showDeleteConfirm) {
         val ids = selectedNotes.map { it.id }.toSet()
+        val movedMessage = if (ids.size == 1) {
+            stringResource(R.string.moved_to_bin)
+        } else {
+            stringResource(
+                R.string.moved_to_bin_count,
+                pluralStringResource(R.plurals.note_count, ids.size, ids.size),
+            )
+        }
+        val undoLabel = stringResource(R.string.undo_action)
         DeleteNotesDialog(
             count = selectedNotes.size,
             onConfirm = {
-                viewModel.deleteNotes(ids)
+                if (ids.isNotEmpty()) {
+                    viewModel.deleteNotes(ids)
+                    onShowAction(movedMessage, undoLabel) {
+                        ids.forEach { id -> viewModel.restoreFromTrash(id) }
+                    }
+                }
                 selectedIds = emptyList()
                 showDeleteConfirm = false
             },
@@ -309,14 +324,14 @@ private fun ArchiveNoteCard(
     val context = LocalContext.current
     val dateLabel = when (sort) {
         SettingsPrefs.ARCHIVE_SORT_MODIFIED ->
-            stringResource(R.string.edited_label, relativeTime(context, note.updatedAt))
+            stringResource(R.string.edited_label, inlineRelativeTime(context, note.updatedAt))
 
         SettingsPrefs.ARCHIVE_SORT_CREATED ->
-            stringResource(R.string.created_label, relativeTime(context, note.createdAt))
+            stringResource(R.string.created_label, inlineRelativeTime(context, note.createdAt))
 
         else -> stringResource(
             R.string.archived_label,
-            relativeTime(context, note.archivedAt.takeIf { it > 0 } ?: note.updatedAt),
+            inlineRelativeTime(context, note.archivedAt.takeIf { it > 0 } ?: note.updatedAt),
         )
     }
     NoteCard(

@@ -67,6 +67,7 @@
     <string name="formatting">فارمیٹنگ</string>
     <string name="more_options">مزید اختیارات</string>
     <string name="moved_to_bin">نوٹ بِن میں منتقل ہو گیا</string>
+    <string name="moved_to_bin_count">%1$s بِن میں منتقل ہو گئے</string>
     <string name="undo_action">کالعدم کریں</string>
 
     <string name="new_folder">نیا لیبل</string>
@@ -255,6 +256,7 @@
     <string name="note_restored">نوٹ بحال ہو گیا</string>
     <string name="auto_delete_title">بِن کے نوٹس خودکار طور پر حذف کریں</string>
     <string name="auto_delete_hint">حذف شدہ نوٹس اس مدت کے بعد مستقل طور پر ہٹا دیے جاتے ہیں۔</string>
+    <string name="bin_retention">خودکار حذف: %1$s</string>
     <string name="auto_delete_7">7 دن</string>
     <string name="auto_delete_14">14 دن</string>
     <string name="auto_delete_30">30 دن</string>

@@ -67,6 +67,7 @@
     <string name="formatting">서식</string>
     <string name="more_options">추가 옵션</string>
     <string name="moved_to_bin">휴지통으로 이동했습니다</string>
+    <string name="moved_to_bin_count">%1$s를 휴지통으로 이동했습니다</string>
     <string name="undo_action">실행 취소</string>
 
     <string name="new_folder">새 라벨</string>
@@ -253,6 +254,7 @@
     <string name="note_restored">메모를 복원했습니다</string>
     <string name="auto_delete_title">휴지통 메모 자동 삭제</string>
     <string name="auto_delete_hint">삭제한 메모는 이 기간이 지나면 영구적으로 제거됩니다.</string>
+    <string name="bin_retention">자동 삭제: %1$s</string>
     <string name="auto_delete_7">7일</string>
     <string name="auto_delete_14">14일</string>
     <string name="auto_delete_30">30일</string>

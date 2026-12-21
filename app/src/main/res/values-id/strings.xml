@@ -68,6 +68,7 @@
     <string name="formatting">Pemformatan</string>
     <string name="more_options">Opsi lainnya</string>
     <string name="moved_to_bin">Catatan dipindahkan ke tempat sampah</string>
+    <string name="moved_to_bin_count">%1$s dipindahkan ke tempat sampah</string>
     <string name="undo_action">Urungkan</string>
 
     <string name="new_folder">Label baru</string>
@@ -254,6 +255,7 @@
     <string name="note_restored">Catatan dipulihkan</string>
     <string name="auto_delete_title">Hapus otomatis catatan di tempat sampah</string>
     <string name="auto_delete_hint">Catatan yang dihapus akan dihapus permanen setelah waktu ini.</string>
+    <string name="bin_retention">Hapus otomatis: %1$s</string>
     <string name="auto_delete_7">7 hari</string>
     <string name="auto_delete_14">14 hari</string>
     <string name="auto_delete_30">30 hari</string>

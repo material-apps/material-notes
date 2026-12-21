@@ -66,6 +66,7 @@
     <string name="formatting">Formatting</string>
     <string name="more_options">More options</string>
     <string name="moved_to_bin">Moved to bin</string>
+    <string name="moved_to_bin_count">Moved %1$s to bin</string>
     <string name="undo_action">Undo</string>
 
     <string name="new_folder">New label</string>
@@ -291,6 +292,7 @@
     <string name="note_restored">Note restored</string>
     <string name="auto_delete_title">Auto-delete bin notes</string>
     <string name="auto_delete_hint">Deleted notes are permanently removed after this time.</string>
+    <string name="bin_retention">Auto-delete: %1$s</string>
     <string name="auto_delete_7">7 days</string>
     <string name="auto_delete_14">14 days</string>
     <string name="auto_delete_30">30 days</string>

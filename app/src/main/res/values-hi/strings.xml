@@ -67,6 +67,7 @@
     <string name="formatting">फ़ॉर्मेटिंग</string>
     <string name="more_options">अधिक विकल्प</string>
     <string name="moved_to_bin">नोट बिन में ले जाया गया</string>
+    <string name="moved_to_bin_count">%1$s बिन में ले जाए गए</string>
     <string name="undo_action">पूर्ववत करें</string>
 
     <string name="new_folder">नया लेबल</string>
@@ -258,6 +259,7 @@
     <string name="note_restored">नोट पुनर्स्थापित हुआ</string>
     <string name="auto_delete_title">बिन के नोट्स अपने आप हटाएँ</string>
     <string name="auto_delete_hint">हटाए गए नोट्स इस समय के बाद स्थायी रूप से हटा दिए जाते हैं।</string>
+    <string name="bin_retention">स्वतः हटाना: %1$s</string>
     <string name="auto_delete_7">7 दिन</string>
     <string name="auto_delete_14">14 दिन</string>
     <string name="auto_delete_30">30 दिन</string>

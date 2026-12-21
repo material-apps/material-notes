@@ -67,6 +67,7 @@
     <string name="formatting">Opmaak</string>
     <string name="more_options">Meer opties</string>
     <string name="moved_to_bin">Naar prullenbak verplaatst</string>
+    <string name="moved_to_bin_count">%1$s naar prullenbak verplaatst</string>
     <string name="undo_action">Ongedaan maken</string>
 
     <string name="new_folder">Nieuw label</string>
@@ -258,6 +259,7 @@
     <string name="note_restored">Notitie hersteld</string>
     <string name="auto_delete_title">Notities in de prullenbak automatisch verwijderen</string>
     <string name="auto_delete_hint">Verwijderde notities worden na deze tijd permanent verwijderd.</string>
+    <string name="bin_retention">Automatisch verwijderen: %1$s</string>
     <string name="auto_delete_7">7 dagen</string>
     <string name="auto_delete_14">14 dagen</string>
     <string name="auto_delete_30">30 dagen</string>

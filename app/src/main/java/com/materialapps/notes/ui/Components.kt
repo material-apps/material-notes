@@ -456,3 +456,12 @@ fun relativeTime(context: Context, time: Long): String {
         ).toString()
     }
 }
+
+/**
+ * [relativeTime] with its first character lowercased so the value reads inline inside a date
+ * label ("Deleted just now" instead of "Deleted Just now").
+ */
+fun inlineRelativeTime(context: Context, time: Long): String =
+    relativeTime(context, time).replaceFirstChar { char ->
+        if (char.isUpperCase()) Character.toLowerCase(char) else char
+    }

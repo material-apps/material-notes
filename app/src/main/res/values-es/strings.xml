@@ -67,6 +67,7 @@
     <string name="formatting">Formato</string>
     <string name="more_options">Más opciones</string>
     <string name="moved_to_bin">Movida a la papelera</string>
+    <string name="moved_to_bin_count">%1$s movidas a la papelera</string>
     <string name="undo_action">Deshacer</string>
 
     <string name="new_folder">Nueva etiqueta</string>
@@ -258,6 +259,7 @@
     <string name="note_restored">Nota restaurada</string>
     <string name="auto_delete_title">Eliminar automáticamente las notas de la papelera</string>
     <string name="auto_delete_hint">Las notas eliminadas se borran de forma permanente después de este tiempo.</string>
+    <string name="bin_retention">Eliminación automática: %1$s</string>
     <string name="auto_delete_7">7 días</string>
     <string name="auto_delete_14">14 días</string>
     <string name="auto_delete_30">30 días</string>

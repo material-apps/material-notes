@@ -67,6 +67,7 @@
     <string name="formatting">格式</string>
     <string name="more_options">更多選項</string>
     <string name="moved_to_bin">已移至垃圾桶</string>
+    <string name="moved_to_bin_count">已將%1$s移至垃圾桶</string>
     <string name="undo_action">復原</string>
 
     <string name="new_folder">新增標籤</string>
@@ -253,6 +254,7 @@
     <string name="note_restored">筆記已還原</string>
     <string name="auto_delete_title">自動刪除垃圾桶中的筆記</string>
     <string name="auto_delete_hint">刪除的筆記將在此時間後被永久移除。</string>
+    <string name="bin_retention">自動刪除：%1$s</string>
     <string name="auto_delete_7">7 天</string>
     <string name="auto_delete_14">14 天</string>
     <string name="auto_delete_30">30 天</string>

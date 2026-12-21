@@ -67,6 +67,7 @@
     <string name="formatting">Formatierung</string>
     <string name="more_options">Weitere Optionen</string>
     <string name="moved_to_bin">In den Papierkorb verschoben</string>
+    <string name="moved_to_bin_count">%1$s in den Papierkorb verschoben</string>
     <string name="undo_action">Rückgängig</string>
 
     <string name="new_folder">Neues Label</string>
@@ -258,6 +259,7 @@
     <string name="note_restored">Notiz wiederhergestellt</string>
     <string name="auto_delete_title">Notizen im Papierkorb automatisch löschen</string>
     <string name="auto_delete_hint">Gelöschte Notizen werden nach dieser Zeit dauerhaft entfernt.</string>
+    <string name="bin_retention">Automatisch löschen: %1$s</string>
     <string name="auto_delete_7">7 Tage</string>
     <string name="auto_delete_14">14 Tage</string>
     <string name="auto_delete_30">30 Tage</string>

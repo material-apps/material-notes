@@ -67,6 +67,7 @@
     <string name="formatting">書式</string>
     <string name="more_options">その他のオプション</string>
     <string name="moved_to_bin">ごみ箱に移動しました</string>
+    <string name="moved_to_bin_count">%1$sをごみ箱に移動しました</string>
     <string name="undo_action">元に戻す</string>
 
     <string name="new_folder">新しいラベル</string>
@@ -253,6 +254,7 @@
     <string name="note_restored">メモを復元しました</string>
     <string name="auto_delete_title">ごみ箱のメモを自動削除</string>
     <string name="auto_delete_hint">削除したメモは、この期間が過ぎると完全に削除されます。</string>
+    <string name="bin_retention">自動削除: %1$s</string>
     <string name="auto_delete_7">7 日</string>
     <string name="auto_delete_14">14 日</string>
     <string name="auto_delete_30">30 日</string>

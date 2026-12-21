@@ -389,12 +389,18 @@ private fun NotesApp(viewModel: NotesViewModel) {
                             push("editor:new")
                         },
                         onOpenNote = { note -> push("editor:${note.id}") },
+                        onShowAction = { message, label, action ->
+                            showAction(message, label, action)
+                        },
                     )
 
                     screenRoute == "archive" -> ArchiveScreen(
                         viewModel = viewModel,
                         onBack = { pop() },
                         onOpenNote = { note -> push("editor:${note.id}") },
+                        onShowAction = { message, label, action ->
+                            showAction(message, label, action)
+                        },
                     )
 
                     screenRoute == "bin" -> BinScreen(
@@ -432,6 +438,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
                                 viewModel = viewModel,
                                 onBack = { pop() },
                                 onOpenNote = { note -> push("editor:${note.id}") },
+                                onShowAction = { message, label, action ->
+                                    showAction(message, label, action)
+                                },
                             )
                         } else if (viewModel.loaded && canPop) {
                             // The label disappeared (for example, an import replaced
@@ -464,6 +473,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
                             push("editor:new")
                         },
                         onOpenNote = { note -> push("editor:${note.id}") },
+                        onShowAction = { message, label, action ->
+                            showAction(message, label, action)
+                        },
                     )
                 }
             }

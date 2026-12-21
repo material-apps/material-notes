@@ -67,6 +67,7 @@
     <string name="formatting">Formatação</string>
     <string name="more_options">Mais opções</string>
     <string name="moved_to_bin">Movida para a lixeira</string>
+    <string name="moved_to_bin_count">%1$s movidas para a lixeira</string>
     <string name="undo_action">Desfazer</string>
 
     <string name="new_folder">Nova etiqueta</string>
@@ -258,6 +259,7 @@
     <string name="note_restored">Nota restaurada</string>
     <string name="auto_delete_title">Excluir automaticamente notas da lixeira</string>
     <string name="auto_delete_hint">As notas excluídas são removidas permanentemente após esse período.</string>
+    <string name="bin_retention">Exclusão automática: %1$s</string>
     <string name="auto_delete_7">7 dias</string>
     <string name="auto_delete_14">14 dias</string>
     <string name="auto_delete_30">30 dias</string>

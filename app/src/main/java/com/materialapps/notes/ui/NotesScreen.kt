@@ -141,6 +141,7 @@ fun NotesScreen(
     onMenu: () -> Unit,
     onNewNote: () -> Unit,
     onOpenNote: (Note) -> Unit,
+    onShowAction: (message: String, actionLabel: String, action: () -> Unit) -> Unit,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
@@ -417,10 +418,24 @@ fun NotesScreen(
 
     if (showDeleteConfirm) {
         val ids = selectedNotes.map { it.id }.toSet()
+        val movedMessage = if (ids.size == 1) {
+            stringResource(R.string.moved_to_bin)
+        } else {
+            stringResource(
+                R.string.moved_to_bin_count,
+                pluralStringResource(R.plurals.note_count, ids.size, ids.size),
+            )
+        }
+        val undoLabel = stringResource(R.string.undo_action)
         DeleteNotesDialog(
             count = selectedNotes.size,
             onConfirm = {
-                viewModel.deleteNotes(ids)
+                if (ids.isNotEmpty()) {
+                    viewModel.deleteNotes(ids)
+                    onShowAction(movedMessage, undoLabel) {
+                        ids.forEach { id -> viewModel.restoreFromTrash(id) }
+                    }
+                }
                 selectedIds = emptyList()
                 showDeleteConfirm = false
             },

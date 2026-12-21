@@ -67,6 +67,7 @@
     <string name="formatting">Định dạng</string>
     <string name="more_options">Tùy chọn khác</string>
     <string name="moved_to_bin">Đã chuyển vào thùng rác</string>
+    <string name="moved_to_bin_count">Đã chuyển %1$s vào thùng rác</string>
     <string name="undo_action">Hoàn tác</string>
 
     <string name="new_folder">Nhãn mới</string>
@@ -250,6 +251,7 @@
     <string name="note_restored">Đã khôi phục ghi chú</string>
     <string name="auto_delete_title">Tự động xóa ghi chú trong thùng rác</string>
     <string name="auto_delete_hint">Ghi chú đã xóa sẽ bị xóa vĩnh viễn sau thời gian này.</string>
+    <string name="bin_retention">Tự động xóa: %1$s</string>
     <string name="auto_delete_7">7 ngày</string>
     <string name="auto_delete_14">14 ngày</string>
     <string name="auto_delete_30">30 ngày</string>

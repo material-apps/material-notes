@@ -1,17 +1,19 @@
 @file:OptIn(
     androidx.compose.foundation.ExperimentalFoundationApi::class,
+    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
     androidx.compose.material3.ExperimentalMaterial3Api::class,
 )
 
 package com.materialapps.notes.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -114,20 +116,33 @@ fun BinScreen(
                 )
             } else {
                 Column(Modifier.fillMaxSize()) {
-                    Text(
-                        text = pluralStringResource(
-                            R.plurals.note_count,
-                            notes.size,
-                            notes.size,
-                        ),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    val retentionLabel = stringResource(
+                        R.string.bin_retention,
+                        stringResource(binAutoDeleteLabelRes(viewModel.autoDeleteDays)),
+                    )
+                    Column(
                         modifier = Modifier.padding(
                             start = 20.dp,
+                            end = 20.dp,
                             top = 4.dp,
                             bottom = 4.dp,
                         ),
-                    )
+                    ) {
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.note_count,
+                                notes.size,
+                                notes.size,
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = retentionLabel,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp),
@@ -199,7 +214,7 @@ private fun BinNoteCard(
     val labelNames = viewModel.labelNames(note.labelIds)
     val preview = remember(note.body) { previewFor(note.body) }
     val deletedLabel = if (note.deletedAt > 0L) {
-        stringResource(R.string.deleted_label, relativeTime(context, note.deletedAt))
+        stringResource(R.string.deleted_label, inlineRelativeTime(context, note.deletedAt))
     } else {
         null
     }
@@ -269,12 +284,12 @@ private fun BinNoteCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 8.dp),
                 )
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     FilledTonalButton(
                         onClick = onRestore,
@@ -300,4 +315,13 @@ private fun BinNoteCard(
             }
         }
     }
+}
+
+@StringRes
+private fun binAutoDeleteLabelRes(days: Int): Int = when (days) {
+    7 -> R.string.auto_delete_7
+    14 -> R.string.auto_delete_14
+    30 -> R.string.auto_delete_30
+    60 -> R.string.auto_delete_60
+    else -> R.string.auto_delete_off
 }

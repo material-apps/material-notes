@@ -67,6 +67,7 @@
     <string name="formatting">ফরম্যাটিং</string>
     <string name="more_options">আরও বিকল্প</string>
     <string name="moved_to_bin">নোট ট্র্যাশে সরানো হয়েছে</string>
+    <string name="moved_to_bin_count">%1$s ট্র্যাশে সরানো হয়েছে</string>
     <string name="undo_action">পূর্বাবস্থায় ফেরান</string>
 
     <string name="new_folder">নতুন লেবেল</string>
@@ -255,6 +256,7 @@
     <string name="note_restored">নোট পুনরুদ্ধার হয়েছে</string>
     <string name="auto_delete_title">ট্র্যাশের নোট স্বয়ংক্রিয়ভাবে মুছুন</string>
     <string name="auto_delete_hint">মুছে ফেলা নোটগুলো এই সময়ের পরে স্থায়ীভাবে সরানো হবে।</string>
+    <string name="bin_retention">স্বয়ংক্রিয় মুছে ফেলা: %1$s</string>
     <string name="auto_delete_7">7 দিন</string>
     <string name="auto_delete_14">14 দিন</string>
     <string name="auto_delete_30">30 দিন</string>
