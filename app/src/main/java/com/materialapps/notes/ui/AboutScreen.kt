@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.materialapps.notes.NotesFontFamily
 import com.materialapps.notes.R
 import com.materialapps.notes.notesBarColor
 import com.materialapps.notes.notesCardColor
@@ -366,7 +367,13 @@ private fun LicensesScreen(
 ) {
     Scaffold(
         containerColor = notesPageColor(),
-        topBar = { LicenseTopBar(stringResource(R.string.licenses_title), onBack) },
+        topBar = {
+            LicenseTopBar(
+                stringResource(R.string.licenses_title),
+                onBack,
+                readabilityTitle = true,
+            )
+        },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -544,9 +551,22 @@ private fun LicenseTextScreen(
 }
 
 @Composable
-private fun LicenseTopBar(title: String, onBack: () -> Unit) {
+private fun LicenseTopBar(
+    title: String,
+    onBack: () -> Unit,
+    readabilityTitle: Boolean = false,
+) {
     TopAppBar(
-        title = { Text(title) },
+        title = {
+            if (readabilityTitle) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = NotesFontFamily),
+                )
+            } else {
+                Text(title)
+            }
+        },
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(

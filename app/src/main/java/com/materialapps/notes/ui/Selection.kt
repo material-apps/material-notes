@@ -125,8 +125,12 @@ internal fun DeleteNotesDialog(
         title = {
             Text(stringResource(R.string.move_to_bin_title))
         },
-        text = {
-            Text(pluralStringResource(R.plurals.note_count, count, count))
+        text = if (count > 1) {
+            {
+                Text(pluralStringResource(R.plurals.note_count, count, count))
+            }
+        } else {
+            null
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
