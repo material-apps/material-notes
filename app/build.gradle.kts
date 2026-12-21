@@ -14,8 +14,8 @@ val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
 val allowUnsignedRelease = providers.gradleProperty("allowUnsignedRelease").orNull == "true"
 
 // Frozen for the first public release. Bump both together when starting a new release line.
-val appVersionName = "1.0.0"
-val appVersionCode = 10000
+val appVersionName = "1.0.1"
+val appVersionCode = 10001
 
 val missingReleaseSigning = buildList {
     val keystore = releaseKeystoreFile
@@ -87,6 +87,13 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    dependenciesInfo {
+        // Keep AGP's dependency metadata signing block out of APKs/bundles so
+        // F-Droid's scanner accepts the APK and reproducible builds can be verified.
+        includeInApk = false
+        includeInBundle = false
     }
 
     lint {

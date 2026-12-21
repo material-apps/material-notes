@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 No unreleased changes yet.
 
+## [1.0.1] - 2026-12-21
+
+F-Droid inclusion update.
+
+### Fixed
+
+- Release APKs no longer include the Android Gradle Plugin dependency metadata
+  signing block, so F-Droid's scanner accepts them and reproducible builds can
+  be verified.
+
 ## [1.0.0] - 2026-12-21
 
 First public release of Material Notes, version 1.0.0 (version code 10000):
@@ -37,5 +47,6 @@ Expressive.
   accounts, ads, analytics, tracking, cloud sync, or background services.
   Notes and photos stay in the app's private storage.
 
-[Unreleased]: https://github.com/material-apps/material-notes/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/material-apps/material-notes/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/material-apps/material-notes/releases/tag/v1.0.1
 [1.0.0]: https://github.com/material-apps/material-notes/releases/tag/v1.0.0
