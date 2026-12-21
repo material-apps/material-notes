@@ -11,13 +11,10 @@ No unreleased changes yet.
 
 ## [1.0.1] - 2026-12-21
 
-F-Droid inclusion update.
-
 ### Fixed
 
 - Release APKs no longer include the Android Gradle Plugin dependency metadata
-  signing block, so F-Droid's scanner accepts them and reproducible builds can
-  be verified.
+  signing block.
 
 ## [1.0.0] - 2026-12-21
 

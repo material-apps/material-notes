@@ -1,5 +1,5 @@
 Material Notes 1.0.1
 
-F-Droid inclusion update.
+Maintenance update.
 
-- Release APKs no longer include the Android Gradle Plugin dependency metadata signing block, so F-Droid builds can be verified reproducibly
+- Release APKs no longer include the Android Gradle Plugin dependency metadata signing block

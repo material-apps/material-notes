@@ -27,13 +27,11 @@ Screenshots from the current release.
   <a href="https://github.com/material-apps/material-notes/releases">
     <img src="https://img.shields.io/badge/Download-APK-2EA44F?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download APK">
   </a>
-  <img src="https://img.shields.io/badge/F--Droid-coming%20soon-9E9E9E?style=for-the-badge&amp;logo=fdroid&amp;logoColor=white" alt="F-Droid coming soon">
-  <img src="https://img.shields.io/badge/IzzyOnDroid-coming%20soon-9E9E9E?style=for-the-badge&amp;logo=fdroid&amp;logoColor=white" alt="IzzyOnDroid coming soon">
 </p>
 
 <p align="center">Android 8.0+ · signed APK · SHA-256 checksums in release assets</p>
 
-<p align="center">F-Droid inclusion is prepared but not yet listed; see <a href="docs/fdroid.md">docs/fdroid.md</a>.</p>
+<p align="center">F-Droid does not accept note-taking apps, so Material Notes is not available there.</p>
 
 ## Privacy
 
@@ -75,7 +73,7 @@ Most non-English translations are machine-generated, so some wording may be impe
 
 Any contribution is welcome: report a bug, suggest a feature, fix a translation, improve the docs, send a PR, or just star the repo. There is no formal process and no CLA.
 
-Keep the privacy rules intact: no analytics, no internet permission, no tracking, and no unnecessary dependencies. For code changes, use JDK 21 (CI and release workflows use Temurin 21; the bytecode target remains Java 17), Android SDK 37, and Gradle 9.6.1, then run unit tests and build a debug APK with (CI provides Gradle 9.6.1; the repository includes `gradle/wrapper/gradle-wrapper.properties` for F-Droid's builder but no wrapper jar or scripts, so use an installed Gradle):
+Keep the privacy rules intact: no analytics, no internet permission, no tracking, and no unnecessary dependencies. For code changes, use JDK 21 (CI and release workflows use Temurin 21; the bytecode target remains Java 17), Android SDK 37, and Gradle 9.6.1, then run unit tests and build a debug APK (CI provides Gradle 9.6.1; this repository has no Gradle wrapper, so use an installed Gradle):
 
 ```bash
 gradle testDebugUnitTest assembleDebug

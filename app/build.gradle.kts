@@ -9,8 +9,9 @@ val releaseKeystoreFile = System.getenv("ANDROID_KEYSTORE_FILE")
 val releaseKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
 val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
 val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
-// F-Droid builds from source and signs the APK itself, so its recipe passes
-// -PallowUnsignedRelease=true. CI never sets this; missing CI secrets still fail.
+// Passing -PallowUnsignedRelease=true builds an unsigned release APK without
+// signing secrets (used by the CI release smoke build). Normal release builds
+// do not set it, so missing signing secrets still fail.
 val allowUnsignedRelease = providers.gradleProperty("allowUnsignedRelease").orNull == "true"
 
 // Frozen for the first public release. Bump both together when starting a new release line.
@@ -90,8 +91,7 @@ android {
     }
 
     dependenciesInfo {
-        // Keep AGP's dependency metadata signing block out of APKs/bundles so
-        // F-Droid's scanner accepts the APK and reproducible builds can be verified.
+        // Keep AGP's dependency metadata signing block out of APKs/bundles.
         includeInApk = false
         includeInBundle = false
     }

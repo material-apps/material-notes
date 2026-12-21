@@ -44,7 +44,7 @@ jobs:
         run: gradle testDebugUnitTest lintDebug assembleDebug --stacktrace
 
       # Compiles the minified release variant with R8/shrinkResources enabled
-      # without signing secrets; F-Droid uses the same allowUnsignedRelease flag.
+      # without signing secrets, using -PallowUnsignedRelease=true.
       - name: Release R8 smoke build (unsigned)
         run: gradle assembleRelease -PallowUnsignedRelease=true --stacktrace
 
