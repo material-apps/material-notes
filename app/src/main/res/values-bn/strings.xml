@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">নোট</string>
-    <string name="app_name_setting">অ্যাপের নাম</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">নোট</string>
     <string name="folders">লেবেল</string>
@@ -152,8 +151,6 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">ব্যাকআপ রপ্তানি হয়েছে।</string>
     <string name="export_failed">ব্যাকআপ রপ্তানি করা যায়নি।</string>
-    <string name="auto_backup_title">স্বয়ংক্রিয় ব্যাকআপ</string>
-    <string name="auto_backup_hint">দিনে একবার আপনার বেছে নেওয়া ফাইলে একটি ZIP কপি সংরক্ষণ করে।</string>
     <string name="import_failed">ওই ব্যাকআপ পড়া যায়নি।</string>
     <string name="backup_too_large">ওই ব্যাকআপ আমদানি করার জন্য খুব বড়।</string>
     <string name="backup_not_encrypted">ব্যাকআপ এনক্রিপ্ট করা নয় — এই ফাইল যার কাছে আছে সে আপনার সব নোট ও ছবি পড়তে পারবে।</string>

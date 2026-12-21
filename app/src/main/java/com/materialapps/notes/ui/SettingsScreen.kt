@@ -59,8 +59,6 @@ import androidx.compose.ui.unit.sp
 import com.materialapps.notes.R
 import com.materialapps.notes.data.AppLocale
 import com.materialapps.notes.data.Backup
-import com.materialapps.notes.data.LauncherAlias
-import com.materialapps.notes.data.LauncherName
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.data.ThemeMode
 import com.materialapps.notes.data.TrashPolicy
@@ -113,17 +111,6 @@ fun SettingsScreen(
                         } ?: error("No output stream")
                     }.isSuccess
                 }
-                onShowMessage(if (ok) exportDone else exportFailed)
-            }
-        }
-    }
-
-    val autoBackupLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/zip"),
-    ) { uri ->
-        // A cancelled picker leaves auto backup off.
-        if (uri != null) {
-            viewModel.enableAutoBackup(uri) { ok ->
                 onShowMessage(if (ok) exportDone else exportFailed)
             }
         }
@@ -294,17 +281,6 @@ fun SettingsScreen(
                             },
                         )
                     }
-                    SettingsCard(position = SettingsCardPosition.Single) {
-                        SettingsRow(
-                            title = stringResource(R.string.app_name_setting),
-                            value = when (viewModel.launcherName) {
-                                LauncherName.NOTES -> stringResource(R.string.app_name)
-                                LauncherName.MATERIAL_NOTES ->
-                                    stringResource(R.string.app_name_brand)
-                            },
-                            onClick = { dialog = "launcher_name" },
-                        )
-                    }
                 }
             }
 
@@ -347,20 +323,6 @@ fun SettingsScreen(
                                         "application/octet-stream",
                                     ),
                                 )
-                            },
-                        )
-                    }
-                    SettingsCard(position = SettingsCardPosition.Middle) {
-                        SettingsSwitchRow(
-                            title = stringResource(R.string.auto_backup_title),
-                            supporting = stringResource(R.string.auto_backup_hint),
-                            checked = viewModel.autoBackupEnabled,
-                            onCheckedChange = { enabled ->
-                                if (enabled) {
-                                    autoBackupLauncher.launch(backupFileName)
-                                } else {
-                                    viewModel.updateAutoBackupEnabled(false)
-                                }
                             },
                         )
                     }
@@ -448,21 +410,6 @@ fun SettingsScreen(
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                     activity?.recreate()
                 }
-            },
-        )
-
-        "launcher_name" -> ChoiceSheet(
-            title = stringResource(R.string.app_name_setting),
-            options = listOf(
-                stringResource(R.string.app_name) to LauncherName.NOTES,
-                stringResource(R.string.app_name_brand) to LauncherName.MATERIAL_NOTES,
-            ),
-            selected = viewModel.launcherName,
-            onDismiss = { dialog = null },
-            onSelect = { name ->
-                LauncherAlias.apply(context, name)
-                viewModel.updateLauncherName(name)
-                dialog = null
             },
         )
     }

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">نوٹس</string>
-    <string name="app_name_setting">ایپ کا نام</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">نوٹس</string>
     <string name="folders">لیبلز</string>
@@ -152,8 +151,6 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">بیک اپ ایکسپورٹ ہو گیا۔</string>
     <string name="export_failed">بیک اپ ایکسپورٹ نہیں ہو سکا۔</string>
-    <string name="auto_backup_title">خودکار بیک اپ</string>
-    <string name="auto_backup_hint">دن میں ایک بار آپ کی منتخب کردہ فائل میں ZIP کاپی محفوظ کرتا ہے۔</string>
     <string name="import_failed">وہ بیک اپ پڑھا نہیں جا سکا۔</string>
     <string name="backup_too_large">یہ بیک اپ امپورٹ کرنے کے لیے بہت بڑا ہے۔</string>
     <string name="backup_not_encrypted">بیک اپ انکرپٹڈ نہیں ہوتے — اس فائل کے ساتھ کوئی بھی آپ کے تمام نوٹس اور تصاویر پڑھ سکتا ہے۔</string>

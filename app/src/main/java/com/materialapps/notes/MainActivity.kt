@@ -70,7 +70,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.materialapps.notes.data.AppLocale
-import com.materialapps.notes.data.LauncherAlias
 import com.materialapps.notes.data.LauncherShortcuts
 import com.materialapps.notes.data.ShortcutAction
 import com.materialapps.notes.data.ThemeMode
@@ -102,7 +101,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        LauncherAlias.sync(applicationContext)
         LauncherShortcuts.sync(this)
         // Only a fresh launch consumes the intent action; recreation from saved state
         // (rotation, locale change, process death restore) must not create another note.

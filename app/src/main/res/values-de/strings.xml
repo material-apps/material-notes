@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Notizen</string>
-    <string name="app_name_setting">App-Name</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Notizen</string>
     <string name="folders">Labels</string>
@@ -152,8 +151,6 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">Backup exportiert.</string>
     <string name="export_failed">Backup konnte nicht exportiert werden.</string>
-    <string name="auto_backup_title">Automatisches Backup</string>
-    <string name="auto_backup_hint">Speichert einmal täglich eine ZIP-Kopie in einer von dir gewählten Datei.</string>
     <string name="import_failed">Backup konnte nicht gelesen werden.</string>
     <string name="backup_too_large">Dieses Backup ist zu groß für den Import.</string>
     <string name="backup_not_encrypted">Backups sind nicht verschlüsselt — jeder mit dieser Datei kann alle deine Notizen und Fotos lesen.</string>

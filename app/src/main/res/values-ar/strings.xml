@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ملاحظات</string>
-    <string name="app_name_setting">اسم التطبيق</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">ملاحظات</string>
     <string name="folders">التسميات</string>
@@ -152,8 +151,6 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">تم تصدير النسخة الاحتياطية.</string>
     <string name="export_failed">تعذّر تصدير النسخة الاحتياطية.</string>
-    <string name="auto_backup_title">نسخ احتياطي تلقائي</string>
-    <string name="auto_backup_hint">يحفظ نسخة ZIP في ملف تختاره مرة واحدة يوميًا.</string>
     <string name="import_failed">تعذّرت قراءة تلك النسخة الاحتياطية.</string>
     <string name="backup_too_large">هذه النسخة الاحتياطية كبيرة جدًا بحيث يتعذر استيرادها.</string>
     <string name="backup_not_encrypted">النسخ الاحتياطية غير مشفرة — يمكن لأي شخص لديه هذا الملف قراءة جميع ملاحظاتك وصورك.</string>

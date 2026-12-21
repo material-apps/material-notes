@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Notas</string>
-    <string name="app_name_setting">Nombre de la aplicación</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Notas</string>
     <string name="folders">Etiquetas</string>
@@ -152,8 +151,6 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">Copia de seguridad exportada.</string>
     <string name="export_failed">No se pudo exportar la copia de seguridad.</string>
-    <string name="auto_backup_title">Copia de seguridad automática</string>
-    <string name="auto_backup_hint">Guarda una copia ZIP en un archivo que elijas una vez al día.</string>
     <string name="import_failed">No se pudo leer esa copia de seguridad.</string>
     <string name="backup_too_large">Esa copia de seguridad es demasiado grande para importarla.</string>
     <string name="backup_not_encrypted">Las copias de seguridad no están cifradas — cualquiera que tenga este archivo puede leer todas tus notas y fotos.</string>

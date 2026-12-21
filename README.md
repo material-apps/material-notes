@@ -37,7 +37,7 @@ Screenshots from the current release.
 
 - **No permissions**, including no internet access.
 - **No accounts, ads, analytics, tracking, cloud sync, or background services.**
-- Notes and photos stay in the app's private storage. Backups are written only to files you choose: manual exports, or the optional once-a-day Auto backup when the app opens.
+- Notes and photos stay in the app's private storage. Backups happen only when you export them.
 
 Read the full policy: [material-apps.github.io/privacy/material-notes](https://material-apps.github.io/privacy/material-notes/).
 
@@ -49,7 +49,7 @@ Read the full policy: [material-apps.github.io/privacy/material-notes](https://m
 - Rich text editor with headings, lists, checklists, quotes, and text styles
 - Launcher shortcuts for New note and New checklist
 - Find in note, note info, make a copy, autosave, and undo/redo
-- Manual ZIP backup export and import, including legacy JSON note import, plus optional daily Auto backup to a file you choose
+- Manual ZIP backup export and import, including legacy JSON note import
 - 20 locales, system/light/dark/black theme, and adjustable text size
 
 ## Support

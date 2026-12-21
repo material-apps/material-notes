@@ -24,9 +24,7 @@ Expressive.
   autosave, and undo/redo.
 - Launcher long-press shortcuts for a new note or a new checklist.
 - Manual ZIP backup export and import (legacy JSON note imports are also
-  supported), plus an optional Auto backup (off by default) that writes a ZIP
-  to a file you choose on app open, at most once a day: export a backup when
-  you want one and import it on any device.
+  supported): export a backup when you want one and import it on any device.
 - Material 3 Expressive UI with Dynamic Color and a selectable fallback
   palette, system/light/dark/black theme, and adjustable text size.
 - 20 locales.

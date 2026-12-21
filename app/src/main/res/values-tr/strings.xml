@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Notlar</string>
-    <string name="app_name_setting">Uygulama adı</string>
     <string name="drawer_title">Material Notes</string>
     <string name="all_notes">Notlar</string>
     <string name="folders">Etiketler</string>
@@ -152,8 +151,6 @@
     <string name="backup_file_name">material-notes-backup.zip</string>
     <string name="export_done">Yedek dışa aktarıldı.</string>
     <string name="export_failed">Yedek dışa aktarılamadı.</string>
-    <string name="auto_backup_title">Otomatik yedekleme</string>
-    <string name="auto_backup_hint">Günde bir kez seçtiğiniz bir dosyaya ZIP kopyası kaydeder.</string>
     <string name="import_failed">Bu yedek okunamadı.</string>
     <string name="backup_too_large">Bu yedek içe aktarmak için çok büyük.</string>
     <string name="backup_not_encrypted">Yedekler şifreli değildir — bu dosyaya sahip olan herkes tüm notlarınızı ve fotoğraflarınızı okuyabilir.</string>
