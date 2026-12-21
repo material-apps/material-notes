@@ -31,6 +31,7 @@
     <string name="archived_label">Archived %1$s</string>
     <string name="labeled_label">Labeled %1$s</string>
     <string name="created_label">Created %1$s</string>
+    <string name="deleted_label">Deleted %1$s</string>
 
     <string name="editor_title">Note</string>
     <string name="back">Back</string>

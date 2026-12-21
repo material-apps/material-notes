@@ -7,6 +7,7 @@ package com.materialapps.notes.ui
 
 import android.content.Context
 import android.text.format.DateUtils
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -67,11 +69,29 @@ fun EmptyState(
     title: String,
     hint: String,
     modifier: Modifier = Modifier,
+    @DrawableRes iconRes: Int? = null,
 ) {
     Column(
         modifier = modifier.padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (iconRes != null) {
+            Box(
+                modifier = Modifier
+                    .padding(bottom = 16.dp)
+                    .size(80.dp)
+                    .clip(MaterialTheme.shapes.full)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(48.dp),
+                )
+            }
+        }
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
@@ -163,6 +183,7 @@ fun ConfirmDialog(
     confirmLabel: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
+    destructive: Boolean = false,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -170,7 +191,16 @@ fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            TextButton(
+                onClick = onConfirm,
+                colors = if (destructive) {
+                    ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    )
+                } else {
+                    ButtonDefaults.textButtonColors()
+                },
+            ) {
                 Text(confirmLabel)
             }
         },

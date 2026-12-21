@@ -32,6 +32,7 @@
     <string name="archived_label">%1$s আর্কাইভ করা হয়েছে</string>
     <string name="labeled_label">%1$s লেবেল দেওয়া হয়েছে</string>
     <string name="created_label">%1$s তৈরি করা হয়েছে</string>
+    <string name="deleted_label">%1$s মুছে ফেলা হয়েছে</string>
 
     <string name="editor_title">নোট</string>
     <string name="back">ফিরে যান</string>

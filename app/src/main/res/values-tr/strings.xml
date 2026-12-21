@@ -32,6 +32,7 @@
     <string name="archived_label">Arşivlendi %1$s</string>
     <string name="labeled_label">Etiketlendi %1$s</string>
     <string name="created_label">%1$s oluşturuldu</string>
+    <string name="deleted_label">%1$s silindi</string>
 
     <string name="editor_title">Not</string>
     <string name="back">Geri</string>

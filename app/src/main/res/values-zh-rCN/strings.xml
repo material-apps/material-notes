@@ -32,6 +32,7 @@
     <string name="archived_label">%1$s归档</string>
     <string name="labeled_label">%1$s添加标签</string>
     <string name="created_label">创建于 %1$s</string>
+    <string name="deleted_label">删除于 %1$s</string>
 
     <string name="editor_title">笔记</string>
     <string name="back">返回</string>

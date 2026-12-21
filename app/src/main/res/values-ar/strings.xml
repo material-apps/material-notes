@@ -32,6 +32,7 @@
     <string name="archived_label">أُرشفت %1$s</string>
     <string name="labeled_label">وُسمت %1$s</string>
     <string name="created_label">أُنشئت: %1$s</string>
+    <string name="deleted_label">حُذفت: %1$s</string>
 
     <string name="editor_title">ملاحظة</string>
     <string name="back">رجوع</string>

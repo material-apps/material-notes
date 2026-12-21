@@ -32,6 +32,7 @@
     <string name="archived_label">%1$s封存</string>
     <string name="labeled_label">%1$s新增標籤</string>
     <string name="created_label">建立於 %1$s</string>
+    <string name="deleted_label">刪除於 %1$s</string>
 
     <string name="editor_title">筆記</string>
     <string name="back">返回</string>

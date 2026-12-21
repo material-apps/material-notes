@@ -32,6 +32,7 @@
     <string name="archived_label">Archiviata %1$s</string>
     <string name="labeled_label">Etichettata %1$s</string>
     <string name="created_label">Creata: %1$s</string>
+    <string name="deleted_label">Eliminata: %1$s</string>
 
     <string name="editor_title">Nota</string>
     <string name="back">Indietro</string>

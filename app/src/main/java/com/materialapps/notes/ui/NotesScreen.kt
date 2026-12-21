@@ -6,10 +6,7 @@
 
 package com.materialapps.notes.ui
 
-import android.content.Context
-import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -73,7 +70,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -94,18 +90,15 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -123,7 +116,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.materialapps.notes.NotesDisplayFontFamily
 import com.materialapps.notes.R
-import com.materialapps.notes.data.AttachmentStore
 import com.materialapps.notes.data.SettingsPrefs
 import com.materialapps.notes.full
 import com.materialapps.notes.model.Note
@@ -131,12 +123,10 @@ import com.materialapps.notes.notesCardColor
 import com.materialapps.notes.notesPageColor
 import com.materialapps.notes.notePalette
 import com.materialapps.notes.noteSeedColor
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /** Content starts fading in once the capsule is this far through the morph. */
@@ -1407,7 +1397,6 @@ internal fun NoteCard(
     onDragEnd: () -> Unit = {},
     onDragCancel: () -> Unit = onDragEnd,
 ) {
-    val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     // A drag long-press also produces a normal release; swallow that one click.
     var longPressConsumed by remember { mutableStateOf(false) }
@@ -1507,7 +1496,7 @@ internal fun NoteCard(
             Column {
                 if (note.images.isNotEmpty()) {
                     NoteCardImages(
-                        context = context,
+                        noteId = note.id,
                         images = note.images.take(3),
                     )
                 }
@@ -1549,50 +1538,6 @@ internal fun NoteCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 8.dp),
                     )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun NoteCardImages(
-    context: Context,
-    images: List<String>,
-) {
-    val aspects by produceState<Map<String, Float>>(emptyMap(), images) {
-        value = withContext(Dispatchers.IO) {
-            images.associateWith { AttachmentStore.aspect(context, it) ?: 1f }
-        }
-    }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val gap = 2.dp
-        val totalAspect = images.sumOf { (aspects[it] ?: 1f).toDouble() }.toFloat()
-        val usable = maxWidth - gap * (images.size - 1)
-        val height = usable / totalAspect
-        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-            images.forEach { path ->
-                val ratio = (aspects[path] ?: 1f) / totalAspect
-                val bitmap by produceState<Bitmap?>(initialValue = null, key1 = path) {
-                    value = withContext(Dispatchers.IO) {
-                        AttachmentStore.load(context, path, 512)
-                    }
-                }
-                Box(
-                    modifier = Modifier
-                        .width(usable * ratio)
-                        .height(height)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                ) {
-                    val image = bitmap
-                    if (image != null) {
-                        Image(
-                            bitmap = image.asImageBitmap(),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
                 }
             }
         }

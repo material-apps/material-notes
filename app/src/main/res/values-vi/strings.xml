@@ -32,6 +32,7 @@
     <string name="archived_label">Đã lưu trữ %1$s</string>
     <string name="labeled_label">Đã dán nhãn %1$s</string>
     <string name="created_label">Đã tạo %1$s</string>
+    <string name="deleted_label">Đã xóa %1$s</string>
 
     <string name="editor_title">Ghi chú</string>
     <string name="back">Quay lại</string>

@@ -32,6 +32,7 @@
     <string name="archived_label">%1$s にアーカイブ</string>
     <string name="labeled_label">%1$s にラベル付け</string>
     <string name="created_label">%1$sに作成</string>
+    <string name="deleted_label">%1$sに削除</string>
 
     <string name="editor_title">メモ</string>
     <string name="back">戻る</string>

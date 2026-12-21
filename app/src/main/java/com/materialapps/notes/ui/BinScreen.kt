@@ -1,21 +1,30 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(
+    androidx.compose.foundation.ExperimentalFoundationApi::class,
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+)
 
 package com.materialapps.notes.ui
 
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,14 +42,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.materialapps.notes.R
 import com.materialapps.notes.model.Note
+import com.materialapps.notes.notePalette
+import com.materialapps.notes.noteSeedColor
 import com.materialapps.notes.notesBarColor
-import com.materialapps.notes.notesCardColor
 import com.materialapps.notes.notesPageColor
 
 @Composable
@@ -72,7 +84,12 @@ fun BinScreen(
                 },
                 actions = {
                     if (notes.isNotEmpty()) {
-                        TextButton(onClick = { showEmptyConfirm = true }) {
+                        TextButton(
+                            onClick = { showEmptyConfirm = true },
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error,
+                            ),
+                        ) {
                             Text(stringResource(R.string.empty_bin))
                         }
                     }
@@ -92,23 +109,46 @@ fun BinScreen(
                 EmptyState(
                     title = stringResource(R.string.bin_empty_title),
                     hint = stringResource(R.string.bin_empty_hint),
+                    iconRes = R.drawable.ic_delete,
                     modifier = Modifier.align(Alignment.Center),
                 )
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(notes, key = { it.id }) { note ->
-                        BinNoteCard(
-                            note = note,
-                            onRestore = {
-                                viewModel.restoreFromTrash(note.id)
-                                onShowMessage(noteRestoredMessage)
-                            },
-                            onDeleteForever = { deletingNote = note },
-                        )
+                Column(Modifier.fillMaxSize()) {
+                    Text(
+                        text = pluralStringResource(
+                            R.plurals.note_count,
+                            notes.size,
+                            notes.size,
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(
+                            start = 20.dp,
+                            top = 4.dp,
+                            bottom = 4.dp,
+                        ),
+                    )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(notes, key = { it.id }) { note ->
+                            BinNoteCard(
+                                note = note,
+                                viewModel = viewModel,
+                                modifier = Modifier.animateItem(
+                                    fadeInSpec = null,
+                                    fadeOutSpec = null,
+                                    placementSpec = spring(),
+                                ),
+                                onRestore = {
+                                    viewModel.restoreFromTrash(note.id)
+                                    onShowMessage(noteRestoredMessage)
+                                },
+                                onDeleteForever = { deletingNote = note },
+                            )
+                        }
                     }
                 }
             }
@@ -125,6 +165,7 @@ fun BinScreen(
                 viewModel.deleteForeverFromTrash(note.id)
                 deletingNote = null
             },
+            destructive = true,
         )
     }
 
@@ -138,6 +179,7 @@ fun BinScreen(
                 viewModel.emptyTrash()
                 showEmptyConfirm = false
             },
+            destructive = true,
         )
     }
 }
@@ -145,48 +187,115 @@ fun BinScreen(
 @Composable
 private fun BinNoteCard(
     note: Note,
+    viewModel: NotesViewModel,
+    modifier: Modifier = Modifier,
     onRestore: () -> Unit,
     onDeleteForever: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val palette = notePalette(note.tint, page = false)
+    val tinted = noteSeedColor(note.tint) != null
+    val cardShape = RoundedCornerShape(18.dp)
+    val labelNames = viewModel.labelNames(note.labelIds)
     val preview = remember(note.body) { previewFor(note.body) }
+    val deletedLabel = if (note.deletedAt > 0L) {
+        stringResource(R.string.deleted_label, relativeTime(context, note.deletedAt))
+    } else {
+        null
+    }
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (tinted) {
+                    Modifier
+                } else {
+                    Modifier.border(
+                        width = 1.dp,
+                        color = palette.outline,
+                        shape = cardShape,
+                    )
+                },
+            ),
+        shape = cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = notesCardColor(),
+            containerColor = palette.container,
+            contentColor = palette.content,
         ),
     ) {
-        Column(Modifier.padding(start = 20.dp, top = 16.dp, end = 12.dp, bottom = 4.dp)) {
-            Text(
-                text = note.title.ifBlank { stringResource(R.string.untitled) },
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = preview.ifBlank { stringResource(R.string.no_additional_text) },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 4.dp, end = 8.dp),
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = onRestore) {
-                    Text(stringResource(R.string.restore))
+        Column {
+            if (note.images.isNotEmpty()) {
+                NoteCardImages(
+                    noteId = note.id,
+                    images = note.images.take(3),
+                    fromTrash = true,
+                )
+            }
+            Column(Modifier.padding(20.dp)) {
+                if (labelNames.isNotEmpty()) {
+                    Text(
+                        text = labelNames.joinToString(" · "),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.muted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
                 }
-                TextButton(
-                    onClick = onDeleteForever,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
+                Text(
+                    text = note.title.ifBlank { stringResource(R.string.untitled) },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.content,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (deletedLabel != null) {
+                    Text(
+                        text = deletedLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.muted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+                Text(
+                    text = preview.ifBlank {
+                        stringResource(R.string.no_additional_text)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.muted,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.delete_forever))
+                    FilledTonalButton(
+                        onClick = onRestore,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_undo),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.restore))
+                    }
+                    TextButton(
+                        onClick = onDeleteForever,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
+                    ) {
+                        Text(stringResource(R.string.delete_forever))
+                    }
                 }
             }
         }

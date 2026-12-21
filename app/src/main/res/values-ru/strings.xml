@@ -32,6 +32,7 @@
     <string name="archived_label">Архивировано %1$s</string>
     <string name="labeled_label">Метка добавлена %1$s</string>
     <string name="created_label">Создано %1$s</string>
+    <string name="deleted_label">Удалено %1$s</string>
 
     <string name="editor_title">Заметка</string>
     <string name="back">Назад</string>

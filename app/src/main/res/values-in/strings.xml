@@ -33,6 +33,7 @@
     <string name="archived_label">Diarsipkan %1$s</string>
     <string name="labeled_label">Diberi label %1$s</string>
     <string name="created_label">Dibuat %1$s</string>
+    <string name="deleted_label">Dihapus %1$s</string>
 
     <string name="editor_title">Catatan</string>
     <string name="back">Kembali</string>

@@ -134,6 +134,63 @@ object AttachmentStore {
         }
     }
 
+    /**
+     * Trashed photo lookup: the same safe relative path layout as [file], resolved under
+     * `filesDir/trash-attachments/<noteId>/<name>` by basename only.
+     */
+    private fun trashFile(context: Context, noteId: String, relativePath: String): File? {
+        if (!isSafeSegment(noteId) || !isSafePath(relativePath)) return null
+        val name = relativePath.substringAfterLast('/')
+        if (!isSafeSegment(name)) return null
+        return try {
+            val root = trashAttachmentsDir(context).canonicalFile
+            val target = File(File(trashAttachmentsDir(context), noteId), name).canonicalFile
+            if (!target.startsWith(root) || target == root) {
+                null
+            } else if (target.exists()) {
+                target
+            } else {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun trashLoad(
+        context: Context,
+        noteId: String,
+        relativePath: String,
+        maxSize: Int = 512,
+    ): Bitmap? {
+        val target = trashFile(context, noteId, relativePath) ?: return null
+        return try {
+            if (!target.isFile) return null
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(target.absolutePath, bounds)
+            decodeSampled(target, bounds.outWidth, bounds.outHeight, maxSize)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** Width / height of a trashed image from its header, without decoding pixels. */
+    fun trashAspect(context: Context, noteId: String, relativePath: String): Float? {
+        val target = trashFile(context, noteId, relativePath) ?: return null
+        return try {
+            if (!target.isFile) return null
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(target.absolutePath, bounds)
+            if (bounds.outWidth > 0 && bounds.outHeight > 0) {
+                bounds.outWidth.toFloat() / bounds.outHeight
+            } else {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     fun delete(context: Context, relativePath: String) {
         try {
             val target = file(context, relativePath) ?: return

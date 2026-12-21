@@ -32,6 +32,7 @@
     <string name="archived_label">Arquivada %1$s</string>
     <string name="labeled_label">Etiquetada %1$s</string>
     <string name="created_label">Criada %1$s</string>
+    <string name="deleted_label">Excluída %1$s</string>
 
     <string name="editor_title">Nota</string>
     <string name="back">Voltar</string>

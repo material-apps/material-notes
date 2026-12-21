@@ -32,6 +32,7 @@
     <string name="archived_label">%1$s संग्रहीत</string>
     <string name="labeled_label">%1$s लेबल किया गया</string>
     <string name="created_label">बनाया गया: %1$s</string>
+    <string name="deleted_label">हटाया गया: %1$s</string>
 
     <string name="editor_title">नोट</string>
     <string name="back">वापस</string>
