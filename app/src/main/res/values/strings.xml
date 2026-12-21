@@ -214,11 +214,14 @@
     <string name="license_apache" translatable="false">Apache License 2.0</string>
     <string name="license_mit" translatable="false">MIT License</string>
     <string name="license_ofl" translatable="false">SIL Open Font License 1.1</string>
+    <string name="license_ccby" translatable="false">Creative Commons Attribution 4.0</string>
     <string name="license_view">View license</string>
     <string name="license_unavailable">License text unavailable.</string>
     <string name="license_component_androidx" translatable="false">AndroidX / Jetpack Compose</string>
     <string name="license_component_kotlin" translatable="false">Kotlin &amp; kotlinx.coroutines</string>
     <string name="license_component_materialkolor" translatable="false">MaterialKolor</string>
+    <string name="license_component_mcu" translatable="false">Material Color Utilities (Google)</string>
+    <string name="license_component_brand" translatable="false">Brand marks</string>
     <string name="license_component_poko" translatable="false">Poko annotations</string>
     <string name="license_component_unbounded" translatable="false">Unbounded</string>
     <string name="license_component_inter" translatable="false">Inter</string>

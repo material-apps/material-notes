@@ -439,6 +439,11 @@ private fun LicensesScreen(
                         onClick = { onOpenLicense("license:mit") },
                     )
                     LicenseRow(
+                        title = stringResource(R.string.license_component_mcu),
+                        supporting = stringResource(R.string.license_apache),
+                        onClick = { onOpenLicense("license:apache") },
+                    )
+                    LicenseRow(
                         title = stringResource(R.string.license_component_poko),
                         supporting = stringResource(R.string.license_apache),
                         onClick = { onOpenLicense("license:apache") },
@@ -457,6 +462,16 @@ private fun LicensesScreen(
                         title = stringResource(R.string.license_component_symbols),
                         supporting = stringResource(R.string.license_apache),
                         onClick = { onOpenLicense("license:apache") },
+                    )
+                    LicenseRow(
+                        title = stringResource(R.string.license_component_brand),
+                        supporting = stringResource(R.string.license_view),
+                        onClick = onOpenNotices,
+                    )
+                    LicenseRow(
+                        title = stringResource(R.string.license_ccby),
+                        supporting = stringResource(R.string.license_view),
+                        onClick = { onOpenLicense("license:ccby") },
                     )
                     LicenseRow(
                         title = stringResource(R.string.licenses_notices),
@@ -553,6 +568,7 @@ private fun licenseAsset(route: String): LicenseAsset? = when (route) {
     "license:apache" -> LicenseAsset(R.string.license_apache, "licenses/Apache-2.0.txt")
     "license:mit" -> LicenseAsset(R.string.license_mit, "licenses/MIT.txt")
     "license:ofl" -> LicenseAsset(R.string.license_ofl, "licenses/OFL-1.1.txt")
+    "license:ccby" -> LicenseAsset(R.string.license_ccby, "licenses/CC-BY-4.0.txt")
     else -> null
 }
 
