@@ -240,10 +240,11 @@ jobs:
             exit 1
           fi
           mkdir -p dist
-          cp "$apk" "$aab" dist/
+          cp "$apk" dist/material-notes.apk
+          cp "$aab" dist/material-notes.aab
           (
             cd dist
-            sha256sum "$(basename "$apk")" "$(basename "$aab")" | LC_ALL=C sort -k2 > SHA256SUMS
+            sha256sum material-notes.apk material-notes.aab | LC_ALL=C sort -k2 > SHA256SUMS
           )
           cat dist/SHA256SUMS
 
@@ -252,8 +253,8 @@ jobs:
         with:
           name: material-notes-release
           path: |
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/bundle/release/*.aab
+            dist/material-notes.apk
+            dist/material-notes.aab
             app/build/outputs/mapping/release/mapping.txt
             dist/SHA256SUMS
           if-no-files-found: error
@@ -291,7 +292,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$apk" "$sums" --clobber
           else
-            gh release create "$TAG" "$apk" "$sums" --title "$TAG" --notes-file "$notes"
+            gh release create "$TAG" "$apk" "$sums" --title "Material Notes ${VERSION}" --notes-file "$notes"
           fi
 
       - name: Remove release keystore

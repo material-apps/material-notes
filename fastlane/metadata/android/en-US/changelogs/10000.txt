@@ -1,10 +1,10 @@
 Material Notes 1.0.0
 
-First public release: a small, private, offline notes app built with Material 3 Expressive.
+First public release: a small, private, offline notes app with Material 3 Expressive.
 
-- Notes with labels, archiving, pinning, note colors, and photos
-- Rich text editor with autosave, undo, and redo
-- Find in note, note info, make a copy, search, sort, list or grid
-- Manual ZIP backup export and import; legacy JSON note import
+- Notes with labels, archive, pin, colors, photos
+- Rich text editor with headings, lists, checklists, quotes, autosave, undo
+- Search, sort, list or grid, find in note, note info, duplicate
+- Bin with restore and auto-delete; manual ZIP backup and import
 - Dynamic Color, fallback palette, 20 locales, adjustable text size
-- No permissions, accounts, ads, analytics, tracking, or cloud sync
+- No permissions, accounts, ads, analytics, tracking, cloud sync

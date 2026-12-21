@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 No unreleased changes yet.
 
-## [1.0.0] - 2026-12-15
+## [1.0.0] - 2026-12-21
 
 First public release of Material Notes, version 1.0.0 (version code 10000):
 a small, private, offline notes app for Android built with Material 3
@@ -20,9 +20,14 @@ Expressive.
 - Notes with labels, archiving, pinning, note colors, and photo attachments,
   plus search, sorting, custom ordering, and a choice of single-column list or
   two-column grid.
-- Rich text editor with headings, lists, checklists, quotes, and text styles,
-  autosave, and undo/redo.
+- Rich text editor mixing headings, bold/italic/underline/strikethrough,
+  bulleted and numbered lists, quotes, and checklists in the same note
+  (checkboxes toggle in view and edit modes), with autosave, undo/redo, find
+  in note, note info, and make a copy.
 - Launcher long-press shortcuts for a new note or a new checklist.
+- Bin: Move to bin keeps deleted notes and their photos recoverable until you
+  restore them, delete forever, or empty the Bin; optional auto-delete after
+  7, 14, 30, or 60 days or Off (default 30 days).
 - Manual ZIP backup export and import (legacy JSON note imports are also
   supported): export a backup when you want one and import it on any device.
 - Material 3 Expressive UI with Dynamic Color and a selectable fallback
