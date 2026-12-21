@@ -18,8 +18,8 @@ Screenshots from the current release.
 
 | | |
 |:--:|:--:|
-|![Home](fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg)|![Editor](fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg)|
-|![Labels](fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg)|![Settings](fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg)|
+|![Home](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png)|![Editor](fastlane/metadata/android/en-US/images/phoneScreenshots/2.png)|
+|![Labels](fastlane/metadata/android/en-US/images/phoneScreenshots/3.png)|![Settings](fastlane/metadata/android/en-US/images/phoneScreenshots/4.png)|
 
 ## Download
 
