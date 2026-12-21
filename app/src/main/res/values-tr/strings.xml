@@ -36,7 +36,8 @@
     <string name="editor_title">Not</string>
     <string name="back">Geri</string>
     <string name="save">Kaydet</string>
-    <string name="delete_note">Notu sil</string>
+    <string name="move_to_bin">Çöp kutusuna taşı</string>
+    <string name="move_to_bin_title">Çöp kutusuna taşınsın mı?</string>
     <string name="move_to_folder">Etikete ekle</string>
     <string name="not_in_folder">Etiket yok</string>
     <string name="folder_label">Etiket: %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">Kontrol listesi</string>
     <string name="formatting">Biçimlendirme</string>
     <string name="more_options">Diğer seçenekler</string>
-    <string name="note_deleted">Not silindi</string>
+    <string name="moved_to_bin">Çöp kutusuna taşındı</string>
     <string name="undo_action">Geri al</string>
 
     <string name="new_folder">Yeni etiket</string>

@@ -37,7 +37,8 @@
     <string name="editor_title">Catatan</string>
     <string name="back">Kembali</string>
     <string name="save">Simpan</string>
-    <string name="delete_note">Hapus catatan</string>
+    <string name="move_to_bin">Pindahkan ke tempat sampah</string>
+    <string name="move_to_bin_title">Pindahkan ke tempat sampah?</string>
     <string name="move_to_folder">Tambahkan ke label</string>
     <string name="not_in_folder">Tanpa label</string>
     <string name="folder_label">Label: %1$s</string>
@@ -65,7 +66,7 @@
     <string name="checklist">Daftar periksa</string>
     <string name="formatting">Pemformatan</string>
     <string name="more_options">Opsi lainnya</string>
-    <string name="note_deleted">Catatan dihapus</string>
+    <string name="moved_to_bin">Catatan dipindahkan ke tempat sampah</string>
     <string name="undo_action">Urungkan</string>
 
     <string name="new_folder">Label baru</string>

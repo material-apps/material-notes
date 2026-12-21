@@ -36,7 +36,8 @@
     <string name="editor_title">筆記</string>
     <string name="back">返回</string>
     <string name="save">儲存</string>
-    <string name="delete_note">刪除筆記</string>
+    <string name="move_to_bin">移至垃圾桶</string>
+    <string name="move_to_bin_title">移至垃圾桶？</string>
     <string name="move_to_folder">新增至標籤</string>
     <string name="not_in_folder">無標籤</string>
     <string name="folder_label">標籤：%1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">檢查清單</string>
     <string name="formatting">格式</string>
     <string name="more_options">更多選項</string>
-    <string name="note_deleted">筆記已刪除</string>
+    <string name="moved_to_bin">已移至垃圾桶</string>
     <string name="undo_action">復原</string>
 
     <string name="new_folder">新增標籤</string>

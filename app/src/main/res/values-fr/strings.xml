@@ -36,7 +36,8 @@
     <string name="editor_title">Note</string>
     <string name="back">Retour</string>
     <string name="save">Enregistrer</string>
-    <string name="delete_note">Supprimer la note</string>
+    <string name="move_to_bin">Déplacer vers la corbeille</string>
+    <string name="move_to_bin_title">Déplacer vers la corbeille ?</string>
     <string name="move_to_folder">Ajouter à l’étiquette</string>
     <string name="not_in_folder">Aucune étiquette</string>
     <string name="folder_label">Étiquette : %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">Liste de tâches</string>
     <string name="formatting">Mise en forme</string>
     <string name="more_options">Plus d’options</string>
-    <string name="note_deleted">Note supprimée</string>
+    <string name="moved_to_bin">Déplacée vers la corbeille</string>
     <string name="undo_action">Annuler</string>
 
     <string name="new_folder">Nouvelle étiquette</string>

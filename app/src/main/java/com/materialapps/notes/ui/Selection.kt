@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -113,7 +112,7 @@ internal fun SelectionMoreMenu(actions: List<SelectionAction>) {
     }
 }
 
-/** Confirmation shown before deleting one or more notes from a selection. */
+/** Confirmation shown before moving one or more notes to the bin. */
 @Composable
 internal fun DeleteNotesDialog(
     count: Int,
@@ -124,23 +123,14 @@ internal fun DeleteNotesDialog(
         onDismissRequest = onDismiss,
         shape = MaterialTheme.shapes.extraLarge,
         title = {
-            Text(
-                stringResource(
-                    if (count == 1) R.string.delete_note else R.string.delete,
-                ),
-            )
+            Text(stringResource(R.string.move_to_bin_title))
         },
         text = {
             Text(pluralStringResource(R.plurals.note_count, count, count))
         },
         confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error,
-                ),
-            ) {
-                Text(stringResource(R.string.delete))
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.move_to_bin))
             }
         },
         dismissButton = {

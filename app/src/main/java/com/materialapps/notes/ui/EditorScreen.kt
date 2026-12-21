@@ -318,7 +318,7 @@ fun EditorScreen(
     val bodyScroll = rememberScrollState()
     val contentScroll = rememberScrollState()
 
-    val deletedMessage = stringResource(R.string.note_deleted)
+    val deletedMessage = stringResource(R.string.moved_to_bin)
     val imageFailed = stringResource(R.string.image_failed)
     val undoLabel = stringResource(R.string.undo_action)
     val wordLabel = pluralStringResource(R.plurals.word_count, wordCount, wordCount)
@@ -1880,7 +1880,7 @@ private fun NoteActionsPanel(
                         )
                         NoteActionRow(
                             iconRes = R.drawable.ic_delete,
-                            label = stringResource(R.string.delete_note),
+                            label = stringResource(R.string.move_to_bin),
                             shape = RoundedCornerShape(0.dp),
                             onClick = onDelete,
                             enabled = interactive,

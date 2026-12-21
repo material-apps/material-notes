@@ -35,7 +35,8 @@
     <string name="editor_title">Note</string>
     <string name="back">Back</string>
     <string name="save">Save</string>
-    <string name="delete_note">Delete note</string>
+    <string name="move_to_bin">Move to bin</string>
+    <string name="move_to_bin_title">Move to bin?</string>
     <string name="move_to_folder">Add to label</string>
     <string name="not_in_folder">No label</string>
     <string name="folder_label">Label: %1$s</string>
@@ -63,7 +64,7 @@
     <string name="checklist">Checklist</string>
     <string name="formatting">Formatting</string>
     <string name="more_options">More options</string>
-    <string name="note_deleted">Note deleted</string>
+    <string name="moved_to_bin">Moved to bin</string>
     <string name="undo_action">Undo</string>
 
     <string name="new_folder">New label</string>

@@ -36,7 +36,8 @@
     <string name="editor_title">Ghi chú</string>
     <string name="back">Quay lại</string>
     <string name="save">Lưu</string>
-    <string name="delete_note">Xóa ghi chú</string>
+    <string name="move_to_bin">Chuyển vào thùng rác</string>
+    <string name="move_to_bin_title">Chuyển vào thùng rác?</string>
     <string name="move_to_folder">Thêm vào nhãn</string>
     <string name="not_in_folder">Không có nhãn</string>
     <string name="folder_label">Nhãn: %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">Danh sách kiểm tra</string>
     <string name="formatting">Định dạng</string>
     <string name="more_options">Tùy chọn khác</string>
-    <string name="note_deleted">Đã xóa ghi chú</string>
+    <string name="moved_to_bin">Đã chuyển vào thùng rác</string>
     <string name="undo_action">Hoàn tác</string>
 
     <string name="new_folder">Nhãn mới</string>

@@ -36,7 +36,8 @@
     <string name="editor_title">नोट</string>
     <string name="back">वापस</string>
     <string name="save">सहेजें</string>
-    <string name="delete_note">नोट हटाएँ</string>
+    <string name="move_to_bin">बिन में ले जाएँ</string>
+    <string name="move_to_bin_title">बिन में ले जाएँ?</string>
     <string name="move_to_folder">लेबल में जोड़ें</string>
     <string name="not_in_folder">कोई लेबल नहीं</string>
     <string name="folder_label">लेबल: %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">चेकलिस्ट</string>
     <string name="formatting">फ़ॉर्मेटिंग</string>
     <string name="more_options">अधिक विकल्प</string>
-    <string name="note_deleted">नोट हटाया गया</string>
+    <string name="moved_to_bin">नोट बिन में ले जाया गया</string>
     <string name="undo_action">पूर्ववत करें</string>
 
     <string name="new_folder">नया लेबल</string>

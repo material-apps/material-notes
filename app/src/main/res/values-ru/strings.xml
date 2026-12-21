@@ -36,7 +36,8 @@
     <string name="editor_title">Заметка</string>
     <string name="back">Назад</string>
     <string name="save">Сохранить</string>
-    <string name="delete_note">Удалить заметку</string>
+    <string name="move_to_bin">Переместить в корзину</string>
+    <string name="move_to_bin_title">Переместить в корзину?</string>
     <string name="move_to_folder">Добавить к метке</string>
     <string name="not_in_folder">Без метки</string>
     <string name="folder_label">Метка: %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">Список задач</string>
     <string name="formatting">Форматирование</string>
     <string name="more_options">Дополнительные параметры</string>
-    <string name="note_deleted">Заметка удалена</string>
+    <string name="moved_to_bin">Перемещено в корзину</string>
     <string name="undo_action">Отменить</string>
 
     <string name="new_folder">Новая метка</string>

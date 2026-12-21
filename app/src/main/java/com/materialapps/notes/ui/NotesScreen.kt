@@ -276,7 +276,7 @@ fun NotesScreen(
                         )
                         actions += SelectionAction(
                             iconRes = R.drawable.ic_delete,
-                            label = stringResource(R.string.delete_note),
+                            label = stringResource(R.string.move_to_bin),
                             destructive = true,
                             onClick = { showDeleteConfirm = true },
                         )

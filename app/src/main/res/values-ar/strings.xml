@@ -36,7 +36,8 @@
     <string name="editor_title">ملاحظة</string>
     <string name="back">رجوع</string>
     <string name="save">حفظ</string>
-    <string name="delete_note">حذف الملاحظة</string>
+    <string name="move_to_bin">نقل إلى سلة المحذوفات</string>
+    <string name="move_to_bin_title">نقل إلى سلة المحذوفات؟</string>
     <string name="move_to_folder">إضافة إلى التسمية</string>
     <string name="not_in_folder">بدون تسمية</string>
     <string name="folder_label">التسمية: %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">قائمة مهام</string>
     <string name="formatting">التنسيق</string>
     <string name="more_options">خيارات إضافية</string>
-    <string name="note_deleted">حُذفت الملاحظة</string>
+    <string name="moved_to_bin">تم نقل الملاحظة إلى سلة المحذوفات</string>
     <string name="undo_action">تراجع</string>
 
     <string name="new_folder">تسمية جديدة</string>

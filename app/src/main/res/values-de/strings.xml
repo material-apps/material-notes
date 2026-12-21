@@ -36,7 +36,8 @@
     <string name="editor_title">Notiz</string>
     <string name="back">Zurück</string>
     <string name="save">Speichern</string>
-    <string name="delete_note">Notiz löschen</string>
+    <string name="move_to_bin">In den Papierkorb verschieben</string>
+    <string name="move_to_bin_title">In den Papierkorb verschieben?</string>
     <string name="move_to_folder">Zu Label hinzufügen</string>
     <string name="not_in_folder">Kein Label</string>
     <string name="folder_label">Label: %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">Checkliste</string>
     <string name="formatting">Formatierung</string>
     <string name="more_options">Weitere Optionen</string>
-    <string name="note_deleted">Notiz gelöscht</string>
+    <string name="moved_to_bin">In den Papierkorb verschoben</string>
     <string name="undo_action">Rückgängig</string>
 
     <string name="new_folder">Neues Label</string>

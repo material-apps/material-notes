@@ -36,7 +36,8 @@
     <string name="editor_title">Notatka</string>
     <string name="back">Wstecz</string>
     <string name="save">Zapisz</string>
-    <string name="delete_note">Usuń notatkę</string>
+    <string name="move_to_bin">Przenieś do kosza</string>
+    <string name="move_to_bin_title">Przenieść do kosza?</string>
     <string name="move_to_folder">Dodaj do etykiety</string>
     <string name="not_in_folder">Brak etykiety</string>
     <string name="folder_label">Etykieta: %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">Lista zadań</string>
     <string name="formatting">Formatowanie</string>
     <string name="more_options">Więcej opcji</string>
-    <string name="note_deleted">Usunięto notatkę</string>
+    <string name="moved_to_bin">Przeniesiono do kosza</string>
     <string name="undo_action">Cofnij</string>
 
     <string name="new_folder">Nowa etykieta</string>

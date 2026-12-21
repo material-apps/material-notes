@@ -36,7 +36,8 @@
     <string name="editor_title">メモ</string>
     <string name="back">戻る</string>
     <string name="save">保存</string>
-    <string name="delete_note">メモを削除</string>
+    <string name="move_to_bin">ごみ箱に移動</string>
+    <string name="move_to_bin_title">ごみ箱に移動しますか？</string>
     <string name="move_to_folder">ラベルに追加</string>
     <string name="not_in_folder">ラベルなし</string>
     <string name="folder_label">ラベル: %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">チェックリスト</string>
     <string name="formatting">書式</string>
     <string name="more_options">その他のオプション</string>
-    <string name="note_deleted">メモを削除しました</string>
+    <string name="moved_to_bin">ごみ箱に移動しました</string>
     <string name="undo_action">元に戻す</string>
 
     <string name="new_folder">新しいラベル</string>

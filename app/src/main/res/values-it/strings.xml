@@ -36,7 +36,8 @@
     <string name="editor_title">Nota</string>
     <string name="back">Indietro</string>
     <string name="save">Salva</string>
-    <string name="delete_note">Elimina nota</string>
+    <string name="move_to_bin">Sposta nel cestino</string>
+    <string name="move_to_bin_title">Spostare nel cestino?</string>
     <string name="move_to_folder">Aggiungi all’etichetta</string>
     <string name="not_in_folder">Nessuna etichetta</string>
     <string name="folder_label">Etichetta: %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">Lista di controllo</string>
     <string name="formatting">Formattazione</string>
     <string name="more_options">Altre opzioni</string>
-    <string name="note_deleted">Nota eliminata</string>
+    <string name="moved_to_bin">Spostata nel cestino</string>
     <string name="undo_action">Annulla</string>
 
     <string name="new_folder">Nuova etichetta</string>

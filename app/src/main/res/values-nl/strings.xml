@@ -36,7 +36,8 @@
     <string name="editor_title">Notitie</string>
     <string name="back">Terug</string>
     <string name="save">Opslaan</string>
-    <string name="delete_note">Notitie verwijderen</string>
+    <string name="move_to_bin">Naar prullenbak verplaatsen</string>
+    <string name="move_to_bin_title">Naar prullenbak verplaatsen?</string>
     <string name="move_to_folder">Aan label toevoegen</string>
     <string name="not_in_folder">Geen label</string>
     <string name="folder_label">Label: %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">Checklist</string>
     <string name="formatting">Opmaak</string>
     <string name="more_options">Meer opties</string>
-    <string name="note_deleted">Notitie verwijderd</string>
+    <string name="moved_to_bin">Naar prullenbak verplaatst</string>
     <string name="undo_action">Ongedaan maken</string>
 
     <string name="new_folder">Nieuw label</string>

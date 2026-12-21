@@ -36,7 +36,8 @@
     <string name="editor_title">نوٹ</string>
     <string name="back">واپس</string>
     <string name="save">محفوظ کریں</string>
-    <string name="delete_note">نوٹ حذف کریں</string>
+    <string name="move_to_bin">بِن میں منتقل کریں</string>
+    <string name="move_to_bin_title">بِن میں منتقل کریں؟</string>
     <string name="move_to_folder">لیبل میں شامل کریں</string>
     <string name="not_in_folder">کوئی لیبل نہیں</string>
     <string name="folder_label">لیبل: %1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">چیک لسٹ</string>
     <string name="formatting">فارمیٹنگ</string>
     <string name="more_options">مزید اختیارات</string>
-    <string name="note_deleted">نوٹ حذف ہو گیا</string>
+    <string name="moved_to_bin">نوٹ بِن میں منتقل ہو گیا</string>
     <string name="undo_action">کالعدم کریں</string>
 
     <string name="new_folder">نیا لیبل</string>

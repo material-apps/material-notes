@@ -36,7 +36,8 @@
     <string name="editor_title">笔记</string>
     <string name="back">返回</string>
     <string name="save">保存</string>
-    <string name="delete_note">删除笔记</string>
+    <string name="move_to_bin">移至回收站</string>
+    <string name="move_to_bin_title">移至回收站？</string>
     <string name="move_to_folder">添加到标签</string>
     <string name="not_in_folder">无标签</string>
     <string name="folder_label">标签：%1$s</string>
@@ -64,7 +65,7 @@
     <string name="checklist">清单</string>
     <string name="formatting">格式</string>
     <string name="more_options">更多选项</string>
-    <string name="note_deleted">笔记已删除</string>
+    <string name="moved_to_bin">已移至回收站</string>
     <string name="undo_action">撤销</string>
 
     <string name="new_folder">新建标签</string>
