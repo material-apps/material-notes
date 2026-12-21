@@ -33,6 +33,8 @@ Screenshots from the current release.
 
 <p align="center">Android 8.0+ · signed APK · SHA-256 checksums in release assets</p>
 
+<p align="center">F-Droid inclusion is prepared but not yet listed; see <a href="docs/fdroid.md">docs/fdroid.md</a>.</p>
+
 ## Privacy
 
 - **No permissions**, including no internet access.
@@ -73,7 +75,7 @@ Most non-English translations are machine-generated, so some wording may be impe
 
 Any contribution is welcome: report a bug, suggest a feature, fix a translation, improve the docs, send a PR, or just star the repo. There is no formal process and no CLA.
 
-Keep the privacy rules intact: no analytics, no internet permission, no tracking, and no unnecessary dependencies. For code changes, use JDK 17, Android SDK 37, and Gradle 9.6, then run unit tests and build a debug APK with (this repository has no Gradle wrapper, so use an installed Gradle):
+Keep the privacy rules intact: no analytics, no internet permission, no tracking, and no unnecessary dependencies. For code changes, use JDK 17, Android SDK 37, and Gradle 9.6.1, then run unit tests and build a debug APK with (CI provides Gradle 9.6.1; the repository includes `gradle/wrapper/gradle-wrapper.properties` for F-Droid's builder but no wrapper jar or scripts, so use an installed Gradle):
 
 ```bash
 gradle testDebugUnitTest assembleDebug
